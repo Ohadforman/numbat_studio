@@ -202,8 +202,29 @@ export function ResultsViewer({ result }: { result?: ResultPayload }) {
   };
   const artifacts = (result.artifacts ?? []) as ArtifactRecord[];
 
+  const isSynthetic = result.is_synthetic ?? result.engine === "synthetic-fallback";
+  const resultWarnings = result.warnings ?? [];
+
   return (
     <div className="space-y-5">
+      {isSynthetic ? (
+        <div role="alert" className="rounded-2xl border border-amber-400/60 bg-amber-500/15 px-4 py-3 text-sm text-amber-100">
+          <strong className="block text-amber-300">Placeholder data, not a NumBAT simulation</strong>
+          NumBAT could not be imported, so these values come from simple formulas. Fix the NumBAT installation before using them.
+        </div>
+      ) : null}
+      {resultWarnings.filter((warning) => !isSynthetic || !warning.startsWith("NumBAT is not importable")).length ? (
+        <div className="rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm">
+          <strong className="block text-amber-300">Approximations in this run</strong>
+          <ul className="mt-1 list-disc pl-5">
+            {resultWarnings
+              .filter((warning) => !isSynthetic || !warning.startsWith("NumBAT is not importable"))
+              .map((warning) => (
+                <li key={warning}>{warning}</li>
+              ))}
+          </ul>
+        </div>
+      ) : null}
       <div className="grid gap-4 md:grid-cols-4">
         {Object.entries(result.summary).map(([key, value]) => (
           <Panel key={key} title={String(value)} eyebrow={prettyLabel(key)}>
@@ -222,7 +243,6 @@ export function ResultsViewer({ result }: { result?: ResultPayload }) {
                     <th className="px-3 py-2">Mode</th>
                     <th className="px-3 py-2">n_eff</th>
                     <th className="px-3 py-2">beta / m</th>
-                    <th className="px-3 py-2">Gain total</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -231,7 +251,6 @@ export function ResultsViewer({ result }: { result?: ResultPayload }) {
                       <td className="px-3 py-2">{String(mode.mode)}</td>
                       <td className="px-3 py-2">{String(mode.effective_index)}</td>
                       <td className="px-3 py-2">{String(mode.beta_per_m)}</td>
-                      <td className="px-3 py-2">{String(mode.gain_total)}</td>
                     </tr>
                   ))}
                 </tbody>

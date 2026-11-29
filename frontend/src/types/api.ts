@@ -133,13 +133,19 @@ export interface LabRecord {
   total_runs: number;
   completed_runs: number;
   failed_runs: number;
+  cancelled_runs?: number;
+  kind?: "sweep" | "convergence" | string;
   run_ids: string[];
   sweeps: SweepDefinition[];
   summary: {
     successful_runs?: number;
     failed_runs?: number;
+    cancelled_runs?: number;
+    axes?: string[];
     best_run?: Record<string, string | number> | null;
     top_runs?: Array<Record<string, string | number>>;
+    rows?: Array<Record<string, string | number | null>>;
+    convergence?: ConvergenceVerdict;
   };
   error?: string | null;
 }
@@ -165,5 +171,24 @@ export interface ResultPayload {
   sweep_rows?: Array<Record<string, number | string>>;
   artifacts?: Array<Record<string, string>>;
   artifact_warnings?: string[];
+  /** True when NumBAT was unavailable and placeholder numbers were produced. */
+  is_synthetic?: boolean;
+  /** Physics/approximation warnings that affect how results should be read. */
+  warnings?: string[];
   plots?: Record<string, unknown>;
+}
+
+export interface ConvergenceStep {
+  from_resolution: number;
+  to_resolution: number;
+  frequency_change: number | null;
+  gain_change: number | null;
+}
+
+export interface ConvergenceVerdict {
+  status: "converged" | "not_converged" | "insufficient_data";
+  recommended_resolution?: number | null;
+  steps: ConvergenceStep[];
+  message: string;
+  tolerances: { frequency: number; gain: number };
 }

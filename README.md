@@ -127,3 +127,42 @@ How it works:
 - The backend persists project state, scripts, results, and logs into local folders under `projects/`.
 - `custom_materials/` is safe to edit by hand because materials are plain JSON with schema validation on save.
 - The generated Python script is human-readable and designed to be adjusted outside the GUI for the exact NumBAT API available in your environment.
+
+## Running the tests
+
+```bash
+cd backend
+source .venv/bin/activate          # the venv from "Backend Setup"
+pip install -r requirements-dev.txt
+pytest
+```
+
+The suite covers structure planning and mesh mapping, the Studio material files, the exported script,
+the run lifecycle (success, NumBAT `sys.exit`, restart recovery, cancellation, spawned-process execution)
+and Lab campaigns (sweep summaries, convergence verdicts, cancellation). Without NumBAT installed it runs
+against the synthetic fallback.
+
+## Execution model
+
+- Every solve, single or Lab, runs in its **own spawned process** (`backend/app/services/solver_process.py`).
+  This isolates NumBAT's global state, turns its `sys.exit(1)` into a normal "failed" run, captures output
+  from the compiled solver into `run.log`, and makes **Cancel** possible (the process is terminated).
+- Runs or campaigns still "queued"/"running" when the server stops are marked **interrupted** on the next start.
+
+## Mesh and convergence
+
+`radial_resolution` (R) drives the NumBAT/Gmsh mesh (`mesh_parameters` in `workflow.py`):
+far-field element = 12/R of the domain width, and about R/10 elements across the thinnest radial feature
+(the core diameter for a standard fibre). Doubling R halves every element size. The Lab's
+**Check mesh convergence** button re-solves the design at R, 1.5R and 2R and reports whether the Brillouin
+frequency (default tolerance 0.5 %) and peak gain (5 %) have stopped changing.
+
+## Studio materials
+
+NumBAT only loads materials from its own `material_data` folder, so the Studio keeps its extra materials in
+`backend/app/data/numbat_materials/` and copies them there at startup:
+
+- `SiO2F_1wt_NumBATStudio`: 1 wt% fluorine-doped silica (n = 1.4392 at 1550 nm; longitudinal and shear
+  velocities reduced by 3.6 % and 3.1 %, based on Koyamada et al., JLT 22, 631 (2004)). Adjust it to your preform.
+- `Polyimide_Kapton_NumBATStudio`: Kapton-type coating (ρ = 1420 kg/m³, E = 2.5 GPa, ν = 0.34, n = 1.70;
+  photoelastic constants set to 0).

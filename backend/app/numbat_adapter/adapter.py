@@ -2,10 +2,32 @@ from __future__ import annotations
 
 import importlib
 import os
+import shutil
 import sys
+from pathlib import Path
 from typing import Any
 
-from app.config import CACHE_DIR, MPL_CONFIG_DIR, VENDOR_NUMBAT_BACKEND_DIR
+from app.config import CACHE_DIR, DATA_DIR, MPL_CONFIG_DIR, VENDOR_NUMBAT_BACKEND_DIR
+
+STUDIO_MATERIALS_DIR = DATA_DIR / "numbat_materials"
+
+
+def install_studio_materials(target_dir: Path | None = None) -> list[str]:
+    """Copy Studio-supplied material JSON files into NumBAT's material_data folder.
+
+    NumBAT only reads materials from its own folder, so this keeps the Studio's
+    materials available even after the vendored NumBAT is replaced/updated.
+    """
+    target = target_dir or (VENDOR_NUMBAT_BACKEND_DIR / "material_data")
+    if not target.is_dir():
+        return []
+    installed = []
+    for source in sorted(STUDIO_MATERIALS_DIR.glob("*.json")):
+        destination = target / source.name
+        if not destination.exists() or destination.read_bytes() != source.read_bytes():
+            shutil.copyfile(source, destination)
+            installed.append(source.name)
+    return installed
 
 
 class NumbatAdapter:
@@ -31,6 +53,10 @@ class NumbatAdapter:
             matplotlib.use("Agg", force=True)
         except BaseException:
             pass
+        try:
+            install_studio_materials()
+        except OSError as exc:  # pragma: no cover - read-only installs
+            print(f"Could not install NumBAT Studio materials: {exc}")
         backend_path = str(VENDOR_NUMBAT_BACKEND_DIR)
         if backend_path not in sys.path:
             sys.path.insert(0, backend_path)

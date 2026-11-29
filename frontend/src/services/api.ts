@@ -60,10 +60,14 @@ export const api = {
   run: (id: string) => request<RunRecord>(`/api/runs/${id}`),
   runLogs: (id: string) => request<{ run_id: string; content: string }>(`/api/runs/${id}/logs`),
   rerun: (id: string) => request<RunRecord>(`/api/runs/${id}/rerun`, { method: "POST" }),
+  cancelRun: (id: string) => request<RunRecord>(`/api/runs/${id}/cancel`, { method: "POST" }),
   labs: () => request<LabRecord[]>("/api/labs"),
   lab: (id: string) => request<LabRecord>(`/api/labs/${id}`),
   createLab: (payload: { project_id?: string; name: string; geometry: FiberGeometry; simulation: SimulationConfig; sweeps: SweepDefinition[]; max_workers: number }) =>
     request<LabRecord>("/api/labs", { method: "POST", body: JSON.stringify(payload) }),
+  cancelLab: (id: string) => request<LabRecord>(`/api/labs/${id}/cancel`, { method: "POST" }),
+  createConvergence: (payload: { project_id?: string; name: string; geometry: FiberGeometry; simulation: SimulationConfig; factors?: number[]; max_workers: number }) =>
+    request<LabRecord>("/api/labs/convergence", { method: "POST", body: JSON.stringify(payload) }),
   result: (id: string) => request<ResultPayload>(`/api/results/${id}`),
   compareResults: (runIds: string[]) =>
     request("/api/results/compare", { method: "POST", body: JSON.stringify({ run_ids: runIds }) }),

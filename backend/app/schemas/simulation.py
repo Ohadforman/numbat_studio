@@ -23,7 +23,7 @@ class SimulationConfig(BaseModel):
     em_modes: int = 8
     acoustic_modes: int = 6
     pump_mode: int = 0
-    stokes_mode: int = 1
+    stokes_mode: int = 0
     domain_radius_um: float = 62.5
     mesh: MeshControls = Field(default_factory=MeshControls)
     solver_backend: str = "petsc"

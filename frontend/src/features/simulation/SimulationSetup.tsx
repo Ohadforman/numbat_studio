@@ -153,6 +153,9 @@ export function SimulationSetup({ simulation, onChange, onSmartDefaults }: Props
             <label className="space-y-2 text-sm">
               <span className="text-[color:var(--muted)]">Stokes Mode</span>
               <input type="number" value={simulation.stokes_mode} onChange={(event) => update("stokes_mode", Number(event.target.value))} className="field" />
+              {simulation.stokes_mode !== simulation.pump_mode ? (
+                <ParameterNote>Differs from the pump mode: in a circular fibre modes 0/1 are usually the two polarisations of the fundamental, so this is a cross-polarised/intermodal gain (typically tiny). Set equal to the pump for standard backward SBS.</ParameterNote>
+              ) : null}
             </label>
             <label className="space-y-2 text-sm">
               <span className="text-[color:var(--muted)]">Domain Radius (um)</span>
@@ -182,7 +185,7 @@ export function SimulationSetup({ simulation, onChange, onSmartDefaults }: Props
                   }
                   className="field"
                 />
-                <ParameterNote>Mesh density across the radius. Resolve the thinnest layer with several elements; convergence-check before trusting small gain differences.</ParameterNote>
+                <ParameterNote>Sets the NumBAT mesh: about R/10 elements across the thinnest layer (core diameter for a standard fibre) and a far-field element of 12/R of the domain width. Doubling R halves every element. Use “Check mesh convergence” in the Lab before trusting gain values.</ParameterNote>
               </label>
               <label className="space-y-2 text-sm">
                 <span className="text-[color:var(--muted)]">Boundary padding (um)</span>

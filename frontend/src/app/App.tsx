@@ -45,7 +45,7 @@ const initialSimulation: SimulationConfig = {
   em_modes: 8,
   acoustic_modes: 6,
   pump_mode: 0,
-  stokes_mode: 1,
+  stokes_mode: 0,
   domain_radius_um: 62.5,
   mesh: { radial_resolution: 120, boundary_padding_um: 8, polynomial_order: 2 },
   solver_backend: "petsc",
@@ -268,6 +268,22 @@ export default function App() {
     refreshWorkspace().catch((error: Error) => console.error(error));
   };
 
+  const cancelRun = async (id: string) => {
+    await api.cancelRun(id);
+    refreshWorkspace().catch((error: Error) => console.error(error));
+  };
+
+  const cancelLab = async (id: string) => {
+    await api.cancelLab(id);
+    api.labs().then(setLabs).catch((error: Error) => console.error(error));
+  };
+
+  const createConvergence = async () => {
+    await api.createConvergence({ project_id: activeProjectId, name: `${simulation.project_name} · Mesh convergence`, geometry, simulation, factors: [1, 1.5, 2], max_workers: labWorkers });
+    setSection("lab");
+    refreshWorkspace().catch((error: Error) => console.error(error));
+  };
+
   const createLab = async () => {
     await api.createLab({ project_id: activeProjectId, name: `${simulation.project_name} · SBS Lab`, geometry, simulation, sweeps: simulation.sweeps, max_workers: labWorkers });
     setSection("lab");
@@ -346,7 +362,7 @@ export default function App() {
       case "simulation":
         return <SimulationSetup simulation={simulation} onChange={setSimulation} onSmartDefaults={applySmartDefaults} />;
       case "lab":
-        return <SbsLab labs={labs} sweeps={simulation.sweeps} workerCount={labWorkers} onWorkerCount={setLabWorkers} onRun={createLab} />;
+        return <SbsLab labs={labs} sweeps={simulation.sweeps} workerCount={labWorkers} baseResolution={simulation.mesh.radial_resolution} onWorkerCount={setLabWorkers} onRun={createLab} onCancel={cancelLab} onConvergence={createConvergence} />;
       case "runs":
         return (
           <RunCenter
@@ -358,6 +374,7 @@ export default function App() {
             onRefreshScript={() => api.exportScript(geometry, simulation).then((response) => setScript(response.script))}
             onSelectRun={setSelectedRunId}
             onRerun={rerun}
+            onCancel={cancelRun}
           />
         );
       case "results":

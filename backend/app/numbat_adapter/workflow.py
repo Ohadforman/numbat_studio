@@ -17,11 +17,10 @@ MATERIAL_ID_MAP = {
     "air": "Vacuum",
     "silica_fused": "SiO2_2016_Smith",
     "germania_doped_silica": "SiO2GeO2_smf28",
-    "fluorine_doped_silica": "SiO2_2016_Smith",
-    # The GUI historically exposed a friendly coating alias. NumBAT ships PMMA,
-    # not a native "polyimide_coating" material file, so we map it here until
-    # a dedicated polyimide material is added to the local material library.
-    "polyimide_coating": "PMMA",
+    # Studio-supplied NumBAT material files (backend/app/data/numbat_materials),
+    # installed into the vendored NumBAT material_data folder at startup.
+    "fluorine_doped_silica": "SiO2F_1wt_NumBATStudio",
+    "polyimide_coating": "Polyimide_Kapton_NumBATStudio",
 }
 
 DEFAULT_OUTPUT_OPTIONS = {
@@ -39,6 +38,24 @@ DEFAULT_OUTPUT_OPTIONS = {
 }
 
 
+# GUI materials that NumBAT has no native file for and that are currently
+# substituted by a *different* material. Results using them are approximate.
+APPROXIMATED_MATERIALS = {
+    "fluorine_doped_silica": "1 wt% F-doped silica (n=1.4392, literature doping coefficients; check against your preform)",
+    "polyimide_coating": "Kapton-type polyimide with photoelastic constants set to zero",
+}
+
+
+def _material_warnings(geometry: FiberGeometry) -> list[str]:
+    warnings = []
+    for layer in geometry.layers:
+        if layer.material_id in APPROXIMATED_MATERIALS:
+            warnings.append(
+                f"Layer '{layer.name}': '{layer.material_id}' is simulated as {APPROXIMATED_MATERIALS[layer.material_id]}."
+            )
+    return warnings
+
+
 def _resolve_material(materials_module: Any, material_id: str) -> Any:
     actual_id = MATERIAL_ID_MAP.get(material_id, material_id)
     return copy.deepcopy(materials_module.make_material(actual_id))
@@ -54,33 +71,98 @@ def _shape_for_layers(layer_count: int) -> str:
     return "onion"
 
 
-def _build_structure_kwargs(materials_module: Any, geometry: FiberGeometry, simulation: SimulationConfig) -> tuple[str, dict[str, Any]]:
-    layers = geometry.layers
-    shape = _shape_for_layers(len(layers))
-    kwargs: dict[str, Any] = {
-        "material_bkg": _resolve_material(materials_module, "air"),
-        "lc_bkg": 0.1,
-        "lc_refine_2": max(0.75, simulation.mesh.boundary_padding_um / 4),
-        "material_a": _resolve_material(materials_module, layers[0].material_id),
-        "inc_a_x": layers[0].radius_um * 2000,
-    }
-    if shape == "circular":
-        kwargs["lc_refine_1"] = max(0.75, simulation.mesh.boundary_padding_um / 4)
-    suffixes = "bcdefghijklmno"
-    previous_radius = layers[0].radius_um
-    for index, layer in enumerate(layers[1:]):
-        suffix = suffixes[index]
-        kwargs[f"material_{suffix}"] = _resolve_material(materials_module, layer.material_id)
-        kwargs[f"inc_{suffix}_x"] = (layer.radius_um - previous_radius) * 1000
-        previous_radius = layer.radius_um
-    return shape, kwargs
-
-
 def _effective_domain_radius_um(geometry: FiberGeometry, simulation: SimulationConfig) -> float:
     outer_radius_um = geometry.layers[-1].radius_um
     padding_um = max(simulation.mesh.boundary_padding_um, outer_radius_um * 0.15, 0.5)
     minimum_domain_radius_um = outer_radius_um + padding_um
     return max(simulation.domain_radius_um, minimum_domain_radius_um)
+
+
+def mesh_parameters(geometry: FiberGeometry, simulation: SimulationConfig, domain_width_um: float) -> dict[str, float]:
+    """Translate the GUI's ``radial_resolution`` into NumBAT/Gmsh mesh sizes.
+
+    NumBAT's templates are normalised to a unit-width domain:
+      * ``lc_bkg`` is the element size at the outer boundary as a *fraction of
+        the domain width*;
+      * ``lc_refine_N`` divides that size on the layer interfaces.
+    Previously lc_bkg was fixed at 0.1 and lc_refine came from the boundary
+    padding, which for a 125 um fibre gave ~7 um elements on an 8 um core.
+
+    Here ``radial_resolution`` R sets both:
+      * lc_bkg = 12 / R (R=120 -> 0.1, the old default far-field size)
+      * interface size = smallest radial feature / (R / 10)
+        (R=120 -> ~12 elements across the core diameter)
+    Doubling R therefore roughly halves every element size, which is what a
+    convergence study needs.
+    """
+    resolution = max(int(simulation.mesh.radial_resolution), 10)
+    lc_bkg = min(max(12.0 / resolution, 0.01), 0.2)
+    radii = [layer.radius_um for layer in geometry.layers]
+    features = [2 * radii[0]] + [outer - inner for inner, outer in zip(radii, radii[1:])]
+    smallest_feature_um = max(min(features), 1e-3)
+    elements_across_feature = max(resolution / 10.0, 4.0)
+    interface_size_um = smallest_feature_um / elements_across_feature
+    background_size_um = lc_bkg * domain_width_um
+    lc_refine = max(1.0, background_size_um / interface_size_um)
+    return {
+        "lc_bkg": round(lc_bkg, 6),
+        "lc_refine": round(lc_refine, 4),
+        "background_element_um": round(background_size_um, 4),
+        "interface_element_um": round(min(interface_size_um, background_size_um), 4),
+        "radial_resolution": resolution,
+    }
+
+
+def plan_structure(geometry: FiberGeometry, simulation: SimulationConfig) -> dict[str, Any]:
+    """Everything make_structure needs, as plain data (no NumBAT import).
+
+    Shared by the live workflow and the exported script so they cannot drift.
+    """
+    layers = geometry.layers
+    shape = _shape_for_layers(len(layers))
+    domain_radius_um = _effective_domain_radius_um(geometry, simulation)
+    domain_nm = domain_radius_um * 2000
+    mesh = mesh_parameters(geometry, simulation, domain_radius_um * 2)
+    dims: dict[str, float] = {"inc_a_x": layers[0].radius_um * 2000}  # diameter of the core [nm]
+    materials = {"material_bkg": MATERIAL_ID_MAP["air"], "material_a": MATERIAL_ID_MAP.get(layers[0].material_id, layers[0].material_id)}
+    suffixes = "bcdefghijklmno"
+    previous_radius = layers[0].radius_um
+    for index, layer in enumerate(layers[1:]):
+        suffix = suffixes[index]
+        materials[f"material_{suffix}"] = MATERIAL_ID_MAP.get(layer.material_id, layer.material_id)
+        dims[f"inc_{suffix}_x"] = (layer.radius_um - previous_radius) * 1000  # annular thickness [nm]
+        previous_radius = layer.radius_um
+    mesh_kwargs = {"lc_bkg": mesh["lc_bkg"], "lc_refine_2": mesh["lc_refine"]}
+    if shape == "circular":
+        mesh_kwargs["lc_refine_1"] = mesh["lc_refine"]
+    return {
+        "shape": shape,
+        "domain_radius_um": domain_radius_um,
+        "domain_nm": domain_nm,
+        "dims": dims,
+        "materials": materials,
+        "mesh_kwargs": mesh_kwargs,
+        "mesh": mesh,
+    }
+
+
+def _build_structure_kwargs(materials_module: Any, geometry: FiberGeometry, simulation: SimulationConfig) -> tuple[str, dict[str, Any], dict[str, Any]]:
+    plan = plan_structure(geometry, simulation)
+    kwargs: dict[str, Any] = {key: copy.deepcopy(materials_module.make_material(name)) for key, name in plan["materials"].items()}
+    kwargs.update(plan["dims"])
+    kwargs.update(plan["mesh_kwargs"])
+    return plan["shape"], kwargs, plan
+
+
+def physics_warnings(geometry: FiberGeometry, simulation: SimulationConfig) -> list[str]:
+    warnings = _material_warnings(geometry)
+    if simulation.pump_mode != simulation.stokes_mode:
+        warnings.append(
+            f"Pump mode {simulation.pump_mode} and Stokes mode {simulation.stokes_mode} differ. In a circular fibre, modes 0 and 1 "
+            "are normally the two polarisations of the fundamental mode, so this computes an intermodal / cross-polarised gain, "
+            "which is usually far smaller than the standard backward-SBS gain (use Stokes mode = pump mode for that)."
+        )
+    return warnings
 
 
 def _output_options(simulation: SimulationConfig) -> dict[str, bool]:
@@ -263,9 +345,9 @@ def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: Simulati
     integration = importlib.import_module("integration")
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    effective_domain_radius_um = _effective_domain_radius_um(geometry, simulation)
-    domain_nm = effective_domain_radius_um * 2000
-    shape, kwargs = _build_structure_kwargs(materials_module, geometry, simulation)
+    shape, kwargs, plan = _build_structure_kwargs(materials_module, geometry, simulation)
+    effective_domain_radius_um = plan["domain_radius_um"]
+    domain_nm = plan["domain_nm"]
     # NumBAT keeps a process-wide singleton, so later runs must explicitly reset
     # both output prefix and directory or artifacts can leak into an older run.
     nbapp = numbat.NumBATApp()
@@ -306,7 +388,6 @@ def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: Simulati
                 "mode": idx,
                 "effective_index": round(float(neff.real), 8),
                 "beta_per_m": round(float(kz.real), 6),
-                "gain_total": round(float(total_gains[idx]), 9) if idx < len(total_gains) else 0.0,
             }
         )
 
@@ -363,7 +444,10 @@ def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: Simulati
             "peak_gain_mb": peak_row["gain_mb"],
             "dominant_acoustic_frequency_ghz": peak_row["frequency_ghz"],
             "q_ac_per_m": q_ac,
+            "mesh_radial_resolution": plan["mesh"]["radial_resolution"],
+            "mesh_interface_element_um": plan["mesh"]["interface_element_um"],
         },
+        "mesh": plan["mesh"],
         "geometry_summary": [
             {
                 "layer": layer.name,
@@ -406,9 +490,10 @@ def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: Simulati
             "gain_spectra": spectra,
             "gain_spectra_zoom": spectra_zoom,
         },
-        "sweep_rows": [{"parameter": sweep.parameter, "value": value, "metric": None} for sweep in simulation.sweeps for value in sweep.values],
         "artifacts": artifacts,
         "artifact_warnings": artifact_warnings,
+        "is_synthetic": False,
+        "warnings": physics_warnings(geometry, simulation),
     }
 
 
@@ -416,6 +501,7 @@ def run_numbat_workflow(adapter: Any, geometry: FiberGeometry, simulation: Simul
     if adapter.available:
         return _run_true_numbat(adapter, geometry, simulation, output_dir or Path.cwd())
 
+    plan = plan_structure(geometry, simulation)
     outer_radius = geometry.layers[-1].radius_um
     core_radius = geometry.layers[0].radius_um
     refractive_hint = 1.444 + min(core_radius / max(outer_radius, 1.0), 0.02)
@@ -432,18 +518,14 @@ def run_numbat_workflow(adapter: Any, geometry: FiberGeometry, simulation: Simul
                 "gain_peak_db": round(13.2 - idx * 0.9 + core_radius * 0.08, 3),
             }
         )
-    sweep_rows = []
-    for sweep in simulation.sweeps:
-        for value in sweep.values:
-            sweep_rows.append(
-                {
-                    "parameter": sweep.parameter,
-                    "value": value,
-                    "metric": round((len(str(value)) + outer_radius) * 0.17, 4),
-                }
-            )
     return {
         "engine": "synthetic-fallback",
+        "is_synthetic": True,
+        "warnings": [
+            "NumBAT is not importable in this Python environment, so these numbers are PLACEHOLDER values "
+            "generated from simple formulas -- they are not a physical simulation. Do not use them for analysis.",
+            *physics_warnings(geometry, simulation),
+        ],
         "timestamp": datetime.now(UTC).isoformat(),
         "summary": {
             "geometry_name": geometry.name,
@@ -453,9 +535,11 @@ def run_numbat_workflow(adapter: Any, geometry: FiberGeometry, simulation: Simul
             "acoustic_mode_count": simulation.acoustic_modes,
             "peak_gain_db": round(mode_rows[0]["gain_peak_db"], 3),
             "dominant_acoustic_frequency_ghz": round(acoustic_base, 4),
+            "mesh_radial_resolution": plan["mesh"]["radial_resolution"],
+            "mesh_interface_element_um": plan["mesh"]["interface_element_um"],
         },
+        "mesh": plan["mesh"],
         "modes": mode_rows,
-        "sweep_rows": sweep_rows,
         "artifacts": [
             {"name": "field_profile.png", "kind": "image"},
             {"name": "dispersion_table.csv", "kind": "table"},

@@ -30,6 +30,7 @@ interface Props {
   onRefreshScript: () => void;
   onSelectRun: (id: string) => void;
   onRerun: (id: string) => void;
+  onCancel: (id: string) => void;
 }
 
 type StageState = "complete" | "active" | "pending";
@@ -97,7 +98,7 @@ const RUN_STAGES: StageDescriptor[] = [
 function toneForRun(status?: string): "neutral" | "good" | "warn" | "bad" {
   if (status === "done") return "good";
   if (status === "failed") return "bad";
-  if (status === "running") return "warn";
+  if (status === "running" || status === "interrupted" || status === "cancelled") return "warn";
   return "neutral";
 }
 
@@ -135,6 +136,8 @@ function inferStages(logs: string, status?: string): Array<StageDescriptor & { s
 function runPulseText(status?: string): string {
   if (status === "done") return "Run complete";
   if (status === "failed") return "Run halted";
+  if (status === "interrupted") return "Interrupted (server restarted)";
+  if (status === "cancelled") return "Cancelled";
   if (status === "running") return "Live execution";
   if (status === "queued") return "Queued locally";
   return "Ready";
@@ -145,7 +148,7 @@ function currentExplanation(stages: Array<StageDescriptor & { state: StageState 
   return stages.find((stage) => stage.state === "active") ?? RUN_STAGES[0];
 }
 
-export function RunCenter({ runs, selectedRun, script, logs, onCreateRun, onRefreshScript, onSelectRun, onRerun }: Props) {
+export function RunCenter({ runs, selectedRun, script, logs, onCreateRun, onRefreshScript, onSelectRun, onRerun, onCancel }: Props) {
   const [searchTerm, setSearchTerm] = useState("");
   const [visibleCount, setVisibleCount] = useState(5);
   const logLines = parseLogLines(logs);
@@ -281,6 +284,17 @@ export function RunCenter({ runs, selectedRun, script, logs, onCreateRun, onRefr
                     <RefreshCcw size={14} className="mr-1 inline" />
                     Rerun
                   </button>
+                  {(run.status === "running" || run.status === "queued") && !run.lab_id ? (
+                    <button
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onCancel(run.id);
+                      }}
+                      className="rounded-full bg-rose-500/15 px-3 py-1.5 text-xs text-[color:var(--danger-text)] hover:bg-rose-500/25"
+                    >
+                      Cancel
+                    </button>
+                  ) : null}
                 </div>
               </button>
             ))}
