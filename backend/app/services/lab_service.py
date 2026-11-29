@@ -116,6 +116,8 @@ class LabService:
                     simulation["em_modes"] = int(value)
                 elif sweep.parameter == "acoustic_modes":
                     simulation["acoustic_modes"] = int(value)
+                elif sweep.parameter in {"solve_cladding_radius", "solve_cladding_radius_um"}:
+                    simulation.setdefault("advanced", {})["solve_cladding_radius_um"] = float(value)
                 elif sweep.parameter == "radial_resolution":
                     simulation["mesh"]["radial_resolution"] = int(value)
                 elif sweep.parameter in {"core_radius", "core_radius_um"}:

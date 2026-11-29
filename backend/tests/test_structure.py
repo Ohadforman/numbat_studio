@@ -83,3 +83,94 @@ def test_exported_script_is_valid_python_and_uses_the_shared_plan(geometry, simu
     assert repr(plan["domain_nm"]) in script
     assert "SiO2GeO2_smf28" in script
     assert "set_outdir" in script
+
+
+def test_neff_guess_sits_between_core_and_cladding(simulation):
+    from app.numbat_adapter.workflow import n_eff_guess
+
+    guess = n_eff_guess([1.4498, 1.444], simulation)
+    assert 1.444 < guess < 1.4498
+    override = simulation.model_copy(update={"advanced": {"n_eff_guess": 1.446}})
+    assert n_eff_guess([1.4498, 1.444], override) == 1.446
+
+
+def test_cladding_truncation(geometry, simulation):
+    from app.numbat_adapter.workflow import solve_geometry
+
+    assert solve_geometry(geometry, simulation) is geometry
+    truncated = simulation.model_copy(update={"advanced": {"solve_cladding_radius_um": 20}})
+    solved = solve_geometry(geometry, truncated)
+    assert [layer.radius_um for layer in solved.layers] == [4.1, 20]
+    plan = plan_structure(geometry, truncated)
+    assert plan["cladding_truncated"] and plan["solve_outer_radius_um"] == 20
+    assert plan["domain_radius_um"] < 62.5
+    assert any("truncated" in w for w in physics_warnings(geometry, truncated))
+    with pytest.raises(ValueError):
+        solve_geometry(geometry, simulation.model_copy(update={"advanced": {"solve_cladding_radius_um": 3}}))
+
+
+def test_full_thick_cladding_is_flagged(geometry, simulation):
+    assert any("Full cladding" in w for w in physics_warnings(geometry, simulation))
+
+
+def test_acoustic_scan_finds_mode_outside_first_window(simulation):
+    """Fake solver: each solve returns 10 modes 1 MHz apart around the shift;
+    the only strong mode sits 9 MHz above the core-velocity estimate, outside
+    the first window -- the situation the real convergence check exposed."""
+    import math
+
+    import numpy as np
+
+    from app.numbat_adapter.workflow import _scan_acoustic_band
+
+    q = 1.17e7
+    v_core, v_clad = 5914.0, 5954.0
+    f_core = q * v_core / (2 * math.pi)
+    f_guided = f_core + 9e6
+
+    class Mat:
+        def __init__(self, v):
+            self.v = v
+
+        def Vac_longitudinal(self):
+            return self.v
+
+    class Materials:
+        def make_material(self, name):
+            return Mat({"core": v_core, "clad": v_clad}[name])
+
+    class SimAC:
+        def __init__(self, shift):
+            self.freqs = shift + (np.arange(10) - 4.5) * 1e6
+
+        def nu_AC_all(self):
+            return self.freqs.astype(complex)
+
+    class Box:
+        def __init__(self, sim_ac):
+            self.sim_AC = sim_ac
+
+        def gain_total_all(self):
+            return np.where(np.abs(self.sim_AC.freqs - f_guided) < 0.5e6, 0.8, 1e-6).astype(complex)
+
+    class Wguide:
+        calls = 0
+
+        def calc_AC_modes(self, n, q_ac, EM_sim=None, shift_Hz=None):
+            Wguide.calls += 1
+            return SimAC(shift_Hz)
+
+    class Integration:
+        @staticmethod
+        def get_gains_and_qs(em, st, sim_ac, q_ac, **kwargs):
+            return Box(sim_ac)
+
+    plan = {"materials": {"material_bkg": "vac", "material_a": "core", "material_b": "clad"}}
+    box, scan = _scan_acoustic_band(Wguide(), Integration, Materials(), plan, None, None, q, simulation)
+    assert np.max(np.abs(box.gain_total_all())) == 0.8
+    assert len(scan["windows"]) >= 2
+    assert scan["windows"][0]["peak_gain"] < 0.8
+
+    single = simulation.model_copy(update={"advanced": {"ac_scan_max_windows": 1}})
+    box1, scan1 = _scan_acoustic_band(Wguide(), Integration, Materials(), plan, None, None, q, single)
+    assert len(scan1["windows"]) == 1 and not scan1["band_covered"]

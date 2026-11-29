@@ -1,0 +1,111 @@
+{
+  "started": "2026-11-29 09:01:08",
+  "experiments": {
+    "F_convergence": {
+      "lab_id": "lab_6e4c05f31c",
+      "status": "done",
+      "seconds": 1626.4,
+      "rows": [
+        {
+          "run_id": "run_69aad72cbc",
+          "radial_resolution": 120,
+          "geometry_name": "Standard Fiber (SMF-28 like)",
+          "outer_radius_um": 62.5,
+          "domain_radius_um": 28.0,
+          "wavelength_nm": 1550.0,
+          "em_mode_count": 20,
+          "acoustic_mode_count": 60,
+          "peak_gain_total": 0.813321027,
+          "peak_gain_pe": 0.813335678,
+          "peak_gain_mb": 0.0,
+          "dominant_acoustic_frequency_ghz": 11.04982,
+          "q_ac_per_m": 11728698.707861437,
+          "mesh_radial_resolution": 120,
+          "mesh_interface_element_um": 0.6833,
+          "pump_n_eff": 1.4466773,
+          "solve_outer_radius_um": 20.0
+        },
+        {
+          "run_id": "run_822068b254",
+          "radial_resolution": 180,
+          "geometry_name": "Standard Fiber (SMF-28 like)",
+          "outer_radius_um": 62.5,
+          "domain_radius_um": 28.0,
+          "wavelength_nm": 1550.0,
+          "em_mode_count": 20,
+          "acoustic_mode_count": 60,
+          "peak_gain_total": 0.802182471,
+          "peak_gain_pe": 0.802197029,
+          "peak_gain_mb": 0.0,
+          "dominant_acoustic_frequency_ghz": 11.049834,
+          "q_ac_per_m": 11728732.824373733,
+          "mesh_radial_resolution": 180,
+          "mesh_interface_element_um": 0.4556,
+          "pump_n_eff": 1.4466815,
+          "solve_outer_radius_um": 20.0
+        },
+        {
+          "run_id": "run_7c5f605088",
+          "radial_resolution": 240,
+          "geometry_name": "Standard Fiber (SMF-28 like)",
+          "outer_radius_um": 62.5,
+          "domain_radius_um": 28.0,
+          "wavelength_nm": 1550.0,
+          "em_mode_count": 20,
+          "acoustic_mode_count": 60,
+          "peak_gain_total": 0.769290107,
+          "peak_gain_pe": 0.769306078,
+          "peak_gain_mb": 0.0,
+          "dominant_acoustic_frequency_ghz": 11.049844,
+          "q_ac_per_m": 11728743.086384028,
+          "mesh_radial_resolution": 240,
+          "mesh_interface_element_um": 0.3417,
+          "pump_n_eff": 1.4466828,
+          "solve_outer_radius_um": 20.0
+        }
+      ],
+      "convergence": {
+        "status": "converged",
+        "recommended_resolution": 180,
+        "steps": [
+          {
+            "from_resolution": 120,
+            "to_resolution": 180,
+            "frequency_change": 1.2669889645424572e-06,
+            "gain_change": 0.01369515311940905
+          },
+          {
+            "from_resolution": 180,
+            "to_resolution": 240,
+            "frequency_change": 9.049909708708224e-07,
+            "gain_change": 0.041003593557705595
+          }
+        ],
+        "message": "Converged: between resolution 180 and 240 the Brillouin frequency changed 0.00% and peak gain 4.10%.",
+        "tolerances": {
+          "frequency": 0.005,
+          "gain": 0.05
+        }
+      },
+      "run_warnings": {
+        "run_69aad72cbc": [
+          "Solved with the stack truncated at r = 20 um (geometry outer radius 62.5 um). Check sensitivity by sweeping solve_cladding_radius_um."
+        ],
+        "run_822068b254": [
+          "Solved with the stack truncated at r = 20 um (geometry outer radius 62.5 um). Check sensitivity by sweeping solve_cladding_radius_um."
+        ],
+        "run_7c5f605088": [
+          "The acoustic scan covered up to 11.0948 GHz of the guided band 11.0399-11.1150 GHz. Increase acoustic modes or advanced.ac_scan_max_windows (or truncate the cladding) so the strongest mode is not missed.",
+          "Solved with the stack truncated at r = 20 um (geometry outer radius 62.5 um). Check sensitivity by sweeping solve_cladding_radius_um."
+        ]
+      },
+      "run_errors": {}
+    }
+  },
+  "numbat": {
+    "installed": true,
+    "module": "numbat",
+    "detail": "NumBAT detected from vendored local source"
+  },
+  "finished": "2026-11-29 09:28:16"
+}

@@ -71,10 +71,14 @@ def _shape_for_layers(layer_count: int) -> str:
     return "onion"
 
 
-def _effective_domain_radius_um(geometry: FiberGeometry, simulation: SimulationConfig) -> float:
+def _effective_domain_radius_um(geometry: FiberGeometry, simulation: SimulationConfig, *, truncated: bool = False) -> float:
     outer_radius_um = geometry.layers[-1].radius_um
     padding_um = max(simulation.mesh.boundary_padding_um, outer_radius_um * 0.15, 0.5)
     minimum_domain_radius_um = outer_radius_um + padding_um
+    if truncated:
+        # The configured domain radius refers to the full fibre; the truncated
+        # stack only needs its own padding.
+        return minimum_domain_radius_um
     return max(simulation.domain_radius_um, minimum_domain_radius_um)
 
 
@@ -113,14 +117,61 @@ def mesh_parameters(geometry: FiberGeometry, simulation: SimulationConfig, domai
     }
 
 
+def solve_geometry(geometry: FiberGeometry, simulation: SimulationConfig) -> FiberGeometry:
+    """Geometry actually handed to NumBAT.
+
+    ``advanced.solve_cladding_radius_um`` truncates the stack at that radius.
+    A full 125 um silica cladding is a huge acoustic resonator: its modes are
+    ~0.1 MHz apart near the Brillouin frequency, so a few dozen eigenmodes
+    span only a couple of MHz and miss the core-guided acoustic mode. NumBAT's
+    own SMF-28 SBS tutorial (sim-tut_18) likewise uses a much smaller cladding.
+    The optical mode of a standard fibre has decayed to negligible levels
+    within ~4-5 core radii, so a reduced cladding is a controlled approximation
+    -- check it by sweeping the radius in the Lab.
+    """
+    radius = simulation.advanced.get("solve_cladding_radius_um")
+    try:
+        radius = float(radius) if radius not in (None, "") else None
+    except (TypeError, ValueError):
+        radius = None
+    if radius is None or radius <= 0 or radius >= geometry.layers[-1].radius_um:
+        return geometry
+    layers = []
+    previous = 0.0
+    for layer in geometry.layers:
+        if previous >= radius:
+            break
+        layers.append(layer.model_copy(update={"radius_um": min(layer.radius_um, radius)}))
+        previous = layer.radius_um
+    if len(layers) == 0 or radius <= geometry.layers[0].radius_um:
+        raise ValueError("solve_cladding_radius_um must be larger than the core radius.")
+    return geometry.model_copy(update={"layers": layers})
+
+
+def n_eff_guess(layer_indices: list[float], simulation: SimulationConfig) -> float:
+    """Shift for NumBAT's eigen-solver: guided core modes lie between the
+    highest and the second-highest layer index, so aim at their midpoint
+    (as NumBAT's SMF-28 tutorial does). The previous guess, n_max - 0.01,
+    sat *below* the cladding index and returned cladding modes."""
+    override = simulation.advanced.get("n_eff_guess")
+    if override not in (None, ""):
+        return float(override)
+    distinct = sorted({round(n, 6) for n in layer_indices}, reverse=True)
+    if len(distinct) >= 2:
+        return 0.5 * (distinct[0] + distinct[1])
+    return distinct[0] - 0.01  # single rod in air: strongly guiding
+
+
 def plan_structure(geometry: FiberGeometry, simulation: SimulationConfig) -> dict[str, Any]:
     """Everything make_structure needs, as plain data (no NumBAT import).
 
     Shared by the live workflow and the exported script so they cannot drift.
     """
+    requested_outer_um = geometry.layers[-1].radius_um
+    geometry = solve_geometry(geometry, simulation)
     layers = geometry.layers
     shape = _shape_for_layers(len(layers))
-    domain_radius_um = _effective_domain_radius_um(geometry, simulation)
+    domain_radius_um = _effective_domain_radius_um(geometry, simulation, truncated=geometry.layers[-1].radius_um < requested_outer_um)
     domain_nm = domain_radius_um * 2000
     mesh = mesh_parameters(geometry, simulation, domain_radius_um * 2)
     dims: dict[str, float] = {"inc_a_x": layers[0].radius_um * 2000}  # diameter of the core [nm]
@@ -143,6 +194,9 @@ def plan_structure(geometry: FiberGeometry, simulation: SimulationConfig) -> dic
         "materials": materials,
         "mesh_kwargs": mesh_kwargs,
         "mesh": mesh,
+        "solve_outer_radius_um": layers[-1].radius_um,
+        "cladding_truncated": layers[-1].radius_um < requested_outer_um,
+        "layer_material_ids": [layer.material_id for layer in layers],
     }
 
 
@@ -156,6 +210,18 @@ def _build_structure_kwargs(materials_module: Any, geometry: FiberGeometry, simu
 
 def physics_warnings(geometry: FiberGeometry, simulation: SimulationConfig) -> list[str]:
     warnings = _material_warnings(geometry)
+    solved = solve_geometry(geometry, simulation)
+    if solved.layers[-1].radius_um < geometry.layers[-1].radius_um:
+        warnings.append(
+            f"Solved with the stack truncated at r = {solved.layers[-1].radius_um:g} um (geometry outer radius "
+            f"{geometry.layers[-1].radius_um:g} um). Check sensitivity by sweeping solve_cladding_radius_um."
+        )
+    elif geometry.layers[-1].radius_um > 8 * geometry.layers[0].radius_um:
+        warnings.append(
+            "Full cladding solved: the acoustic spectrum of a thick cladding is extremely dense, so the requested "
+            "acoustic modes may cover only a few MHz and miss the core-guided acoustic mode. Consider setting "
+            "advanced.solve_cladding_radius_um (e.g. 4-5 core radii)."
+        )
     if simulation.pump_mode != simulation.stokes_mode:
         warnings.append(
             f"Pump mode {simulation.pump_mode} and Stokes mode {simulation.stokes_mode} differ. In a circular fibre, modes 0 and 1 "
@@ -339,6 +405,79 @@ def _generate_numbat_artifacts(
     return _collect_artifacts(output_dir), warnings
 
 
+def _peak_gain(gain_box: Any) -> tuple[float, float]:
+    gains = np.abs(np.real(np.asarray(gain_box.gain_total_all(), dtype=complex)))
+    freqs = np.real(np.asarray(gain_box.sim_AC.nu_AC_all(), dtype=complex))
+    if not len(gains):
+        return 0.0, 0.0
+    index = int(np.argmax(gains))
+    return float(gains[index]), float(freqs[index])
+
+
+def _scan_acoustic_band(wguide: Any, integration: Any, materials_module: Any, plan: dict[str, Any], sim_em: Any, sim_stokes: Any, q_ac: float, simulation: SimulationConfig) -> tuple[Any, dict[str, Any]]:
+    """Find the strongest SBS acoustic mode by tiling the guided-acoustic band.
+
+    A core-guided acoustic mode has a phase velocity between the slowest layer
+    and the outer layer, i.e. a frequency in [q*V_min, q*V_outer]/(2*pi).
+    One shift-invert solve returns the N modes nearest its shift; on fine
+    meshes those N modes can span only a few MHz, and the guided mode (e.g.
+    the L01 of a fibre) may fall outside a window centred on the core
+    velocity -- the mesh-convergence check exposed exactly that. So we step
+    the shift through the band, compute gains per window, and keep the window
+    with the highest peak gain. ``advanced.ac_scan_max_windows`` (default 8)
+    caps the cost; 1 restores the single-solve behaviour.
+    """
+    velocities = [float(materials_module.make_material(name).Vac_longitudinal()) for key, name in plan["materials"].items() if key != "material_bkg"]
+    f_lo = abs(q_ac) * min(velocities) / (2 * math.pi)
+    f_hi = abs(q_ac) * velocities[-1] / (2 * math.pi)
+    max_windows = max(1, int(simulation.advanced.get("ac_scan_max_windows", 8)))
+    fixed_q = simulation.advanced.get("fixed_q", 1000)
+    windows: list[dict[str, Any]] = []
+    best_box = None
+    best_gain = -1.0
+    shift = f_lo
+    for _ in range(max_windows):
+        sim_ac = wguide.calc_AC_modes(simulation.acoustic_modes, q_ac, EM_sim=sim_em, shift_Hz=shift)
+        box = integration.get_gains_and_qs(
+            sim_em,
+            sim_stokes,
+            sim_ac,
+            q_ac,
+            EM_mode_index_pump=simulation.pump_mode,
+            EM_mode_index_Stokes=simulation.stokes_mode,
+            AC_mode_index="All",
+            fixed_Q=fixed_q,
+        )
+        freqs = np.real(np.asarray(sim_ac.nu_AC_all(), dtype=complex))
+        peak_gain, peak_freq = _peak_gain(box)
+        windows.append(
+            {
+                "shift_ghz": round(shift * 1e-9, 6),
+                "min_ghz": round(float(freqs.min()) * 1e-9, 6) if len(freqs) else None,
+                "max_ghz": round(float(freqs.max()) * 1e-9, 6) if len(freqs) else None,
+                "peak_gain": peak_gain,
+                "peak_frequency_ghz": round(peak_freq * 1e-9, 6),
+            }
+        )
+        print(f"Acoustic window {len(windows)}: shift {shift*1e-9:.4f} GHz, modes {windows[-1]['min_ghz']}-{windows[-1]['max_ghz']} GHz, peak gain {peak_gain:.4g} at {peak_freq*1e-9:.4f} GHz")
+        if peak_gain > best_gain:
+            best_gain, best_box = peak_gain, box
+        if not len(freqs) or f_hi <= f_lo:
+            break
+        top = float(freqs.max())
+        span = top - float(freqs.min())
+        if top >= f_hi or span <= 0:
+            break
+        shift = top + 0.45 * span  # next window starts roughly where this one ended
+    covered_to = max((w["max_ghz"] or 0) for w in windows)
+    scan = {
+        "band_ghz": [round(f_lo * 1e-9, 6), round(f_hi * 1e-9, 6)],
+        "windows": windows,
+        "band_covered": covered_to * 1e9 >= f_hi or f_hi <= f_lo,
+    }
+    return best_box, scan
+
+
 def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: SimulationConfig, output_dir: Path) -> dict[str, Any]:
     numbat = adapter.module()
     materials_module = importlib.import_module("materials")
@@ -355,23 +494,13 @@ def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: Simulati
     nbapp.set_outdir(str(output_dir))
     wguide = nbapp.make_structure(shape, domain_nm, domain_nm, **kwargs)
 
-    material_indices = [float(_resolve_material(materials_module, layer.material_id).refindex_n.real) for layer in geometry.layers]
-    n_eff_guess = max(material_indices) - 0.01
-    sim_em = wguide.calc_EM_modes(simulation.em_modes, simulation.wavelength_nm, n_eff=n_eff_guess)
+    material_indices = [float(_resolve_material(materials_module, material_id).refindex_n.real) for material_id in plan["layer_material_ids"]]
+    neff_seed = n_eff_guess(material_indices, simulation)
+    print(f"EM solver seeded at n_eff = {neff_seed:.6f} (layer indices {material_indices})")
+    sim_em = wguide.calc_EM_modes(simulation.em_modes, simulation.wavelength_nm, n_eff=neff_seed)
     sim_stokes = sim_em.clone_as_backward_modes()
     q_ac = float((sim_em.kz_EM(simulation.pump_mode) - sim_stokes.kz_EM(simulation.stokes_mode)).real)
-    core_material = _resolve_material(materials_module, geometry.layers[0].material_id)
-    shift_hz = abs(q_ac * core_material.Vac_longitudinal() / (2 * math.pi))
-    gain_box = integration.get_gains_and_qs(
-        sim_em,
-        sim_stokes,
-        wguide.calc_AC_modes(simulation.acoustic_modes, q_ac, EM_sim=sim_em, shift_Hz=shift_hz),
-        q_ac,
-        EM_mode_index_pump=simulation.pump_mode,
-        EM_mode_index_Stokes=simulation.stokes_mode,
-        AC_mode_index="All",
-        fixed_Q=simulation.advanced.get("fixed_q", 1000),
-    )
+    gain_box, acoustic_scan = _scan_acoustic_band(wguide, integration, materials_module, plan, sim_em, sim_stokes, q_ac, simulation)
     sim_ac = gain_box.sim_AC
     output_options = _output_options(simulation)
     total_gains = np.abs(np.real(np.asarray(gain_box.gain_total_all(), dtype=complex)))
@@ -407,6 +536,20 @@ def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: Simulati
             }
         )
 
+    guidance_warnings: list[str] = []
+    if not acoustic_scan["band_covered"]:
+        guidance_warnings.append(
+            f"The acoustic scan covered up to {max((w['max_ghz'] or 0) for w in acoustic_scan['windows']):.4f} GHz of the guided band "
+            f"{acoustic_scan['band_ghz'][0]:.4f}-{acoustic_scan['band_ghz'][1]:.4f} GHz. Increase acoustic modes or "
+            "advanced.ac_scan_max_windows (or truncate the cladding) so the strongest mode is not missed."
+        )
+    pump_neff = float(sim_em.neff(simulation.pump_mode).real)
+    outer_index = material_indices[-1]
+    if len(material_indices) > 1 and pump_neff <= outer_index:
+        guidance_warnings.append(
+            f"Pump mode {simulation.pump_mode} has n_eff = {pump_neff:.6f}, not above the outer layer index {outer_index:.6f}: "
+            "it is a cladding mode, not a core-guided mode. Gains for this run are not meaningful."
+        )
     peak_row = max(acoustic_rows, key=lambda item: abs(item["gain_total"]))
     nu_modes = np.real(np.asarray(sim_ac.nu_AC_all(), dtype=complex))
     span = max(float(np.max(nu_modes) - np.min(nu_modes)), 0.2e9) if len(nu_modes) else 0.2e9
@@ -446,8 +589,11 @@ def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: Simulati
             "q_ac_per_m": q_ac,
             "mesh_radial_resolution": plan["mesh"]["radial_resolution"],
             "mesh_interface_element_um": plan["mesh"]["interface_element_um"],
+            "pump_n_eff": round(pump_neff, 7),
+            "solve_outer_radius_um": plan["solve_outer_radius_um"],
         },
         "mesh": plan["mesh"],
+        "acoustic_scan": acoustic_scan,
         "geometry_summary": [
             {
                 "layer": layer.name,
@@ -493,7 +639,7 @@ def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: Simulati
         "artifacts": artifacts,
         "artifact_warnings": artifact_warnings,
         "is_synthetic": False,
-        "warnings": physics_warnings(geometry, simulation),
+        "warnings": guidance_warnings + physics_warnings(geometry, simulation),
     }
 
 

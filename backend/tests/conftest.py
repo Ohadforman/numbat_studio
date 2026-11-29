@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -19,6 +20,17 @@ STANDARD_FIBER = {
     ],
     "show_jacket_overlay": False,
 }
+
+
+@pytest.fixture(autouse=True)
+def synthetic_by_default(monkeypatch):
+    """Tests use the fast synthetic engine unless NUMBAT_REAL_TESTS=1.
+
+    The environment variable is inherited by spawned solver processes too.
+    Real-NumBAT validation lives in tools/real_runs.py.
+    """
+    if os.environ.get("NUMBAT_REAL_TESTS") != "1":
+        monkeypatch.setenv("NUMBAT_STUDIO_FORCE_SYNTHETIC", "1")
 
 
 @pytest.fixture

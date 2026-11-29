@@ -200,6 +200,31 @@ export function SimulationSetup({ simulation, onChange, onSmartDefaults }: Props
                 <ParameterNote>Extra region between the outer stack and boundary. More padding reduces boundary influence but raises the mesh size.</ParameterNote>
               </label>
               <label className="space-y-2 text-sm">
+                <span className="text-[color:var(--muted)]">SBS solve cladding radius (um)</span>
+                <input
+                  type="number"
+                  placeholder="full geometry"
+                  value={simulation.advanced.solve_cladding_radius_um === undefined || simulation.advanced.solve_cladding_radius_um === null ? "" : String(simulation.advanced.solve_cladding_radius_um)}
+                  onChange={(event) => {
+                    const { solve_cladding_radius_um: _removed, ...rest } = simulation.advanced;
+                    onChange({ ...simulation, advanced: event.target.value === "" ? rest : { ...rest, solve_cladding_radius_um: Number(event.target.value) } });
+                  }}
+                  className="field"
+                />
+                <ParameterNote>Truncates the stack at this radius for the solve. A full 125 um cladding has an extremely dense acoustic spectrum that hides the core-guided mode; ~4-5 core radii (e.g. 20 um for SMF-28) gave gains within 1.6% of 30 um in validation runs. Sweep it in the Lab to confirm for your design.</ParameterNote>
+              </label>
+              <label className="space-y-2 text-sm">
+                <span className="text-[color:var(--muted)]">Acoustic band scan windows</span>
+                <input
+                  type="number"
+                  min={1}
+                  value={Number(simulation.advanced.ac_scan_max_windows ?? 8)}
+                  onChange={(event) => onChange({ ...simulation, advanced: { ...simulation.advanced, ac_scan_max_windows: Math.max(1, Number(event.target.value)) } })}
+                  className="field"
+                />
+                <ParameterNote>Acoustic solves step through the guided band (core to cladding sound speed) and keep the strongest mode. More windows cover more of the band on fine meshes at extra cost; 1 = single solve.</ParameterNote>
+              </label>
+              <label className="space-y-2 text-sm">
                 <span className="text-[color:var(--muted)]">Polynomial order</span>
                 <input
                   type="number"

@@ -166,3 +166,21 @@ NumBAT only loads materials from its own `material_data` folder, so the Studio k
   velocities reduced by 3.6 % and 3.1 %, based on Koyamada et al., JLT 22, 631 (2004)). Adjust it to your preform.
 - `Polyimide_Kapton_NumBATStudio`: Kapton-type coating (ρ = 1420 kg/m³, E = 2.5 GPa, ν = 0.34, n = 1.70;
   photoelastic constants set to 0).
+
+## Validation against real NumBAT (2026-11-29)
+
+`tools/Run NumBAT checks.command` (double-click in Finder) runs the test suite and then `tools/real_runs.py`,
+which pushes real solves through the Studio's own services. Reports are in `tools/real_runs_report*.json`.
+Standard SMF-28-like fibre (4.1 um Ge-doped core, 62.5 um silica cladding), 1550 nm, fixed Q = 1000:
+
+| Finding | Evidence |
+| --- | --- |
+| The old n_eff seed (n_max - 0.01 = 1.4398) sat below the cladding index, so **every earlier run solved cladding modes** (n_eff ~ 1.43988) and gains were ~1e-9 to 1e-4. | Rounds 1-2 |
+| Seeding at the core/cladding midpoint gives the guided mode: **n_eff = 1.44668** (SMF-28 is about 1.4468). | Run B2 |
+| With the full 125 um cladding, the acoustic spectrum is ~0.1 MHz dense: 60 modes span about 2 MHz and miss the guided L01 (gain about 6e-6, 13 min). | Run B2 |
+| Truncating the solve at 20 um: **peak gain 0.81 1/(W m) at 11.050 GHz** in 100 s. Using 15 / 20 / 30 um gives 0.821 / 0.813 / 0.808 (within 1.6 %). | Runs D, E |
+| On finer meshes a single acoustic window missed the L01 mode. The band scan fixes this: R = 120 / 180 / 240 gives 0.813 / 0.802 / 0.769 at 11.0498 GHz, so **the frequency is converged and the gain is within 4.1 % (inside the 5 % tolerance)**. | Run F (round 3) |
+
+Notes: the gain step grew (1.4 % then 4.1 %), so run R = 300 before relying on gains better than about 5 %. The
+11.05 GHz shift is about 2 % above measured SMF-28 (~10.85 GHz) because the bundled Ge-doped silica uses
+pure-silica stiffness. Fixed Q = 1000 gives a narrower linewidth than real fibre (~30 MHz), which raises the peak gain.

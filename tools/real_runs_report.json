@@ -1,0 +1,400 @@
+{
+  "started": "2026-11-29 08:28:18",
+  "experiments": {
+    "A_pump0_stokes1": {
+      "run_id": "run_e6c37420b5",
+      "status": "done",
+      "error": null,
+      "seconds": 176.4,
+      "summary": {
+        "geometry_name": "Standard Fiber (SMF-28 like)",
+        "outer_radius_um": 62.5,
+        "domain_radius_um": 71.875,
+        "wavelength_nm": 1550.0,
+        "em_mode_count": 20,
+        "acoustic_mode_count": 20,
+        "peak_gain_total": 0.0,
+        "peak_gain_pe": 0.0,
+        "peak_gain_mb": 0.0,
+        "dominant_acoustic_frequency_ghz": 10.986852,
+        "q_ac_per_m": 11673582.864324782,
+        "mesh_radial_resolution": 120,
+        "mesh_interface_element_um": 0.6833
+      },
+      "engine": "numbat-local",
+      "warnings": [
+        "Pump mode 0 and Stokes mode 1 differ. In a circular fibre, modes 0 and 1 are normally the two polarisations of the fundamental mode, so this computes an intermodal / cross-polarised gain, which is usually far smaller than the standard backward-SBS gain (use Stokes mode = pump mode for that)."
+      ],
+      "mesh": {
+        "lc_bkg": 0.1,
+        "lc_refine": 21.0366,
+        "background_element_um": 14.375,
+        "interface_element_um": 0.6833,
+        "radial_resolution": 120
+      },
+      "em_neff": [
+        1.43987902,
+        1.43987902,
+        1.43987783,
+        1.43987783,
+        1.43983087,
+        1.43982167,
+        1.43982165,
+        1.43981369,
+        1.43978043,
+        1.43978042,
+        1.43977933,
+        1.43977933,
+        1.4397576,
+        1.43975755,
+        1.43975643,
+        1.43975641,
+        1.4397308,
+        1.43973079,
+        1.43972958,
+        1.43972954
+      ],
+      "acoustic": [
+        {
+          "mode": 0,
+          "frequency_ghz": 10.986852,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 1,
+          "frequency_ghz": 10.986979,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 2,
+          "frequency_ghz": 10.987005,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 3,
+          "frequency_ghz": 10.987223,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 4,
+          "frequency_ghz": 10.987403,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 5,
+          "frequency_ghz": 10.987573,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 6,
+          "frequency_ghz": 10.987598,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 7,
+          "frequency_ghz": 10.987717,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 8,
+          "frequency_ghz": 10.987813,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 9,
+          "frequency_ghz": 10.98796,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 10,
+          "frequency_ghz": 10.988007,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 11,
+          "frequency_ghz": 10.988268,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 12,
+          "frequency_ghz": 10.988292,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 13,
+          "frequency_ghz": 10.988467,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 14,
+          "frequency_ghz": 10.988524,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 15,
+          "frequency_ghz": 10.988592,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 16,
+          "frequency_ghz": 10.988738,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 17,
+          "frequency_ghz": 10.988953,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 18,
+          "frequency_ghz": 10.989059,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 19,
+          "frequency_ghz": 10.989218,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        }
+      ]
+    },
+    "B_pump0_stokes0": {
+      "run_id": "run_d86d1d9385",
+      "status": "done",
+      "error": null,
+      "seconds": 188.4,
+      "summary": {
+        "geometry_name": "Standard Fiber (SMF-28 like)",
+        "outer_radius_um": 62.5,
+        "domain_radius_um": 71.875,
+        "wavelength_nm": 1550.0,
+        "em_mode_count": 20,
+        "acoustic_mode_count": 20,
+        "peak_gain_total": 4e-09,
+        "peak_gain_pe": 4e-09,
+        "peak_gain_mb": 0.0,
+        "dominant_acoustic_frequency_ghz": 10.987005,
+        "q_ac_per_m": 11673582.869140852,
+        "mesh_radial_resolution": 120,
+        "mesh_interface_element_um": 0.6833
+      },
+      "engine": "numbat-local",
+      "warnings": [],
+      "mesh": {
+        "lc_bkg": 0.1,
+        "lc_refine": 21.0366,
+        "background_element_um": 14.375,
+        "interface_element_um": 0.6833,
+        "radial_resolution": 120
+      },
+      "em_neff": [
+        1.43987902,
+        1.43987902,
+        1.43987783,
+        1.43987783,
+        1.43983087,
+        1.43982167,
+        1.43982165,
+        1.43981369,
+        1.43978043,
+        1.43978042,
+        1.43977933,
+        1.43977933,
+        1.4397576,
+        1.43975755,
+        1.43975643,
+        1.43975641,
+        1.4397308,
+        1.43973079,
+        1.43972958,
+        1.43972954
+      ],
+      "acoustic": [
+        {
+          "mode": 0,
+          "frequency_ghz": 10.986852,
+          "gain_total": 1e-09,
+          "gain_pe": 1e-09,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 1,
+          "frequency_ghz": 10.986979,
+          "gain_total": 1e-09,
+          "gain_pe": 1e-09,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 2,
+          "frequency_ghz": 10.987005,
+          "gain_total": 4e-09,
+          "gain_pe": 4e-09,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 3,
+          "frequency_ghz": 10.987223,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 4,
+          "frequency_ghz": 10.987403,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 5,
+          "frequency_ghz": 10.987573,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 6,
+          "frequency_ghz": 10.987598,
+          "gain_total": 1e-09,
+          "gain_pe": 1e-09,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 7,
+          "frequency_ghz": 10.987717,
+          "gain_total": 4e-09,
+          "gain_pe": 4e-09,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 8,
+          "frequency_ghz": 10.987813,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 9,
+          "frequency_ghz": 10.98796,
+          "gain_total": 4e-09,
+          "gain_pe": 4e-09,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 10,
+          "frequency_ghz": 10.988007,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 11,
+          "frequency_ghz": 10.988268,
+          "gain_total": 1e-09,
+          "gain_pe": 1e-09,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 12,
+          "frequency_ghz": 10.988292,
+          "gain_total": 1e-09,
+          "gain_pe": 1e-09,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 13,
+          "frequency_ghz": 10.988467,
+          "gain_total": 1e-09,
+          "gain_pe": 1e-09,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 14,
+          "frequency_ghz": 10.988524,
+          "gain_total": 2e-09,
+          "gain_pe": 2e-09,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 15,
+          "frequency_ghz": 10.988592,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 16,
+          "frequency_ghz": 10.988738,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 17,
+          "frequency_ghz": 10.988953,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 18,
+          "frequency_ghz": 10.989059,
+          "gain_total": 0.0,
+          "gain_pe": 0.0,
+          "gain_mb": 0.0
+        },
+        {
+          "mode": 19,
+          "frequency_ghz": 10.989218,
+          "gain_total": 1e-09,
+          "gain_pe": 1e-09,
+          "gain_mb": 0.0
+        }
+      ]
+    }
+  },
+  "numbat": {
+    "installed": true,
+    "module": "numbat",
+    "detail": "NumBAT detected from vendored local source"
+  }
+}

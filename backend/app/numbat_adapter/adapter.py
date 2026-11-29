@@ -62,6 +62,10 @@ class NumbatAdapter:
             sys.path.insert(0, backend_path)
 
     def _try_import(self) -> Any | None:
+        if os.environ.get("NUMBAT_STUDIO_FORCE_SYNTHETIC") == "1":
+            # Used by the test-suite to keep tests fast and deterministic.
+            self._error = "NumBAT disabled by NUMBAT_STUDIO_FORCE_SYNTHETIC=1"
+            return None
         for candidate in ("numbat", "NumBAT", "backend.numbat"):
             try:
                 return importlib.import_module(candidate)

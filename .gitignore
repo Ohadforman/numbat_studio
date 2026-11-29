@@ -20,3 +20,4 @@ exports/
 _backups/
 
 .DS_Store
+tools/real_runs_console.log
