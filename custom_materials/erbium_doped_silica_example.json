@@ -1,0 +1,23 @@
+{
+  "id": "mat_erbium_example",
+  "name": "Erbium-Doped Silica Example",
+  "category": "glass",
+  "tags": ["custom", "active-core", "rare-earth"],
+  "source": "Local example",
+  "notes": "Illustrative custom material for local editing workflows.",
+  "favorite": true,
+  "custom": true,
+  "metadata": {
+    "optical": {
+      "refractive_index_1550nm": 1.4472,
+      "absorption_db_cm": 0.12
+    },
+    "density": {
+      "kg_m3": 2235
+    },
+    "notes": {
+      "dopant": "Er3+",
+      "comment": "Tune these values to match your lab data."
+    }
+  }
+}

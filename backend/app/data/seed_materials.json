@@ -1,0 +1,109 @@
+[
+  {
+    "id": "air",
+    "name": "Air",
+    "category": "ambient",
+    "tags": ["cladding", "reference"],
+    "source": "Built-in",
+    "notes": "Reference surrounding medium for nanowire studies.",
+    "favorite": false,
+    "custom": false,
+    "metadata": {
+      "optical": {
+        "refractive_index": 1.0
+      },
+      "density": {
+        "kg_m3": 1.225
+      }
+    }
+  },
+  {
+    "id": "silica_fused",
+    "name": "Fused Silica",
+    "category": "glass",
+    "tags": ["core", "cladding", "telecom"],
+    "source": "Built-in",
+    "notes": "Baseline silica for circular fibers.",
+    "favorite": true,
+    "custom": false,
+    "metadata": {
+      "optical": {
+        "sellmeier": [0.6961663, 0.4079426, 0.8974794],
+        "reference_wavelength_um": 1.55,
+        "refractive_index_1550nm": 1.444
+      },
+      "acoustic": {
+        "longitudinal_velocity_m_s": 5960,
+        "transverse_velocity_m_s": 3760
+      },
+      "elastic": {
+        "youngs_modulus_gpa": 72,
+        "poisson_ratio": 0.17
+      },
+      "density": {
+        "kg_m3": 2200
+      }
+    }
+  },
+  {
+    "id": "germania_doped_silica",
+    "name": "Germania-Doped Silica",
+    "category": "glass",
+    "tags": ["core", "high-index", "sbs"],
+    "source": "Built-in",
+    "notes": "Approximate Ge-doped core glass for step-index fiber exploration.",
+    "favorite": true,
+    "custom": false,
+    "metadata": {
+      "optical": {
+        "refractive_index_1550nm": 1.4498,
+        "delta_n_vs_silica": 0.0058
+      },
+      "density": {
+        "kg_m3": 2280
+      },
+      "notes": {
+        "doping_fraction": "Representative placeholder"
+      }
+    }
+  },
+  {
+    "id": "fluorine_doped_silica",
+    "name": "Fluorine-Doped Silica",
+    "category": "glass",
+    "tags": ["cladding", "low-index"],
+    "source": "Built-in",
+    "notes": "Lower-index silica variant for outer claddings.",
+    "favorite": false,
+    "custom": false,
+    "metadata": {
+      "optical": {
+        "refractive_index_1550nm": 1.438
+      },
+      "density": {
+        "kg_m3": 2185
+      }
+    }
+  },
+  {
+    "id": "polyimide_coating",
+    "name": "Polyimide Coating",
+    "category": "polymer",
+    "tags": ["coating", "jacket"],
+    "source": "Built-in",
+    "notes": "Optional display layer for coated fibers.",
+    "favorite": false,
+    "custom": false,
+    "metadata": {
+      "optical": {
+        "refractive_index_1550nm": 1.66
+      },
+      "density": {
+        "kg_m3": 1430
+      },
+      "elastic": {
+        "youngs_modulus_gpa": 2.5
+      }
+    }
+  }
+]

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.venv311/
+.pytest_cache/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Third-party NumBAT checkout (has its own git repository)
+vendor/
+
+# Local data, run outputs and caches
+projects/
+exports/
+.cache/
+.mplconfig/
+_backups/
+
+.DS_Store

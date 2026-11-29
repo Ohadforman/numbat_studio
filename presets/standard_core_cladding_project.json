@@ -1,0 +1,58 @@
+{
+  "name": "Standard Core Cladding Study",
+  "tags": ["standard", "circular", "fiber"],
+  "notes": "Example preset for a telecom-style circular fiber.",
+  "geometry": {
+    "name": "Standard Fiber",
+    "type": "concentric_circular_fiber",
+    "layers": [
+      {
+        "id": "core",
+        "name": "Core",
+        "material_id": "germania_doped_silica",
+        "radius_um": 4.1,
+        "color": "#28b4ff",
+        "visible": true
+      },
+      {
+        "id": "cladding",
+        "name": "Cladding",
+        "material_id": "silica_fused",
+        "radius_um": 62.5,
+        "color": "#6058ff",
+        "visible": true
+      }
+    ],
+    "show_jacket_overlay": false
+  },
+  "simulation": {
+    "project_name": "Standard Fiber Study",
+    "wavelength_nm": 1550,
+    "em_modes": 8,
+    "acoustic_modes": 6,
+    "pump_mode": 0,
+    "stokes_mode": 1,
+    "domain_radius_um": 62.5,
+    "mesh": {
+      "radial_resolution": 120,
+      "boundary_padding_um": 8,
+      "polynomial_order": 2
+    },
+    "solver_backend": "petsc",
+    "output_folder_name": "latest",
+    "notes": "Baseline preset for local testing.",
+    "advanced": {
+      "cache_modes": true,
+      "radiation_loss_estimate": true
+    },
+    "sweeps": [
+      {
+        "parameter": "wavelength",
+        "values": [1450, 1550, 1650],
+        "label": "Wavelength sweep"
+      }
+    ]
+  },
+  "pinned_material_ids": ["germania_doped_silica", "silica_fused"],
+  "custom_materials": []
+}

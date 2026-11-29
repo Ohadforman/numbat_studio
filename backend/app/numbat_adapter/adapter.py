@@ -1,0 +1,61 @@
+from __future__ import annotations
+
+import importlib
+import os
+import sys
+from typing import Any
+
+from app.config import CACHE_DIR, MPL_CONFIG_DIR, VENDOR_NUMBAT_BACKEND_DIR
+
+
+class NumbatAdapter:
+    """
+    Keeps NumBAT-specific imports behind a single interface.
+    If different NumBAT installations expose different module paths or helper
+    names, adapt only this file and workflow.py rather than the API layer.
+    """
+
+    def __init__(self) -> None:
+        self._module = None
+        self._error: str | None = None
+        self._prepare_environment()
+        self._module = self._try_import()
+
+    def _prepare_environment(self) -> None:
+        os.environ.setdefault("MPLCONFIGDIR", str(MPL_CONFIG_DIR))
+        os.environ.setdefault("XDG_CACHE_HOME", str(CACHE_DIR))
+        os.environ.setdefault("MPLBACKEND", "Agg")
+        try:
+            import matplotlib
+
+            matplotlib.use("Agg", force=True)
+        except BaseException:
+            pass
+        backend_path = str(VENDOR_NUMBAT_BACKEND_DIR)
+        if backend_path not in sys.path:
+            sys.path.insert(0, backend_path)
+
+    def _try_import(self) -> Any | None:
+        for candidate in ("numbat", "NumBAT", "backend.numbat"):
+            try:
+                return importlib.import_module(candidate)
+            except BaseException as exc:  # pragma: no cover - defensive integration code
+                self._error = str(exc)
+        return None
+
+    @property
+    def available(self) -> bool:
+        return self._module is not None
+
+    @property
+    def status(self) -> dict[str, Any]:
+        return {
+            "installed": self.available,
+            "module": getattr(self._module, "__name__", None),
+            "detail": "NumBAT detected from vendored local source" if self.available else (self._error or "NumBAT import not found"),
+        }
+
+    def module(self) -> Any:
+        if not self._module:
+            raise RuntimeError("NumBAT is not installed in the active Python environment.")
+        return self._module

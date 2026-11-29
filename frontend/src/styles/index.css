@@ -1,0 +1,127 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #edf3f8;
+  --surface: #f7fbff;
+  --panel: rgba(255, 255, 255, 0.94);
+  --panel-text: #0f172a;
+  --panel-muted: #475569;
+  --panel-strong: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(10, 18, 33, 0.88));
+  --text: #0f172a;
+  --muted: #475569;
+  --border: rgba(15, 23, 42, 0.18);
+  --field-bg: #ffffff;
+  --field-border: rgba(15, 23, 42, 0.28);
+  --subtle-bg: rgba(15, 23, 42, 0.045);
+  --accent-text: #075985;
+  --positive-text: #166534;
+  --warning-text: #92400e;
+  --danger-text: #b42318;
+}
+
+.dark {
+  --bg: #060d16;
+  --surface: #091320;
+  --panel: rgba(10, 18, 33, 0.72);
+  --panel-text: #e7f1ff;
+  --panel-muted: rgba(231, 241, 255, 0.58);
+  --panel-strong: linear-gradient(180deg, rgba(6, 13, 22, 0.96), rgba(10, 18, 33, 0.92));
+  --text: #e7f1ff;
+  --muted: rgba(231, 241, 255, 0.58);
+  --border: rgba(255, 255, 255, 0.1);
+  --field-bg: rgba(0, 0, 0, 0.2);
+  --field-border: rgba(255, 255, 255, 0.1);
+  --subtle-bg: rgba(255, 255, 255, 0.05);
+  --accent-text: #cffafe;
+  --positive-text: #a7f3d0;
+  --warning-text: #fde68a;
+  --danger-text: #fecdd3;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, rgba(40, 180, 255, 0.14), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(99, 102, 241, 0.12), transparent 24%),
+    var(--bg);
+  font-family: "IBM Plex Sans", "Avenir Next", sans-serif;
+}
+
+.field {
+  @apply w-full rounded-xl px-3 py-2 outline-none ring-1 transition focus:ring-accent-300;
+  background: var(--field-bg);
+  box-shadow: 0 0 0 1px var(--field-border);
+  color: var(--text);
+}
+
+:root:not(.dark) input:not([type="checkbox"]):not([type="color"]):not([type="range"]),
+:root:not(.dark) select,
+:root:not(.dark) textarea,
+.dark input:not([type="checkbox"]):not([type="color"]):not([type="range"]),
+.dark select,
+.dark textarea {
+  background-color: var(--field-bg);
+  color: var(--text);
+  border-color: var(--field-border);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Utility classes originally chosen for a dark canvas need real separation on paper. */
+:root:not(.dark) .border-white\/10,
+:root:not(.dark) .border-white\/15,
+:root:not(.dark) .border-white\/20 {
+  border-color: var(--border);
+}
+
+:root:not(.dark) .bg-white\/5,
+:root:not(.dark) .bg-white\/6,
+:root:not(.dark) .bg-white\/8 {
+  background-color: var(--subtle-bg);
+}
+
+.on-strong {
+  --text: #f8fbff;
+  --muted: rgba(226, 232, 240, 0.78);
+  --border: rgba(255, 255, 255, 0.14);
+}
+
+/* Panels can live inside a dark inspector, but their own content must follow the panel surface. */
+.panel-content {
+  --text: var(--panel-text);
+  --muted: var(--panel-muted);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.32);
+}
