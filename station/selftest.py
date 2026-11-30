@@ -71,6 +71,7 @@ def check_environment(data_dir: Path) -> None:
         "cpu": platform.processor() or platform.machine(),
         "cores_physical": psutil.cpu_count(logical=False), "cores_logical": psutil.cpu_count(logical=True),
         "ram_total_gb": round(vm.total / 2**30, 1), "ram_available_gb": round(vm.available / 2**30, 1),
+        "ram_available_gb_start": round(vm.available / 2**30, 1),
     })
     if sys.version_info < (3, 10):
         record("FAIL", "E101", "Python version", f"{FACTS['python']} is older than 3.10")
@@ -116,8 +117,10 @@ def check_app_imports() -> None:
 def check_unit_tests() -> None:
     proc = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"], cwd=ROOT / "backend",
                           capture_output=True, text=True, timeout=900)
+    import re
+
     tail = (proc.stdout + proc.stderr).strip().splitlines()[-15:]
-    summary = next((l for l in reversed(tail) if "passed" in l or "failed" in l or "error" in l), tail[-1] if tail else "")
+    summary = next((l.strip("= ") for l in reversed(tail) if re.search(r"\d+ (passed|failed|error)", l)), tail[-1] if tail else "")
     record("OK" if proc.returncode == 0 else "FAIL", "E106", "Unit tests", summary, output_tail=tail)
 
 
@@ -283,11 +286,21 @@ def check_scaling(work: Path, max_workers: int | None) -> None:
             record("FAIL", "E301", f"Parallel x{n}", f"{row['failed']} of {n} failed: {row['failure_codes']}", row=row)
     FACTS["scaling"] = table
     best = max(table, key=lambda r: r["designs_per_hour"])
-    avail_gb = psutil.virtual_memory().available / 2**30
-    per_worker = max(r["rss_per_worker_gb"] for r in table) or 1.0
-    # random designs can be up to ~2x the reference memory (finest meshes hit the node budget)
-    ram_cap = int(avail_gb * 0.85 / (per_worker * 2.0))
-    rec_workers = min(best["workers"], max(1, ram_cap))
+    # memory model: peak RSS = base + per_worker * n (least squares over the sweep)
+    import numpy as np
+
+    ns = np.array([r["workers"] for r in table], dtype=float)
+    rss = np.array([r["peak_rss_gb"] for r in table], dtype=float)
+    if len(ns) >= 2 and np.ptp(ns) > 0:
+        per_worker, base = np.polyfit(ns, rss, 1)
+    else:
+        per_worker, base = rss[0], 0.0
+    per_worker = max(float(per_worker), 0.3)
+    budget = FACTS.get("ram_available_gb_start", psutil.virtual_memory().available / 2**30) * 0.85
+    # random designs can need up to ~2x the reference design's memory (node budget)
+    ram_cap = int(max(1, (budget - max(base, 0.0)) / (per_worker * 2.0)))
+    rec_workers = min(best["workers"], ram_cap)
+    FACTS["memory_model_gb"] = {"base": round(float(base), 2), "per_worker": round(per_worker, 2)}
     FACTS["recommended_workers"] = rec_workers
     FACTS["expected_designs_per_hour_reference"] = best["designs_per_hour"]
     if rec_workers < best["workers"]:
@@ -465,7 +478,8 @@ def write_report(started: float) -> Path:
         f"python {FACTS.get('python')} | cores {FACTS.get('cores_physical')}/{FACTS.get('cores_logical')} | RAM {FACTS.get('ram_available_gb')}/{FACTS.get('ram_total_gb')} GB",
         f"numbat {(FACTS.get('numbat') or {}).get('version')} | gmsh {FACTS.get('gmsh')} | glass {FACTS.get('glass_params')}",
         f"gpu {g.get('gpu')} {g.get('vram_gb')} GB {g.get('capability')} | torch {g.get('torch')} | {g.get('tflops_bf16')} TFLOPS bf16 | train {g.get('train_samples_per_s')}/s",
-        f"recommended --workers {FACTS.get('recommended_workers')} | reference {FACTS.get('expected_designs_per_hour_reference')} designs/h | disk {FACTS.get('disk_write_mb_s')} MB/s",
+        f"recommended --workers {FACTS.get('recommended_workers')} | reference {FACTS.get('expected_designs_per_hour_reference')} designs/h | mem {FACTS.get('memory_model_gb')} | disk {FACTS.get('disk_write_mb_s')} MB/s",
+        "scaling: " + "; ".join(f"{r['workers']}w {r['designs_per_hour']}/h {r['rss_per_worker_gb']}GB" for r in (FACTS.get("scaling") or [])),
         f"summary: {counts}",
     ]
     for r in RESULTS:

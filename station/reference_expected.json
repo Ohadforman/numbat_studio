@@ -1,0 +1,38 @@
+{
+  "made": "2026-11-30 12:03:21",
+  "code_version": "c4cb59e",
+  "glass_params": "nikles1997-fit-v2",
+  "numbat": {
+    "installed": true,
+    "module": "numbat",
+    "version": "2.1.4",
+    "backend_dir": "/Users/ohadformanair/PycharmProjects/numbat_studio/vendor/NumBAT/backend",
+    "detail": "NumBAT detected from vendored local source"
+  },
+  "designs": {
+    "ref-smf-step": {
+      "bfs_ghz": 10.568861,
+      "n_eff": 1.4465928,
+      "peak_gain_per_w_m": 0.2961036701493943,
+      "fwhm_mhz": 30.0,
+      "mesh_nodes": 16077,
+      "seconds": 56.0
+    },
+    "ref-al-antiguide": {
+      "bfs_ghz": 11.260048,
+      "n_eff": 1.4446342,
+      "peak_gain_per_w_m": 0.14273850456373005,
+      "fwhm_mhz": 21.75,
+      "mesh_nodes": 11037,
+      "seconds": 36.5
+    },
+    "ref-w-trench": {
+      "bfs_ghz": 15.332605,
+      "n_eff": 1.4525685,
+      "peak_gain_per_w_m": 0.9559832044683543,
+      "fwhm_mhz": 58.0,
+      "mesh_nodes": 39821,
+      "seconds": 173.3
+    }
+  }
+}
