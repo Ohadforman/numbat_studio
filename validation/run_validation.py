@@ -9,6 +9,7 @@ Run:  validation/Run validation.command   (Mac)  or  python validation/run_valid
 from __future__ import annotations
 
 import json
+import os
 import math
 import sys
 import time
@@ -31,7 +32,7 @@ from app.services.profile_service import PROFILE_MATERIALS_DIR  # noqa: E402
 from app.services.project_service import ProjectService  # noqa: E402
 from app.services.run_service import RunService  # noqa: E402
 
-OUT = ROOT / "validation" / "results"
+OUT = Path(os.environ["SBS_RESULTS_DIR"]) if os.environ.get("SBS_RESULTS_DIR") else ROOT / "validation" / "results"  # station: results_station
 WORKERS = int(sys.argv[1]) if len(sys.argv) > 1 else 2
 POL = 2 / 3  # random-polarisation factor applied to every measured (non-PM) fibre gain
 P = load_params()
@@ -71,6 +72,44 @@ def ge_for_delta(delta: float, wl: float) -> float:
         n1 = Glass({"GeO2": mid}).properties(wl, P)["n"]
         lo, hi = (mid, hi) if (n1 - n2) / n1 < delta else (lo, mid)
     return (lo + hi) / 2
+
+
+C0 = 299792458.0
+THEORY = {
+    "gloge": "Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre",
+    "visc": "viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010))",
+    "gain": "g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff",
+}
+
+
+def lp01_neff(n1: float, n2: float, a_um: float, wl_nm: float) -> float:
+    """Scalar LP01 effective index: u J1(u)/J0(u) = w K1(w)/K0(w), u^2 + w^2 = V^2."""
+    from scipy.optimize import brentq
+    from scipy.special import j0, j1, k0, k1
+    v = 2 * math.pi * a_um / (wl_nm * 1e-3) * math.sqrt(n1**2 - n2**2)
+    f = lambda u: u * j1(u) / j0(u) - math.sqrt(v * v - u * u) * k1(math.sqrt(v * v - u * u)) / k0(math.sqrt(v * v - u * u))
+    u = brentq(f, 1e-6, min(v, 2.404825) - 1e-9)
+    b = 1 - (u / v) ** 2
+    return math.sqrt(n2**2 + b * (n1**2 - n2**2))
+
+
+def theory_checks(checks: list, tag: str, core: dict, clad: dict, a: float, wl: float, res: dict) -> None:
+    """Compare a step-index NumBAT run with closed-form theory."""
+    if res.get("n_eff") is None or res.get("fwhm_mhz") is None or res.get("peak_gain") is None:
+        return
+    gc, gl = Glass(core).properties(wl, P), Glass(clad).properties(wl, P)
+    n_th = lp01_neff(gc["n"], gl["n"], a, wl)
+    check(checks, f"theory_neff_{tag}", "theory", THEORY["gloge"], f"{tag}: LP01 n_eff", round(n_th, 6), res["n_eff"], 1.5e-4, False,
+          "NumBAT is full-vector; the scalar solution differs by O(delta^2)")
+    q = 4 * math.pi * res["n_eff"] / (wl * 1e-9)
+    dnu = gc["eta11"] * q * q / gc["rho"] / (2 * math.pi) / 1e6
+    check(checks, f"theory_fwhm_{tag}", "theory", THEORY["visc"], f"{tag}: core-mode linewidth (MHz)", round(dnu, 2), res["fwhm_mhz"], 0.15, True,
+          "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly")
+    sc = scalar(core, clad, a, wl)
+    gb = 2 * math.pi * gc["n"] ** 7 * gc["p12"] ** 2 / (C0 * (wl * 1e-9) ** 2 * gc["rho"] * gc["v_l"] * res["fwhm_mhz"] * 1e6)
+    g_th = gb * sc["ao_overlap"] / (sc["aeff_um2"] * 1e-12)
+    check(checks, f"theory_gain_{tag}", "theory", THEORY["gain"], f"{tag}: peak gain (1/(W m))", round(g_th, 4), round(res["peak_gain"], 4), 0.12, True,
+          f"g_B = {gb:.3e} m/W, overlap {sc['ao_overlap']:.3f}, Aeff {sc['aeff_um2']:.1f} um2 (scalar)")
 
 
 def bulk_bfs_ghz(comp: dict, wl: float) -> float:
@@ -162,6 +201,7 @@ def main() -> None:
     check(checks, "nikles_std_bfs", "fit", SRC["nikles"] + " Sec. III", "BFS 3 mol% GeO2, 9 um core, 1320 nm (GHz)", 12.8138, res["bfs_ghz"], 0.005, False)
     check(checks, "nikles_std_fwhm", "fit", SRC["nikles"] + " Sec. III", "FWHM same fibre (MHz)", 35.8, res["fwhm_mhz"], 0.10, True)
     std_1320 = res
+    theory_checks(checks, "nikles_std_1320", {"GeO2": mol_to_wt(3.0)}, {}, 4.5, 1320, res)
 
     # ---- Nikles: pure-silica-core fibre (F-doped cladding) -----------------------
     pscf_clad = material("val_clad_f1_1320", {"F": 1.0}, 1320)
@@ -187,6 +227,9 @@ def main() -> None:
     if s15["fwhm_mhz"] and std_1320["fwhm_mhz"] and s15["bfs_ghz"]:
         expect = std_1320["fwhm_mhz"] * (s15["bfs_ghz"] / std_1320["bfs_ghz"]) ** 2
         check(checks, "scaling_fwhm", "physics", "viscous loss: FWHM ~ nu_B^2", "FWHM at 1550 vs nu^2 scaling (MHz)", round(expect, 2), s15["fwhm_mhz"], 0.10, True)
+
+    for m, n in zip(mols, ge15):
+        theory_checks(checks, f"ge{m:.0f}mol_1550", {"GeO2": mol_to_wt(m)}, {}, 4.5, 1550, res15[n])
 
     # ---- Shibata 1989: BFS slope per mol% GeO2 at 1550 nm (held out) --------------
     pts = [(m, res15[n]["bfs_ghz"]) for m, n in zip(mols, ge15) if res15[n]["bfs_ghz"]]
@@ -231,6 +274,7 @@ def main() -> None:
         mat = material(f"val_smf28_{wl}", {"GeO2": smf_wt}, wl)
         clad = material(f"val_clad_si_{wl}b", {}, wl)
         res = r.batch(f"deroh_smf28_{wl}", wl, 4.1, clad, [mat], 22.0)[mat]
+        theory_checks(checks, f"smf28_{wl}", {"GeO2": smf_wt}, {}, 4.1, wl, res)
         check(checks, f"deroh_smf28_bfs_{wl}", "held-out", src, f"SMF-28 BFS at {wl} nm (GHz)", bfs, res["bfs_ghz"], 0.03 if wl == 1550 else 0.06, False,
               "" if wl == 1550 else "paper gives the wavelength only as ~2 um; 1 % in wavelength = 84 MHz")
         check(checks, f"deroh_smf28_fwhm_{wl}", "held-out", src, f"SMF-28 linewidth at {wl} nm (MHz)", fw, res["fwhm_mhz"], 0.15, True)
@@ -282,7 +326,8 @@ def main() -> None:
              f"PASS {summary['PASS']}  FAIL {summary['FAIL']}  ERROR {summary['ERROR']}", "",
              "By role: " + "; ".join(f"{r}: {v['PASS']} pass / {v['FAIL']} fail" for r, v in summary["by_role"].items()), "",
              "Roles: fit = used for calibration; held-out = never used for fitting; held-out* = held-out with an assumed composition;",
-             "physics = internal consistency; cross-check = model value from a paper; source = paper the coefficient was taken from;",
+             "physics = internal consistency; theory = closed-form textbook result; cross-check = model value from a paper;",
+             "source = paper the coefficient was taken from;",
              "stretch = outside the dataset range.", "",
              "| status | check | role | measured | simulated | error | tolerance | source |", "|---|---|---|---|---|---|---|---|"]
     for c in checks:

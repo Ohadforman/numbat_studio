@@ -93,7 +93,7 @@ def solver_settings(spec: dict[str, Any]) -> dict[str, Any]:
             "mesh_node_budget": 40000}
 
 
-def build_job(spec: dict[str, Any], params: dict[str, Any]) -> tuple[dict, dict, dict]:
+def build_job(spec: dict[str, Any], params: dict[str, Any], override: dict[str, Any] | None = None) -> tuple[dict, dict, dict]:
     wl = spec["wavelength_nm"]
     inline: dict[str, dict] = {}
     layers = []
@@ -106,7 +106,7 @@ def build_job(spec: dict[str, Any], params: dict[str, Any]) -> tuple[dict, dict,
         q = glass.properties(wl, params)
         props.append({k: q[k] for k in ("n", "rho", "v_l", "v_s", "p12", "eta11")})
         layers.append({"id": f"L{i:02d}", "name": f"L{i:02d}", "material_id": name, "radius_um": ring["outer_radius_um"], "color": "#888888", "visible": True})
-    s = solver_settings(spec)
+    s = solver_settings(spec) | (override or {})
     geometry = {"name": spec["id"], "type": "concentric_circular_fiber", "layers": layers}
     simulation = {
         "project_name": spec["id"], "wavelength_nm": wl, "em_modes": s["em_modes"], "acoustic_modes": s["acoustic_modes"],
@@ -157,9 +157,10 @@ def extract(spec: dict, meta: dict, result: dict) -> dict[str, Any]:
     }
 
 
-def run_one(spec: dict, params: dict, work: Path, timeout_s: float) -> dict[str, Any]:
+def run_one(spec: dict, params: dict, work: Path, timeout_s: float, override: dict[str, Any] | None = None) -> dict[str, Any]:
+    """override: solver settings to replace (convergence studies); None = dataset policy."""
     t0 = time.time()
-    geometry, simulation, meta = build_job(spec, params)
+    geometry, simulation, meta = build_job(spec, params, override)
     out_dir = work / spec["id"]
     out_dir.mkdir(parents=True, exist_ok=True)
     result_path, error_path, log_path = out_dir / "result.json", out_dir / "error.json", out_dir / "run.log"

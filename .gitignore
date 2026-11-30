@@ -37,3 +37,7 @@ validation/validation_console.log
 validation/calibration_validation_console.log
 validation/final_check_console.log
 station/publish_release.log
+validation/theory_convergence_console.log
+feedback/FEEDBACK_*/
+!feedback/README.md
+validation/results_station/

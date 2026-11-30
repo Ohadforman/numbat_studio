@@ -77,3 +77,18 @@ of one code is what to report.
 |---|---|---|
 | D101 | a release file failed to download | run fetch_offline_bundle.bat again (it resumes) |
 | D102 | a downloaded file has the wrong checksum | delete `offline_bundle` and `offline_bundle_parts`, run again |
+
+## Feedback codes (make_feedback.bat)
+
+| Code | Meaning | What happens next |
+|---|---|---|
+| D200 | no dataset records found | run run_dataset.bat first (or pass --data-dir) |
+| D201 | no self-test report | run run_selftest.bat |
+| D210 | more than 5 % of designs failed or timed out | send the feedback zip: failures_*.jsonl has the log tails |
+| D211 | one run folder mixes records from different calibrations | start a new run folder (new seed) after every code update |
+| D212 | fewer than 80 % of finished designs guide light | sampler/design-space issue, fixed on the development side |
+| D213 | more than 30 % of designs needed 3x mesh coarsening | compare with the convergence report; solver policy may change |
+| D214 | suspicious finished designs (no FWHM, gain <= 0, BFS out of range, band not covered) | outliers_*.jsonl goes back for inspection |
+| V300 | validation not run on the station | optional: run_station_validation.bat 8 once per code version |
+| V301 | station validation differs from the Mac by > 0.1 % | different NumBAT/BLAS build: report it, numbers will be compared |
+| V302 | a check passes on one machine and fails on the other | report it |

@@ -28,3 +28,9 @@ GET IT FROM GITHUB (computer with internet, no password needed):
 
 NVIDIA driver: the station needs a recent GeForce driver for the RTX 5070 (570 or newer).
 If run_gpu_test.bat reports E402, install the driver from an offline driver package.
+
+FEEDBACK TO DEVELOPMENT (after every session)
+   numbat_studio\station\make_feedback.bat  -> paste the SBS FEEDBACK block in the chat,
+   or bring feedback\FEEDBACK_*.zip back on USB and attach it. Once per code version also run
+   numbat_studio\station\run_station_validation.bat 8  (same checks as the Mac, compared).
+   Full loop: numbat_studio\feedback\README.md
