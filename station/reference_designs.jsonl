@@ -1,0 +1,3 @@
+{"id": "ref-smf-step", "seed": 0, "index": 0, "family": "step", "wavelength_nm": 1550.0, "rings": [{"outer_radius_um": 4.1, "composition": {"GeO2": 7.0}}], "cladding": {"outer_radius_um": 62.5, "composition": {}}}
+{"id": "ref-al-antiguide", "seed": 0, "index": 1, "family": "step", "wavelength_nm": 1550.0, "rings": [{"outer_radius_um": 5.0, "composition": {"Al2O3": 2.44}}], "cladding": {"outer_radius_um": 62.5, "composition": {}}}
+{"id": "ref-w-trench", "seed": 0, "index": 2, "family": "w_trench", "wavelength_nm": 1064.0, "rings": [{"outer_radius_um": 3.0, "composition": {"GeO2": 8.0}}, {"outer_radius_um": 6.0, "composition": {"F": 1.0}}, {"outer_radius_um": 9.0, "composition": {"GeO2": 1.0}}], "cladding": {"outer_radius_um": 62.5, "composition": {}}}

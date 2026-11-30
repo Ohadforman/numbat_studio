@@ -1,0 +1,9 @@
+# GPU training environment (PyTorch CUDA 12.8 build supports RTX 50xx / sm_120)
+torch
+numpy
+pandas
+pyarrow
+scipy
+scikit-learn
+matplotlib
+psutil

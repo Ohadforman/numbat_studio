@@ -1,0 +1,25 @@
+SBS DATASET STATION - OFFLINE INSTALL
+=====================================
+
+This disc folder contains:
+  numbat_studio\      the code (simulation, dataset factory, self-test)
+  offline_bundle\     everything needed offline: Python, Windows packages (incl. PyTorch for the
+                      RTX 5070), Gmsh, NumBAT for Windows, VC++ runtime, MANIFEST.txt (checksums)
+
+1. Copy this whole folder to the station (any drive), keep the two folders side by side.
+2. Double-click  numbat_studio\station\install_station.bat
+   - it checks the copy (checksums), installs everything under C:\SBS
+   - when the NumBAT installer opens, install to  C:\SBS\NumBAT
+   - at the end it prints an INSTALL REPORT
+3. Double-click  C:\SBS\numbat_studio\station\run_selftest.bat   (20-40 min)
+   - tests packages, Gmsh, NumBAT, reference physics vs the Mac, CPU scaling (finds the best
+     worker count), RAM per worker, GPU (CUDA, RTX 5070 support, speed, training), CPU+GPU
+     together, and disk speed
+   - prints a STATION REPORT block
+4. Send the INSTALL REPORT and STATION REPORT blocks in the chat. Error codes are explained in
+   numbat_studio\station\ERROR_CODES.md
+5. Start data generation (after the self-test passes):
+     C:\SBS\numbat_studio\station\run_dataset.bat 1 2000 <workers from the report>
+
+NVIDIA driver: the station needs a recent GeForce driver for the RTX 5070 (570 or newer).
+If run_gpu_test.bat reports E402, install the driver from an offline driver package.

@@ -1,0 +1,9 @@
+# Simulation / dataset environment (offline wheels for win_amd64 are in offline_bundle/wheels)
+numpy
+scipy
+matplotlib
+pydantic
+pandas
+pyarrow
+psutil
+pytest

@@ -42,7 +42,39 @@ OUTPUTS_OFF = {k: False for k in ("em_mode_heatmaps_e", "em_mode_heatmaps_h", "a
                                   "write_em_field_data", "write_ac_field_data")}
 
 
+# Per-design failure codes (see station/ERROR_CODES.md)
+FAILURE_CODES = {
+    "F100": "timeout: solve exceeded --timeout",
+    "F110": "NumBAT not importable in the worker (synthetic result)",
+    "F120": "NumBAT aborted: mesh / Gmsh problem",
+    "F121": "NumBAT aborted: invalid structure (domain, layers)",
+    "F122": "NumBAT aborted: eigen-solver (ARPACK/UMFPACK) failure",
+    "F129": "NumBAT aborted: other (see log_tail)",
+    "F130": "Python exception in the workflow",
+    "F150": "solver process crashed without a result (segfault or out of memory)",
+    "F190": "runner internal error",
+}
+
+
+def classify_failure(error: str | None, log_tail: str) -> str:
+    text = f"{error or ''}\n{log_tail}".lower()
+    if "numbat aborted" in text or "fatal error" in text:
+        if "gmsh" in text or "mesh" in text or ".geo" in text:
+            return "F120"
+        if "domain" in text or "structure" in text or "cylinder" in text:
+            return "F121"
+        if "arpack" in text or "umfpack" in text or "eigen" in text or "convergence" in text:
+            return "F122"
+        return "F129"
+    if "exit code" in text:
+        return "F150"
+    return "F130"
+
+
 def code_version() -> str:
+    version_file = ROOT / "VERSION.txt"  # written into offline bundles (no git on the station)
+    if version_file.exists():
+        return version_file.read_text().strip()
     try:
         return subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=10).stdout.strip() or "unknown"
     except Exception:  # noqa: BLE001
@@ -137,17 +169,17 @@ def run_one(spec: dict, params: dict, work: Path, timeout_s: float) -> dict[str,
     record: dict[str, Any] = {"id": spec["id"], "spec": spec, "solver": meta["settings"], "layer_props": meta["layer_props"]}
     if proc.is_alive():
         proc.kill(); proc.join(5)
-        record.update(status="timeout", error=f"exceeded {timeout_s:.0f} s")
+        record.update(status="timeout", error=f"exceeded {timeout_s:.0f} s", error_code="F100")
     elif result_path.exists():
         result = json.loads(result_path.read_text())
         if result.get("is_synthetic"):
-            record.update(status="failed", error="NumBAT not available (synthetic result)")
+            record.update(status="failed", error="NumBAT not available (synthetic result)", error_code="F110")
         else:
             record.update(status="done", outputs=extract(spec, meta, result))
     else:
         err = json.loads(error_path.read_text()).get("error") if error_path.exists() else f"exit code {proc.exitcode}"
         tail = log_path.read_text(errors="replace")[-1500:] if log_path.exists() else ""
-        record.update(status="failed", error=err, log_tail=tail)
+        record.update(status="failed", error=err, log_tail=tail, error_code=classify_failure(err, tail))
     record["seconds"] = round(time.time() - t0, 1)
     if record["status"] == "done":
         shutil.rmtree(out_dir, ignore_errors=True)
@@ -185,27 +217,32 @@ def main() -> None:
 
     lock = threading.Lock()
     counters = {"done": 0, "failed": 0, "timeout": 0}
+    codes: dict[str, int] = {}
     t_start = time.time()
 
     def task(spec: dict) -> None:
         try:
             rec = run_one(spec, params, work, a.timeout)
         except Exception as exc:  # noqa: BLE001
-            rec = {"id": spec["id"], "spec": spec, "status": "failed", "error": f"runner: {exc}", "trace": traceback.format_exc()}
+            rec = {"id": spec["id"], "spec": spec, "status": "failed", "error": f"runner: {exc}", "trace": traceback.format_exc(), "error_code": "F190"}
         rec["code_version"] = header["code_version"]
         rec["glass_params_version"] = header["glass_params_version"]
         with lock:
             with records_path.open("a") as fh:
                 fh.write(json.dumps(rec) + "\n")
             counters[rec["status"]] = counters.get(rec["status"], 0) + 1
+            if rec.get("error_code"):
+                codes[rec["error_code"]] = codes.get(rec["error_code"], 0) + 1
             n = sum(counters.values())
             rate = n / max(time.time() - t_start, 1) * 3600
             print(f"[{time.strftime('%H:%M:%S')}] {n}/{len(todo)} {rec['id']} {rec['status']} {rec.get('seconds')}s "
-                  f"| {counters} | {rate:.0f}/h", flush=True)
+                  f"{rec.get('error_code', '')} | {counters} {codes or ''} | {rate:.0f}/h", flush=True)
 
     with ThreadPoolExecutor(max_workers=a.workers) as pool:
         list(pool.map(task, todo))
-    print(f"finished: {counters}", flush=True)
+    print(f"finished: {counters} failure codes: {codes or 'none'}", flush=True)
+    for code, n in sorted(codes.items()):
+        print(f"  {code} x{n}: {FAILURE_CODES.get(code, '?')}", flush=True)
 
 
 if __name__ == "__main__":

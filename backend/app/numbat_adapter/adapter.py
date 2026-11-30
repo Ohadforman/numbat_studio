@@ -57,9 +57,31 @@ class NumbatAdapter:
             install_studio_materials()
         except OSError as exc:  # pragma: no cover - read-only installs
             print(f"Could not install NumBAT Studio materials: {exc}")
+        self._register_windows_dll_dirs()
         backend_path = str(VENDOR_NUMBAT_BACKEND_DIR)
         if backend_path not in sys.path:
             sys.path.insert(0, backend_path)
+
+    @staticmethod
+    def _register_windows_dll_dirs() -> None:
+        """Python >= 3.8 on Windows ignores PATH for DLLs of extension modules.
+
+        Register NUMBAT_DLL_DIRS (os.pathsep-separated) plus any folder inside
+        the NumBAT install that contains DLLs (math libraries next to
+        nb_fortran.pyd).
+        """
+        if os.name != "nt" or not hasattr(os, "add_dll_directory"):
+            return
+        candidates = [Path(p) for p in os.environ.get("NUMBAT_DLL_DIRS", "").split(os.pathsep) if p]
+        root = VENDOR_NUMBAT_BACKEND_DIR.parent
+        for sub in ("backend", "backend/fortran", "usr_local/bin", "usr_local/lib", "bin", "lib"):
+            candidates.append(root / sub)
+        for folder in candidates:
+            try:
+                if folder.is_dir() and any(folder.glob("*.dll")):
+                    os.add_dll_directory(str(folder))
+            except OSError:
+                pass
 
     def _try_import(self) -> Any | None:
         if os.environ.get("NUMBAT_STUDIO_FORCE_SYNTHETIC") == "1":
@@ -78,10 +100,21 @@ class NumbatAdapter:
         return self._module is not None
 
     @property
+    def version(self) -> str | None:
+        try:
+            import nbversion  # type: ignore
+
+            return getattr(nbversion, "NUMBAT_VERSION_STR_MMM", None)
+        except Exception:  # noqa: BLE001
+            return None
+
+    @property
     def status(self) -> dict[str, Any]:
         return {
             "installed": self.available,
             "module": getattr(self._module, "__name__", None),
+            "version": self.version,
+            "backend_dir": str(VENDOR_NUMBAT_BACKEND_DIR),
             "detail": "NumBAT detected from vendored local source" if self.available else (self._error or "NumBAT import not found"),
         }
 

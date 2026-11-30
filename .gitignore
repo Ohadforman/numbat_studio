@@ -26,3 +26,8 @@ tools/sbs_suppression_console.log
 tools/sbs_followup_console.log
 calibration/calibration_console.log
 data/
+_station_disc/
+station/reports/
+station/build_bundle.log
+VERSION.txt
+station/mac_validate.log
