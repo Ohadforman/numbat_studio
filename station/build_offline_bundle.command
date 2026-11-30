@@ -105,6 +105,8 @@ PYEOF
   if [ -s "$B/numbat/assets.txt" ]; then
     say "NumBAT release: $("$PY" -c "import json;print(json.load(open('$B/numbat/release.json'))['tag'])")"
     while read -r url name size; do get "$url" "$B/numbat/$name" || fail=1; done < "$B/numbat/assets.txt"
+    TAG=$("$PY" -c "import json;print(json.load(open('$B/numbat/release.json'))['tag'])")
+    get "https://github.com/michaeljsteel/NumBAT/archive/refs/tags/$TAG.tar.gz" "$B/numbat/NumBAT-$TAG-source.tar.gz" || fail=1
   else say "FAILED: no NumBAT release with a Windows installer"; fail=1; fi
 else say "FAILED: GitHub API not reachable"; fail=1; fi
 
