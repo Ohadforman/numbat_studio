@@ -113,6 +113,9 @@ else say "FAILED: GitHub API not reachable"; fail=1; fi
 say "== 7. Microsoft VC++ runtime =="
 get "https://aka.ms/vs/17/release/vc_redist.x64.exe" "$B/vc/vc_redist.x64.exe" || fail=1
 
+say "== 7b. Git bundle (clone offline: git clone numbat_studio.bundle numbat_studio) =="
+( cd "$REPO" && git bundle create "$DISC/numbat_studio.bundle" --all ) || fail=1
+
 say "== 8. Checksums =="
 cd "$DISC" && find offline_bundle -type f ! -name MANIFEST.txt -print0 | sort -z | xargs -0 shasum -a 256 > offline_bundle/MANIFEST.txt
 cp "$REPO/station/START_HERE.txt" "$DISC/START_HERE.txt" 2>/dev/null
