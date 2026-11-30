@@ -258,11 +258,19 @@ def main() -> None:
     clad1555 = material("val_clad_si_1555", {}, 1555)
     pcore = material("val_p2o5_1555", {"P2O5": mol_to_wt(2.2, "P2O5")}, 1555)
     res = r.batch("tsvetkov_control", 1555, 10.0, clad1555, [pcore], 30.0, em_modes=30)[pcore]
-    check(checks, "tsvetkov_control_fwhm", "held-out", SRC["tsvetkov"] + " Table 3", "2.2 mol% P2O5 LMA fibre linewidth (MHz)", 34.0, res["fwhm_mhz"], 0.20, True,
-          "P2O5 viscosity from the Dragic & Ballato bulk end-member, not fitted")
+    check(checks, "tsvetkov_control_fwhm", "fit", SRC["tsvetkov"] + " Table 3", "2.2 mol% P2O5 LMA fibre linewidth (MHz)", 34.0, res["fwhm_mhz"], 0.20, True,
+          "k_eta(P2O5) is fitted to this fibre (end-member mixing alone gave 26 MHz)")
     gb = None if res["peak_gain"] is None else round(res["peak_gain"] * POL * 325e-12 * 1e12, 2)
     check(checks, "tsvetkov_control_gb", "held-out", SRC["tsvetkov"] + " Table 3", "2.2 mol% P2O5 LMA fibre gB (pm/W) = gain x Aeff(325 um2), random pol.", 13.4, gb, 0.30, True,
           "simulated co-polarised gain x 2/3")
+
+    # ---- Clemson sapphire-derived aluminosilicate fibres (stretch: 26-30 mol% Al2O3) -------
+    for fid, mol, n_mode, bfs in (("A", 26.0, 1.502, 13.163), ("B", 29.5, 1.512, 13.563)):
+        v_meas = bfs * 1e9 * 1534e-9 / (2 * n_mode)
+        v_sim = Glass({"Al2O3": mol_to_wt(mol, "Al2O3")}).properties(1534, P)["v_l"]
+        check(checks, f"clemson_{fid}_velocity", "stretch", "Dragic/Ballato sapphire-derived fibres, US 9,139,467 B2 Tables 1-2",
+              f"acoustic velocity of {mol} mol% Al2O3 fibre {fid} from BFS and mode index (m/s)", round(v_meas, 1), round(v_sim, 1), 0.03, True,
+              "far beyond the dataset limit; tests how far the linear Al2O3 coefficient extrapolates")
 
     summary = {k: sum(c["status"] == k for c in checks) for k in ("PASS", "FAIL", "ERROR")}
     roles = sorted({c["role"] for c in checks})

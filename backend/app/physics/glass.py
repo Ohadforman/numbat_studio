@@ -47,8 +47,9 @@ DEFAULT_PARAMS: dict[str, Any] = {
     # viscous linewidth: GeO2 fitted (Nikles); Al2O3, P2O5 from bulk end-members, linear in mol fraction:
     #   SiO2 17 MHz, P2O5 176.8 MHz (Dragic & Ballato 2018 Table 3), Al2O3-derived 274 MHz
     #   (Ballato & Dragic, Materials 7, 4411 (2014) Table 1), all at ~11 GHz -> +9.4 %/mol% P2O5 = 4.03 %/wt%,
-    #   +15.1 %/mol% Al2O3 = 8.97 %/wt%
-    "k_eta": {**{d: 0.0 for d in DOPANTS}, "P2O5": 4.03e-2, "Al2O3": 8.97e-2},
+    #   +15.1 %/mol% Al2O3 = 8.97 %/wt%. P2O5 then refitted to the measured 34 MHz of Tsvetkov et al. 2023's
+    #   2.2 mol% P2O5 control fibre (end-member mixing gave 26 MHz): 11.07 %/wt% (25.8 %/mol%).
+    "k_eta": {**{d: 0.0 for d in DOPANTS}, "P2O5": 11.07e-2, "Al2O3": 8.97e-2},
     "sources": {
         "k_n/k_VL/k_VS": "Jen, Safaai-Jazi, Farnell, IEEE TUFFC 33, 634 (1986), via Dragic & Ballato, Appl. Sci. 8, 1996 (2018) Table 2",
         "Al2O3/P2O5 k_n,k_VL": "Tsvetkov et al., Photonics 10, 1150 (2023) Table 1 (R_op and Kf at 1.55 um, per mol%; converted to wt%); k_VS keeps Jen's VS/VL ratio",

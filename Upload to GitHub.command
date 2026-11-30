@@ -34,7 +34,7 @@ else
 fi
 echo ""
 if git ls-remote origin main >/dev/null 2>&1; then
-  echo "UPLOAD OK -> https://github.com/$USER/numbat_studio (private)"
+  echo "UPLOAD OK -> https://github.com/$USER/numbat_studio"
   echo "Clone on the other computer:  git clone https://github.com/$USER/numbat_studio.git"
 else echo "GH_FAIL: push did not reach GitHub (see above)"; fi
 read -p "Press Enter to close"

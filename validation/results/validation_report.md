@@ -1,8 +1,8 @@
-# Validation vs published measurements (2026-11-30 16:15, params nikles1997-mol-v3+tsvetkov2023-AlP)
+# Validation vs published measurements (2026-11-30 16:46, params nikles1997-mol-v3+tsvetkov2023-AlP+Peta)
 
-PASS 18  FAIL 10  ERROR 0
+PASS 20  FAIL 10  ERROR 0
 
-By role: cross-check: 2 pass / 0 fail; fit: 2 pass / 0 fail; held-out: 10 pass / 6 fail; held-out*: 0 pass / 2 fail; physics: 2 pass / 0 fail; source: 2 pass / 0 fail; stretch: 0 pass / 2 fail
+By role: cross-check: 2 pass / 0 fail; fit: 3 pass / 0 fail; held-out: 11 pass / 4 fail; held-out*: 0 pass / 2 fail; physics: 2 pass / 0 fail; source: 2 pass / 0 fail; stretch: 0 pass / 4 fail
 
 Roles: fit = used for calibration; held-out = never used for fitting; held-out* = held-out with an assumed composition;
 physics = internal consistency; cross-check = model value from a paper; source = paper the coefficient was taken from;
@@ -36,8 +36,10 @@ stretch = outside the dataset range.
 | FAIL | HNLF 21 mol% GeO2: linewidth (MHz) | stretch | 55.0 | 39.25 | -28.6% | 25% | Deroh et al., heavily GeO2-doped fibres, 2019 (femto-st author manuscript), Table I |
 | FAIL | hi1060 (delta 0.48%, 5.3 um core) BFS at 1064 nm (GHz) | held-out* | 15.76 | 15.655516 | -0.1045 | 0.08 | Song, Jung, Oh, Sensors 19, 4731 (2019) |
 | FAIL | hi1060flex (delta 1.00%, 3.4 um core) BFS at 1064 nm (GHz) | held-out* | 15.17 | 14.913623 | -0.2564 | 0.08 | Song, Jung, Oh, Sensors 19, 4731 (2019) |
-| FAIL | 2.2 mol% P2O5 LMA fibre linewidth (MHz) | held-out | 34.0 | 26.25 | -22.8% | 20% | Tsvetkov et al., Photonics 10, 1150 (2023) Table 3 |
-| FAIL | 2.2 mol% P2O5 LMA fibre gB (pm/W) = gain x Aeff(325 um2), random pol. | held-out | 13.4 | 18.0 | +34.3% | 30% | Tsvetkov et al., Photonics 10, 1150 (2023) Table 3 |
+| PASS | 2.2 mol% P2O5 LMA fibre linewidth (MHz) | fit | 34.0 | 34.0 | +0.0% | 20% | Tsvetkov et al., Photonics 10, 1150 (2023) Table 3 |
+| PASS | 2.2 mol% P2O5 LMA fibre gB (pm/W) = gain x Aeff(325 um2), random pol. | held-out | 13.4 | 13.9 | +3.7% | 30% | Tsvetkov et al., Photonics 10, 1150 (2023) Table 3 |
+| FAIL | acoustic velocity of 26.0 mol% Al2O3 fibre A from BFS and mode index (m/s) | stretch | 6721.7 | 6392.3 | -4.9% | 3% | Dragic/Ballato sapphire-derived fibres, US 9,139,467 B2 Tables 1-2 |
+| FAIL | acoustic velocity of 29.5 mol% Al2O3 fibre B from BFS and mode index (m/s) | stretch | 6880.2 | 6437.1 | -6.4% | 3% | Dragic/Ballato sapphire-derived fibres, US 9,139,467 B2 Tables 1-2 |
 
 Notes:
 - bulk_silica_fwhm: viscosity is fitted to Nikles' fibres, whose own 0 % extrapolation (31.6 MHz @13.1 GHz) scales to ~22 MHz at 11 GHz: tension between papers
@@ -57,5 +59,7 @@ Notes:
 - deroh_hnlf21_bfs: 21 mol% = 32 wt% is beyond the dataset limit (20 wt%) and the linear dopant model
 - song_hi1060_bfs: * composition proprietary: GeO2-only core inferred from the specified index difference; a co-doped/F-trench design shifts the BFS
 - song_hi1060flex_bfs: * composition proprietary: GeO2-only core inferred from the specified index difference; a co-doped/F-trench design shifts the BFS
-- tsvetkov_control_fwhm: P2O5 viscosity from the Dragic & Ballato bulk end-member, not fitted
+- tsvetkov_control_fwhm: k_eta(P2O5) is fitted to this fibre (end-member mixing alone gave 26 MHz)
 - tsvetkov_control_gb: simulated co-polarised gain x 2/3
+- clemson_A_velocity: far beyond the dataset limit; tests how far the linear Al2O3 coefficient extrapolates
+- clemson_B_velocity: far beyond the dataset limit; tests how far the linear Al2O3 coefficient extrapolates

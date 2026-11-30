@@ -28,8 +28,19 @@ import numpy as np
 FAMILIES = {"step": 0.30, "w_trench": 0.20, "multi_ring": 0.20, "graded": 0.15, "smooth": 0.15}
 MAX_RINGS = 14  # + cladding = 15 = NumBAT onion limit
 CLADDING_RADIUS_UM = 62.5
-# Upper bounds (wt%) chosen from fabricated fibres in the literature
+# Upper bounds (wt%) chosen from fabricated fibres in the literature ("all")
 LIMITS = {"GeO2": 20.0, "F": 2.5, "Al2O3": 10.0, "P2O5": 12.0, "B2O3": 6.0, "TiO2": 3.0}
+# Design spaces. "validated" (default) keeps the training data inside the range the
+# simulation was checked against published measurements (validation/results):
+#   GeO2 <= 20 wt%  Nikles 1997 series (to 17.65 mol% = 27 wt%), SMF-28 (Deroh), Ruffin
+#   F    <= 2.5 wt% pure-silica-core fibre (Nikles); index/velocity from Jen
+#   P2O5 <= 6 wt%   (2.7 mol%) around the calibrated 2.2 mol% fibre (Tsvetkov 2023)
+#   Al2O3 <= 6 wt%  (3.6 mol%) coefficients from Tsvetkov 2023 Table 1 (no held-out fibre yet)
+#   B2O3, TiO2: no fibre data -> excluded
+DOPANT_SETS = {
+    "validated": {"GeO2": 20.0, "F": 2.5, "Al2O3": 6.0, "P2O5": 6.0},
+    "all": dict(LIMITS),
+}
 GE_DN_PER_WT = 0.056e-2 * 1.444  # used only to turn a target delta-n into a composition
 F_DN_PER_WT = -0.31e-2 * 1.444
 
@@ -39,41 +50,54 @@ def _rng(seed: int, index: int) -> np.random.Generator:
     return np.random.default_rng(int.from_bytes(digest[:8], "little"))
 
 
-def _random_composition(rng: np.random.Generator, *, guiding: bool | None = None) -> dict[str, float]:
+KINDS = {"ge": 0.30, "ge_al": 0.15, "al": 0.08, "p": 0.07, "ge_p": 0.07, "ge_f": 0.08, "f": 0.10, "b": 0.05, "ti": 0.03, "mixed": 0.07}
+KIND_NEEDS = {"ge_al": ["GeO2", "Al2O3"], "al": ["Al2O3"], "p": ["P2O5"], "ge_p": ["GeO2", "P2O5"], "ge_f": ["GeO2", "F"],
+              "f": ["F"], "b": ["B2O3"], "ti": ["TiO2"], "ge": ["GeO2"], "mixed": ["GeO2"]}
+
+
+def _pick(rng: np.random.Generator, weights: dict[str, float], limits: dict[str, float]) -> str:
+    kinds = [k for k in weights if all(d in limits for d in KIND_NEEDS[k])]
+    w = np.array([weights[k] for k in kinds], dtype=float)
+    return str(rng.choice(kinds, p=w / w.sum()))
+
+
+def _random_composition(rng: np.random.Generator, *, guiding: bool | None = None, limits: dict[str, float] | None = None) -> dict[str, float]:
     """A random dopant mix; `guiding` biases towards raising/lowering the index."""
+    limits = limits or LIMITS
     comp: dict[str, float] = {}
-    kind = rng.choice(["ge", "ge_al", "al", "p", "ge_p", "ge_f", "f", "b", "ti", "mixed"],
-                      p=[0.30, 0.15, 0.08, 0.07, 0.07, 0.08, 0.10, 0.05, 0.03, 0.07])
+    kind = _pick(rng, KINDS, limits)
     if guiding is False:
-        kind = rng.choice(["f", "b", "ge_f"], p=[0.6, 0.2, 0.2])
+        kind = _pick(rng, {"f": 0.6, "b": 0.2, "ge_f": 0.2}, limits)
+
     def u(d: str, lo: float = 0.0, hi: float | None = None) -> float:
-        return float(rng.uniform(lo, hi if hi is not None else LIMITS[d]))
+        return float(rng.uniform(lo, hi if hi is not None else limits[d]))
     if kind in ("ge", "ge_al", "ge_p", "ge_f", "mixed"):
         comp["GeO2"] = u("GeO2", 0.3)
-    if kind in ("ge_al", "al", "mixed"):
+    if kind in ("ge_al", "al") or (kind == "mixed" and "Al2O3" in limits):
         comp["Al2O3"] = u("Al2O3", 0.2)
-    if kind in ("p", "ge_p", "mixed"):
+    if kind in ("p", "ge_p") or (kind == "mixed" and "P2O5" in limits):
         comp["P2O5"] = u("P2O5", 0.2)
-    if kind in ("ge_f", "f") or (kind == "mixed" and rng.random() < 0.3):
+    if (kind in ("ge_f", "f") or (kind == "mixed" and rng.random() < 0.3)) and "F" in limits:
         comp["F"] = u("F", 0.05)
     if kind == "b":
         comp["B2O3"] = u("B2O3", 0.2)
-    if kind == "ti" or (kind == "mixed" and rng.random() < 0.2):
+    if (kind == "ti" or (kind == "mixed" and rng.random() < 0.2)) and "TiO2" in limits:
         comp["TiO2"] = u("TiO2", 0.05)
     return {k: round(v, 4) for k, v in comp.items()}
 
 
-def _dn_to_composition(dn: float, rng: np.random.Generator) -> dict[str, float]:
+def _dn_to_composition(dn: float, rng: np.random.Generator, limits: dict[str, float] | None = None) -> dict[str, float]:
+    limits = limits or LIMITS
     if abs(dn) < 2e-5:
         return {}
     if dn > 0:
-        ge = min(dn / GE_DN_PER_WT, LIMITS["GeO2"])
+        ge = min(dn / GE_DN_PER_WT, limits["GeO2"])
         comp = {"GeO2": round(ge, 4)}
-        if rng.random() < 0.15:  # occasional Al co-doping at the same index
+        if rng.random() < 0.15 and "Al2O3" in limits:  # occasional Al co-doping at the same index
             share = rng.uniform(0.1, 0.9)
-            comp = {"GeO2": round(ge * (1 - share), 4), "Al2O3": round(min(ge * share * 0.056 / 0.063, LIMITS["Al2O3"]), 4)}
+            comp = {"GeO2": round(ge * (1 - share), 4), "Al2O3": round(min(ge * share * 0.056 / 0.0888, limits["Al2O3"]), 4)}
         return comp
-    return {"F": round(min(dn / F_DN_PER_WT, LIMITS["F"]), 4)}
+    return {"F": round(min(dn / F_DN_PER_WT, limits["F"]), 4)}
 
 
 def _staircase(r: np.ndarray, dn: np.ndarray, rings: int) -> list[tuple[float, float]]:
@@ -87,31 +111,32 @@ def _staircase(r: np.ndarray, dn: np.ndarray, rings: int) -> list[tuple[float, f
     return out
 
 
-def sample(seed: int, index: int) -> dict[str, Any]:
+def sample(seed: int, index: int, dopant_set: str = "validated") -> dict[str, Any]:
+    limits = DOPANT_SETS[dopant_set]
     rng = _rng(seed, index)
     family = rng.choice(list(FAMILIES), p=list(FAMILIES.values()))
     wavelength = float(rng.choice([1064.0, 1310.0, 1550.0])) if rng.random() < 0.5 else round(float(rng.uniform(1000, 1700)), 1)
     rings: list[dict[str, Any]] = []
     cladding: dict[str, float] = {}
     if rng.random() < 0.12:  # doped cladding (e.g. F-doped for pure-silica-core fibres)
-        cladding = _random_composition(rng, guiding=False)
+        cladding = _random_composition(rng, guiding=False, limits=limits)
 
     if family == "step":
         core_r = float(np.exp(rng.uniform(np.log(1.5), np.log(15.0))))
-        rings.append({"outer_radius_um": round(core_r, 4), "composition": _random_composition(rng)})
+        rings.append({"outer_radius_um": round(core_r, 4), "composition": _random_composition(rng, limits=limits)})
     elif family == "w_trench":
         core_r = float(rng.uniform(2.0, 10.0))
-        rings.append({"outer_radius_um": round(core_r, 4), "composition": _random_composition(rng, guiding=True)})
+        rings.append({"outer_radius_um": round(core_r, 4), "composition": _random_composition(rng, guiding=True, limits=limits)})
         r = core_r
         for _ in range(int(rng.integers(1, 4))):
             r += float(rng.uniform(0.5, 8.0))
-            rings.append({"outer_radius_um": round(r, 4), "composition": _random_composition(rng, guiding=bool(rng.random() < 0.4))})
+            rings.append({"outer_radius_um": round(r, 4), "composition": _random_composition(rng, guiding=bool(rng.random() < 0.4), limits=limits)})
     elif family == "multi_ring":
         n = int(rng.integers(2, MAX_RINGS + 1))
         r = 0.0
         for _ in range(n):
             r += float(rng.uniform(0.3, 4.0))
-            rings.append({"outer_radius_um": round(r, 4), "composition": _random_composition(rng)})
+            rings.append({"outer_radius_um": round(r, 4), "composition": _random_composition(rng, limits=limits)})
     else:
         a = float(rng.uniform(2.0, 15.0))
         n = int(rng.integers(6, MAX_RINGS + 1))
@@ -125,13 +150,14 @@ def sample(seed: int, index: int) -> dict[str, Any]:
                 c, w, h = rng.uniform(0, a), rng.uniform(0.3, a / 2), rng.uniform(-0.004, 0.015)
                 dn += h * np.exp(-((rr - c) / w) ** 2)
         for hi, v in _staircase(rr, dn, n):
-            rings.append({"outer_radius_um": round(hi, 4), "composition": _dn_to_composition(v, rng)})
+            rings.append({"outer_radius_um": round(hi, 4), "composition": _dn_to_composition(v, rng, limits)})
 
     rings = rings[:MAX_RINGS]
     if rings[-1]["outer_radius_um"] >= CLADDING_RADIUS_UM - 1:
         rings = [r for r in rings if r["outer_radius_um"] < CLADDING_RADIUS_UM - 1]
     return {
-        "id": f"s{seed}-{index:09d}",
+        "id": f"s{seed}-{index:09d}" + ("" if dopant_set == "validated" else f"-{dopant_set}"),
+        "dopant_set": dopant_set,
         "seed": seed,
         "index": index,
         "family": str(family),
@@ -147,11 +173,13 @@ def main() -> None:
     ap.add_argument("--start", type=int, default=0)
     ap.add_argument("--count", type=int, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--dopant-set", choices=sorted(DOPANT_SETS), default="validated",
+                    help="validated (default): only the composition range checked against papers; all: every dopant")
     a = ap.parse_args()
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("w") as fh:
         for i in range(a.start, a.start + a.count):
-            fh.write(json.dumps(sample(a.seed, i)) + "\n")
+            fh.write(json.dumps(sample(a.seed, i, a.dopant_set)) + "\n")
     print(f"wrote {a.count} designs to {a.out}")
 
 

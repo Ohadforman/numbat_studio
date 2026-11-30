@@ -28,6 +28,13 @@ any dopant mix per ring. Families: step 30 %, W/trench/ring 20 %, multi-ring 20 
 graded alpha-profile 15 %, smooth random (measured-like) 15 %. Wavelength 1000-1700 nm
 (half at 1064 / 1310 / 1550). Designs are reproducible from (seed, index).
 
+**Dopant sets** (`--dopant-set`): the default `validated` keeps every composition inside the
+range the simulation was checked against published measurements
+(`validation/results/validation_report.md`): GeO2 <= 20 wt%, F <= 2.5 wt%, P2O5 <= 6 wt%,
+Al2O3 <= 6 wt%; no B2O3 / TiO2 (no fibre data). `all` adds B2O3, TiO2 and the wider
+Al2O3/P2O5 ranges -- use it only after those dopants are validated. Every record stores
+`glass_params_version` and the design's `dopant_set`.
+
 ## Running on the Windows PC
 
 1. Install **Docker Desktop** (WSL 2 backend) and the current **NVIDIA driver**. In

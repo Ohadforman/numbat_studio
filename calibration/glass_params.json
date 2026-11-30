@@ -1,5 +1,5 @@
 {
-  "version": "nikles1997-mol-v3+tsvetkov2023-AlP",
+  "version": "nikles1997-mol-v3+tsvetkov2023-AlP+Peta",
   "silica": {
     "rho": 2203.0,
     "c11": 79088759795.13916,
@@ -55,7 +55,7 @@
     "GeO2": 0.0447,
     "F": 0.0,
     "Al2O3": 0.0897,
-    "P2O5": 0.0403,
+    "P2O5": 0.1107,
     "B2O3": 0.0,
     "TiO2": 0.0
   },
@@ -81,6 +81,10 @@
       "scale": 0.9568074356811372,
       "k_eta_GeO2": 0.0447,
       "from": "verify v1"
+    },
+    "P2O5_eta": {
+      "target": "Tsvetkov 2023 control fibre FWHM 34 MHz",
+      "k_eta_P2O5": 0.1107
     }
   }
 }

@@ -35,3 +35,4 @@ github_upload.log
 offline_bundle/
 validation/validation_console.log
 validation/calibration_validation_console.log
+validation/final_check_console.log
