@@ -1,0 +1,307 @@
+{
+  "s3-000000001": {
+    "status": "done",
+    "seconds": 1759.5,
+    "confidence": "medium",
+    "bfs_ghz": 13.311131,
+    "fwhm_mhz": 77.5,
+    "gain": 2.0238621165349068e-07,
+    "offset_mhz": -68.46,
+    "ensemble": {
+      "radii_um": [
+        30.502,
+        35.077,
+        39.653,
+        44.228
+      ],
+      "members": [
+        {
+          "bfs_ghz": 13.310881,
+          "fwhm_mhz": 82.75,
+          "peak_gain_per_w_m": 1.9986212076096943e-07
+        },
+        {
+          "bfs_ghz": 13.310894,
+          "fwhm_mhz": 78.75,
+          "peak_gain_per_w_m": 2.0296725314912405e-07
+        },
+        {
+          "bfs_ghz": 13.311346,
+          "fwhm_mhz": 73.25,
+          "peak_gain_per_w_m": 2.1378980715622882e-07
+        },
+        {
+          "bfs_ghz": 13.311454,
+          "fwhm_mhz": 76.25,
+          "peak_gain_per_w_m": 1.9294256864793958e-07
+        }
+      ],
+      "split_half": {
+        "fwhm_pct": 0.0,
+        "gain_pct": 4.38,
+        "bfs_mhz": 0.013
+      }
+    },
+    "single": {
+      "bfs_ghz": 13.310881,
+      "fwhm_mhz": 82.75,
+      "peak_gain_per_w_m": 1.9986212076096943e-07
+    }
+  },
+  "s3-000000000": {
+    "status": "done",
+    "seconds": 1895.9,
+    "confidence": "medium",
+    "bfs_ghz": 11.973686,
+    "fwhm_mhz": 52.75,
+    "gain": 0.017468761753794606,
+    "offset_mhz": -39.055,
+    "ensemble": {
+      "radii_um": [
+        41.587,
+        47.825,
+        54.063,
+        60.301
+      ],
+      "members": [
+        {
+          "bfs_ghz": 11.973695,
+          "fwhm_mhz": 56.5,
+          "peak_gain_per_w_m": 0.016309231067076605
+        },
+        {
+          "bfs_ghz": 11.973769,
+          "fwhm_mhz": 51.5,
+          "peak_gain_per_w_m": 0.017894410841753586
+        },
+        {
+          "bfs_ghz": 11.973707,
+          "fwhm_mhz": 51.75,
+          "peak_gain_per_w_m": 0.017836295075108456
+        },
+        {
+          "bfs_ghz": 11.973936,
+          "fwhm_mhz": 51.75,
+          "peak_gain_per_w_m": 0.017836041742550105
+        }
+      ],
+      "split_half": {
+        "fwhm_pct": 4.74,
+        "gain_pct": 4.53,
+        "bfs_mhz": 0.021
+      }
+    },
+    "single": {
+      "bfs_ghz": 11.973695,
+      "fwhm_mhz": 56.5,
+      "peak_gain_per_w_m": 0.016309231067076605
+    }
+  },
+  "s3-000000008": {
+    "status": "done",
+    "seconds": 298.0,
+    "confidence": "low",
+    "bfs_ghz": 12.196545,
+    "fwhm_mhz": 55.5,
+    "gain": 0.10788562789093135,
+    "offset_mhz": -11.783,
+    "ensemble": {
+      "radii_um": [
+        20.0,
+        23.0,
+        26.0,
+        29.0
+      ],
+      "members": [
+        {
+          "bfs_ghz": 12.196634,
+          "fwhm_mhz": 70.25,
+          "peak_gain_per_w_m": 0.08515076578590466
+        },
+        {
+          "bfs_ghz": 12.196545,
+          "fwhm_mhz": 52.5,
+          "peak_gain_per_w_m": 0.11547225582232443
+        },
+        {
+          "bfs_ghz": 12.196427,
+          "fwhm_mhz": 52.5,
+          "peak_gain_per_w_m": 0.11546846521413581
+        },
+        {
+          "bfs_ghz": 12.196556,
+          "fwhm_mhz": 52.5,
+          "peak_gain_per_w_m": 0.11546984752965175
+        }
+      ],
+      "split_half": {
+        "fwhm_pct": 12.16,
+        "gain_pct": 14.05,
+        "bfs_mhz": 0.118
+      }
+    },
+    "single": {
+      "bfs_ghz": 12.196634,
+      "fwhm_mhz": 70.25,
+      "peak_gain_per_w_m": 0.08515076578590466
+    }
+  },
+  "s3-000000007": {
+    "status": "done",
+    "seconds": 1694.2,
+    "confidence": "medium",
+    "bfs_ghz": 10.343252,
+    "fwhm_mhz": 50.0,
+    "gain": 0.04284686188872133,
+    "offset_mhz": 2.22,
+    "ensemble": {
+      "radii_um": [
+        20.0,
+        23.0,
+        26.0,
+        29.0
+      ],
+      "members": [
+        {
+          "bfs_ghz": 10.344029,
+          "fwhm_mhz": 48.25,
+          "peak_gain_per_w_m": 0.04483441601315077
+        },
+        {
+          "bfs_ghz": 10.343717,
+          "fwhm_mhz": 51.0,
+          "peak_gain_per_w_m": 0.042170081130884524
+        },
+        {
+          "bfs_ghz": 10.342752,
+          "fwhm_mhz": 52.25,
+          "peak_gain_per_w_m": 0.04086094390602855
+        },
+        {
+          "bfs_ghz": 10.342555,
+          "fwhm_mhz": 48.5,
+          "peak_gain_per_w_m": 0.043604970992247874
+        }
+      ],
+      "split_half": {
+        "fwhm_pct": 1.0,
+        "gain_pct": 0.1,
+        "bfs_mhz": 0.285
+      }
+    },
+    "single": {
+      "bfs_ghz": 10.344029,
+      "fwhm_mhz": 48.25,
+      "peak_gain_per_w_m": 0.04483441601315077
+    }
+  },
+  "s3-000000010": {
+    "status": "done",
+    "seconds": 1940.3999999999999,
+    "confidence": "low",
+    "bfs_ghz": 12.346534,
+    "fwhm_mhz": 71.25,
+    "gain": 0.005177234156630978,
+    "offset_mhz": -15.581,
+    "ensemble": {
+      "radii_um": [
+        40.781,
+        46.898,
+        53.015,
+        59.132
+      ],
+      "members": [
+        {
+          "bfs_ghz": 12.349034,
+          "fwhm_mhz": 92.25,
+          "peak_gain_per_w_m": 0.0029129495033252514
+        },
+        {
+          "bfs_ghz": 12.349382,
+          "fwhm_mhz": 64.25,
+          "peak_gain_per_w_m": 0.004091692385785534
+        },
+        {
+          "bfs_ghz": 12.349309,
+          "fwhm_mhz": 51.0,
+          "peak_gain_per_w_m": 0.005379794666193027
+        },
+        {
+          "bfs_ghz": 12.33224,
+          "fwhm_mhz": 73.5,
+          "peak_gain_per_w_m": 0.008882303173492227
+        }
+      ],
+      "split_half": {
+        "fwhm_pct": 16.84,
+        "gain_pct": 41.32,
+        "bfs_mhz": 6.044
+      }
+    },
+    "single": {
+      "bfs_ghz": 12.349034,
+      "fwhm_mhz": 92.25,
+      "peak_gain_per_w_m": 0.0029129495033252514
+    }
+  },
+  "ref-al-antiguide": {
+    "status": "done",
+    "seconds": 121.1,
+    "confidence": "high",
+    "bfs_ghz": 11.230068,
+    "fwhm_mhz": 25.25,
+    "gain": 0.1899887766107095,
+    "offset_mhz": -0.248,
+    "ensemble": null,
+    "single": null
+  },
+  "s3-000000011": {
+    "status": "done",
+    "seconds": 1557.0,
+    "confidence": "medium",
+    "bfs_ghz": 10.450992,
+    "fwhm_mhz": 73.5,
+    "gain": 0.024857879715662067,
+    "offset_mhz": -11.496,
+    "ensemble": {
+      "radii_um": [
+        36.871,
+        42.402,
+        47.932,
+        53.463
+      ],
+      "members": [
+        {
+          "bfs_ghz": 10.450694,
+          "fwhm_mhz": 63.25,
+          "peak_gain_per_w_m": 0.029353870547928963
+        },
+        {
+          "bfs_ghz": 10.451765,
+          "fwhm_mhz": 67.75,
+          "peak_gain_per_w_m": 0.02732394428811094
+        },
+        {
+          "bfs_ghz": 10.451607,
+          "fwhm_mhz": 85.0,
+          "peak_gain_per_w_m": 0.02173821456685053
+        },
+        {
+          "bfs_ghz": 10.449992,
+          "fwhm_mhz": 87.25,
+          "peak_gain_per_w_m": 0.021047734039775497
+        }
+      ],
+      "split_half": {
+        "fwhm_pct": 5.1,
+        "gain_pct": 5.52,
+        "bfs_mhz": 0.115
+      }
+    },
+    "single": {
+      "bfs_ghz": 10.450694,
+      "fwhm_mhz": 63.25,
+      "peak_gain_per_w_m": 0.029353870547928963
+    }
+  }
+}

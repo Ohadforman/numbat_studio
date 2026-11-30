@@ -143,11 +143,18 @@ def extract(spec: dict, meta: dict, result: dict) -> dict[str, Any]:
     # core-mode estimate within 1 MHz the design has one clean core acoustic line and its
     # FWHM/gain move <= 3 % under finer mesh / bigger domain / more modes; otherwise
     # (multi-peak, leaky, weakly coupled) they moved 8-50 %. BFS is reliable either way (<~1 MHz).
-    confidence = "high" if guided and offset is not None and abs(offset) <= 1.0 else "low"
+    # Acoustically anti-guiding core (highest-index layer faster than the cladding, e.g. Al2O3):
+    # the response leaks into the cladding, and even a clean-looking single peak depended on
+    # the truncated domain in the convergence study (ref-al-antiguide: FWHM moved 34-60 %).
+    props = meta["layer_props"]
+    core = max(props[:-1], key=lambda q: q["n"]) if len(props) > 1 else props[0]
+    anti_guided = core["v_l"] > props[-1]["v_l"] * (1 + 1e-4)
+    confidence = "high" if guided and not anti_guided and offset is not None and abs(offset) <= 1.0 else "low"
     return {
         "n_eff": n_eff,
         "guided": guided,
         "spectral_confidence": confidence,
+        "acoustic_anti_guided": anti_guided,
         "scalar_bfs_offset_mhz": offset,
         "dehybridized": summed.get("dehybridized"),
         "q_ac_per_m": summary.get("q_ac_per_m"),

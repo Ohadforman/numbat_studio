@@ -48,6 +48,9 @@ SRC = {
     "deroh20": "Deroh et al., SBS at 2 um in IR glass fibres, OSA 2020 (femto-st author manuscript)",
     "tsvetkov": "Tsvetkov et al., Photonics 10, 1150 (2023)",
     "song": "Song, Jung, Oh, Sensors 19, 4731 (2019)",
+    "kikuchi": "Kikuchi & Yamazaki, SMF-28 Ultra at 1064 nm, arXiv:2601.06569, Tables 3-4",
+    "alasia": "Alasia et al., SPIE 5855 (2005), Table 3 (OFS AllWave, G.652.D, 295 K)",
+    "kapa": "Kapa, Schreier, Krebber, Sensors 19, 1527 (2019), Sec. 2 (ultra-low-loss fibre)",
 }
 
 
@@ -297,6 +300,30 @@ def main() -> None:
         res = r.batch(name, 1064, d / 2, clad10, [mat], max(15.0, 5 * d / 2))[mat]
         check(checks, f"song_{name}_bfs", "held-out*", SRC["song"], f"{name} (delta {delta*100:.2f}%, {d} um core) BFS at 1064 nm (GHz)", bfs, res["bfs_ghz"], 0.08, False,
               "* composition proprietary: GeO2-only core inferred from the specified index difference; a co-doped/F-trench design shifts the BFS")
+
+    # ---- Kikuchi & Yamazaki: SMF-28 Ultra at 1064 nm (index contrast and core from Table 3) ----
+    wl = 1064
+    d_k = (1.4730 - 1.4677) / 1.4730
+    ge_k = ge_for_delta(d_k, wl)
+    clad_k = material("val_clad_si_1064k", {}, wl)
+    core_k = material("val_smf28u_1064", {"GeO2": ge_k}, wl)
+    res = r.batch("kikuchi_smf28u", wl, 4.2, clad_k, [core_k], 20.0)[core_k]
+    check(checks, "kikuchi_smf28u_bfs", "held-out", SRC["kikuchi"], "SMF-28 Ultra L01 BFS at 1064 nm (GHz)", 15.790, res["bfs_ghz"], 0.03, False,
+          f"GeO2 {ge_k:.2f} wt% from the paper's core/cladding index (delta {d_k*100:.3f} %), a = 4.2 um")
+    check(checks, "kikuchi_smf28u_fwhm", "held-out", SRC["kikuchi"], "SMF-28 Ultra L01 linewidth at 1064 nm (MHz)", 30.0, res["fwhm_mhz"], 0.15, True)
+    check(checks, "kikuchi_smf28u_gain", "held-out", SRC["kikuchi"], "SMF-28 Ultra L01 gB/Aeff at 1064 nm (1/(W m)), random pol.", 0.160,
+          None if res["peak_gain"] is None else round(res["peak_gain"] * POL, 4), 0.30, True, "measured 160 /(W km); polarisation convention assumed random")
+    theory_checks(checks, "smf28u_1064", {"GeO2": ge_k}, {}, 4.2, wl, res)
+
+    # ---- AllWave (G.652.D) and an ultra-low-loss fibre at 1550 nm: classes with assumed designs ----
+    res_aw = r.batch("alasia_allwave", 1550, 4.1, silica15, [material("val_allwave_1550", {"GeO2": mol_to_wt(3.6)}, 1550)], 22.0)["val_allwave_1550"]
+    check(checks, "alasia_allwave_bfs", "held-out*", SRC["alasia"], "OFS AllWave BFS at 1550 nm (GHz)", 10.8413, res_aw["bfs_ghz"], 0.04, False,
+          "* design assumed = SMF-28 class (3.6 mol% GeO2, 8.2 um core)")
+    clad_f = material("val_clad_f_ull", {"F": 0.30 * 1.444 / 100 / (1.444 * 0.0031)}, 1550)
+    core_si = material("val_core_si_ull", {}, 1550)
+    res_u = r.batch("kapa_ull", 1550, 5.5, clad_f, [core_si], 25.0)[core_si]
+    check(checks, "kapa_ull_bfs", "held-out*", SRC["kapa"], "ultra-low-loss pure-silica-core fibre BFS at 1550 nm (GHz)", 11.030, res_u["bfs_ghz"], 0.06, False,
+          "* design assumed (G.654: pure silica core, F cladding -0.30 %, a = 5.5 um); temperature and core chlorine unknown")
 
     # ---- Tsvetkov 2023 control fibre: uniform 2.2 mol% P2O5, 20 um core, 1555 nm ---------
     clad1555 = material("val_clad_si_1555", {}, 1555)
