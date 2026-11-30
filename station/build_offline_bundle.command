@@ -42,12 +42,45 @@ for v in $PY_VERSIONS; do
       pip setuptools wheel -d "$B/wheels/sim-$tag" >/dev/null 2>&1
 done
 
-say "== 4. Windows wheels (GPU training env: PyTorch CUDA 12.8 for RTX 50xx) =="
-"$PY" -m pip download --only-binary=:all: --platform win_amd64 --python-version "$TRAIN_PY" --implementation cp \
-    --index-url https://download.pytorch.org/whl/cu128 --extra-index-url https://pypi.org/simple \
-    -r station/requirements-train.txt -d "$B/wheels/train-cp${TRAIN_PY/./}" >> "$LOG" 2>&1 || { say "FAILED wheels train"; fail=1; }
-"$PY" -m pip download --only-binary=:all: --platform win_amd64 --python-version "$TRAIN_PY" --implementation cp \
-    pip setuptools wheel -d "$B/wheels/train-cp${TRAIN_PY/./}" >/dev/null 2>&1
+say "== 4. Windows wheels (GPU training env: PyTorch CUDA build for RTX 50xx) =="
+# PyPI's Windows torch is CPU-only: take torch strictly from the PyTorch CUDA index.
+# cu128 first: it runs on any RTX 50xx driver >= 570 (newer CUDA builds need newer drivers).
+TW="$B/wheels/train-cp${TRAIN_PY/./}"
+mkdir -p "$TW"
+rm -f "$TW"/torch-*.whl.cpu 2>/dev/null
+TORCH_URL=""
+for idx in cu128 cu129; do
+  curl -fsL "https://download.pytorch.org/whl/$idx/torch/" -o "$B/wheels/torch_index_$idx.html" || continue
+  TORCH_URL=$("$PY" - "$B/wheels/torch_index_$idx.html" "$idx" "${TRAIN_PY/./}" <<'PYEOF'
+import re, sys, html
+page, idx, tag = open(sys.argv[1]).read(), sys.argv[2], sys.argv[3]
+best = None
+for href in re.findall(r'href="([^"]+)"', page):
+    href = html.unescape(href)
+    m = re.search(r'torch-(\d+)\.(\d+)\.(\d+)%2B' + idx + r'-cp' + tag + r'-cp' + tag + r'-win_amd64\.whl', href) or \
+        re.search(r'torch-(\d+)\.(\d+)\.(\d+)\+' + idx + r'-cp' + tag + r'-cp' + tag + r'-win_amd64\.whl', href)
+    if m:
+        ver = tuple(int(x) for x in m.groups())
+        url = href if href.startswith("http") else "https://download.pytorch.org" + href.split("#")[0]
+        if best is None or ver > best[0]:
+            best = (ver, url.split("#")[0])
+print(best[1] if best else "")
+PYEOF
+)
+  [ -n "$TORCH_URL" ] && { say "torch: $TORCH_URL"; break; }
+done
+if [ -z "$TORCH_URL" ]; then say "FAILED: no CUDA torch wheel found for cp${TRAIN_PY/./} win_amd64"; fail=1; else
+  TORCH_FILE="$TW/$(basename "${TORCH_URL//%2B/+}")"
+  # remove any CPU-only torch pip may have fetched earlier
+  for f in "$TW"/torch-*.whl; do [ -e "$f" ] && [ "$f" != "$TORCH_FILE" ] && { say "removing CPU-only $(basename "$f")"; rm -f "$f"; }; done
+  get "$TORCH_URL" "$TORCH_FILE" || fail=1
+  # torch's own dependencies + the rest of the training stack (from PyPI)
+  "$PY" -m pip download --only-binary=:all: --platform win_amd64 --python-version "$TRAIN_PY" --implementation cp \
+      "$TORCH_FILE" -r <(grep -v '^torch' station/requirements-train.txt) pip setuptools wheel -d "$TW" >> "$LOG" 2>&1 \
+      || { say "FAILED wheels train"; fail=1; }
+  for f in "$TW"/torch-*.whl; do [ "$f" != "$TORCH_FILE" ] && rm -f "$f"; done
+  ls -la "$TW"/torch-*.whl | tee -a "$LOG"
+fi
 
 say "== 5. Gmsh for Windows =="
 got=0
@@ -55,28 +88,25 @@ for g in $GMSH_VERSIONS; do get "https://gmsh.info/bin/Windows/gmsh-$g-Windows64
 [ $got = 1 ] || fail=1
 
 say "== 6. NumBAT Windows release (installer + math libs) =="
-"$PY" - "$B/numbat" <<'PYEOF' 2>&1 | tee -a "$LOG"
-import json, sys, urllib.request, pathlib
+# curl (system certificates) for the network; Python only parses the JSON.
+if curl -fsL -H "User-Agent: sbs-bundle" https://api.github.com/repos/michaeljsteel/NumBAT/releases -o "$B/numbat/releases_all.json"; then
+  "$PY" - "$B/numbat" > "$B/numbat/assets.txt" <<'PYEOF'
+import json, sys, pathlib
 dest = pathlib.Path(sys.argv[1])
-req = urllib.request.Request("https://api.github.com/repos/michaeljsteel/NumBAT/releases", headers={"User-Agent": "sbs-bundle"})
-releases = json.load(urllib.request.urlopen(req, timeout=60))
-for rel in releases:
+for rel in json.loads((dest / "releases_all.json").read_text()):
     assets = [a for a in rel.get("assets", []) if a["name"].lower().endswith((".exe", ".zip", ".msi"))]
     if any("installer" in a["name"].lower() and "win" in a["name"].lower() for a in assets):
         (dest / "release.json").write_text(json.dumps({"tag": rel["tag_name"], "name": rel.get("name"), "body": rel.get("body"),
                                                        "assets": [(a["name"], a["size"], a["browser_download_url"]) for a in assets]}, indent=2))
-        print("release", rel["tag_name"])
         for a in assets:
-            target = dest / a["name"]
-            if target.exists() and target.stat().st_size == a["size"]:
-                print("have", a["name"]); continue
-            print("download", a["name"], a["size"])
-            urllib.request.urlretrieve(a["browser_download_url"], target)
+            print(a["browser_download_url"], a["name"], a["size"])
         break
-else:
-    print("FAILED: no NumBAT release with a Windows installer found"); sys.exit(1)
 PYEOF
-[ ${PIPESTATUS[0]} = 0 ] || fail=1
+  if [ -s "$B/numbat/assets.txt" ]; then
+    say "NumBAT release: $("$PY" -c "import json;print(json.load(open('$B/numbat/release.json'))['tag'])")"
+    while read -r url name size; do get "$url" "$B/numbat/$name" || fail=1; done < "$B/numbat/assets.txt"
+  else say "FAILED: no NumBAT release with a Windows installer"; fail=1; fi
+else say "FAILED: GitHub API not reachable"; fail=1; fi
 
 say "== 7. Microsoft VC++ runtime =="
 get "https://aka.ms/vs/17/release/vc_redist.x64.exe" "$B/vc/vc_redist.x64.exe" || fail=1
