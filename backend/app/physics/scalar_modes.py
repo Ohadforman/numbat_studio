@@ -91,7 +91,12 @@ def estimate(
             continue
         overlap = float(np.sum(intensity * u * w)) ** 2 / (float(np.sum(intensity**2 * w)) * float(np.sum(rr * u**2 * w)))
         if best is None or overlap > best[0]:
-            best = (overlap, math.sqrt(lam) / (2 * math.pi))
-    overlap, f = best if best else (0.0, float("nan"))
+            best = (overlap, math.sqrt(lam) / (2 * math.pi), u)
+    overlap, f, u_best = best if best else (0.0, float("nan"), None)
+    # optical effective area and dimensionless acousto-optic overlap (Ruffin et al., Opt. Lett. 30, 3123 (2005))
+    aeff = 2 * math.pi * float(np.sum(intensity * w)) ** 2 / float(np.sum(intensity**2 * w)) * (rs[1] - rs[0])
+    ao = (float(np.sum(intensity * u_best * w)) ** 2 / (float(np.sum(intensity**2 * w)) * float(np.sum(u_best**2 * w)))
+          if u_best is not None else 0.0)
     span = (math.sqrt(max(vals_a)) - math.sqrt(max(min(vals_a), 0))) / (2 * math.pi)
-    return {"n_eff": n_eff, "q_per_m": q, "bfs_hz": f, "overlap": overlap, "searched_span_hz": span}
+    return {"n_eff": n_eff, "q_per_m": q, "bfs_hz": f, "overlap": overlap, "searched_span_hz": span,
+            "aeff_um2": aeff * 1e12, "ao_overlap": ao}

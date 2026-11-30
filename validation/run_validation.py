@@ -1,0 +1,199 @@
+"""Validate the calibrated simulation against published measurements.
+
+Each check names its paper, the measured number, the tolerance, and whether
+the number was used for fitting (role "fit": must reproduce) or is held out
+(role "held-out": a real test of predictive power). Writes
+validation/results/validation_report.json and validation_report.md.
+Run:  validation/Run validation.command   (Mac)  or  python validation/run_validation.py [workers]
+"""
+from __future__ import annotations
+
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend"))
+
+from app.config import ensure_workspace  # noqa: E402
+from app.numbat_adapter.adapter import install_studio_materials  # noqa: E402
+from app.persistence.file_store import FileStore  # noqa: E402
+from app.physics.glass import Glass, load_params  # noqa: E402
+from app.physics.scalar_modes import estimate  # noqa: E402
+from app.schemas.lab import LabCreateRequest  # noqa: E402
+from app.services.export_service import ExportService  # noqa: E402
+from app.services.lab_service import LabService  # noqa: E402
+from app.services.profile_service import PROFILE_MATERIALS_DIR  # noqa: E402
+from app.services.project_service import ProjectService  # noqa: E402
+from app.services.run_service import RunService  # noqa: E402
+
+OUT = ROOT / "validation" / "results"
+WORKERS = int(sys.argv[1]) if len(sys.argv) > 1 else 2
+P = load_params()
+M_GEO2, M_SIO2 = 104.64, 60.08
+
+SRC = {
+    "nikles": "Nikles, Thevenaz, Robert, J. Lightwave Technol. 15, 1842 (1997)",
+    "shibata": "Shibata, Okamoto, Azuma, J. Opt. Soc. Am. B 6, 1167 (1989), abstract",
+    "dragic": "Dragic & Ballato, Appl. Sci. 8, 1996 (2018), Table 3",
+    "ruffin": "Ruffin, Li, Chen, Kobyakov, Annunziata, Opt. Lett. 30, 3123 (2005), Table 1",
+}
+
+
+def say(msg: str) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def mol_to_wt_geo2(mol: float) -> float:
+    x = mol / 100
+    return 100 * x * M_GEO2 / (x * M_GEO2 + (1 - x) * M_SIO2)
+
+
+def material(name: str, comp: dict, wl: float) -> str:
+    PROFILE_MATERIALS_DIR.mkdir(parents=True, exist_ok=True)
+    (PROFILE_MATERIALS_DIR / f"{name}.json").write_text(json.dumps(Glass(comp).numbat_material(name, wl, P), indent=2))
+    return name
+
+
+def scalar(core: dict, clad: dict, a: float, wl: float, r_out: float = 40.0) -> dict:
+    g, c = Glass(core).properties(wl, P), Glass(clad).properties(wl, P)
+    return estimate([a, r_out], [g["n"], c["n"]], [g["v_l"], c["v_l"]], [g["rho"], c["rho"]], wl, points=2000)
+
+
+class Runner:
+    def __init__(self) -> None:
+        ensure_workspace()
+        store = FileStore()
+        self.runs = RunService(store, ExportService(), ProjectService(store))
+        self.labs = LabService(store, self.runs)
+        say(f"NumBAT: {self.runs.adapter.status}")
+
+    def batch(self, tag: str, wl: float, a: float, clad: str, cores: list[str], solve_r: float) -> dict[str, dict]:
+        install_studio_materials()
+        sim = {"project_name": f"validation {tag}", "wavelength_nm": wl, "em_modes": 20, "acoustic_modes": 60,
+               "pump_mode": 0, "stokes_mode": 0, "advanced": {"solve_cladding_radius_um": solve_r, "fixed_q": None}}
+        geo = {"name": tag, "type": "concentric_circular_fiber", "layers": [
+            {"id": "core", "name": "Core", "material_id": cores[0], "radius_um": a, "color": "#f97316", "visible": True},
+            {"id": "cladding", "name": "Cladding", "material_id": clad, "radius_um": 62.5, "color": "#6058ff", "visible": True}]}
+        lab = self.labs.create_lab(LabCreateRequest(name=f"validation {tag}", geometry=geo, simulation=sim, max_workers=WORKERS,
+                                                    sweeps=[{"parameter": "layer:core:material", "values": cores}]))
+        while self.labs.get_lab(lab.id).status in ("queued", "running", "cancelling"):
+            time.sleep(5)
+        out = {}
+        for rid in self.labs.get_lab(lab.id).run_ids:
+            run = self.runs.get_run(rid)
+            s = run.summary or {}
+            row = {"status": run.status, "error": run.error, "run_id": rid, "bfs_ghz": s.get("spectrum_peak_frequency_ghz"),
+                   "fwhm_mhz": s.get("spectrum_fwhm_mhz"), "peak_gain": s.get("spectrum_peak_gain"), "n_eff": s.get("pump_n_eff")}
+            out[run.geometry.layers[0].material_id] = row
+            say(f"  {tag} {run.geometry.layers[0].material_id}: {row}")
+        return out
+
+
+def check(checks: list, cid: str, role: str, source: str, quantity: str, measured, simulated, tol: float, rel: bool, note: str = "") -> None:
+    if simulated is None or measured is None:
+        status, err = "ERROR", None
+    else:
+        err = (simulated - measured) / abs(measured) if rel else simulated - measured
+        status = "PASS" if abs(err) <= tol else "FAIL"
+    checks.append({"id": cid, "role": role, "source": source, "quantity": quantity, "measured": measured, "simulated": simulated,
+                   "error": err, "tolerance": tol, "relative": rel, "status": status, "note": note})
+    say(f"{status:5s} {cid}: {quantity} measured {measured} simulated {simulated}")
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    checks: list[dict] = []
+    t0 = time.time()
+
+    # ---- analytic (no FEM): bulk silica, Dragic & Ballato 2018 ----------------------
+    s = P["silica"]; v = math.sqrt(s["c11"] / s["rho"]); q = 2 * math.pi * 11e9 / v
+    check(checks, "bulk_silica_VL", "held-out", SRC["dragic"], "bulk silica V_L (m/s)", 5970, round(v, 1), 0.005, True)
+    check(checks, "bulk_silica_fwhm", "held-out", SRC["dragic"], "bulk silica Brillouin FWHM at 11 GHz (MHz)", 17.0,
+          round(s["eta11"] * q * q / s["rho"] / 2 / math.pi / 1e6, 2), 0.20, True,
+          "viscosity was fitted to fibre linewidths, which include waveguide broadening")
+
+    r = Runner()
+    silica13 = material("val_clad_si_1320", {}, 1320)
+    silica15 = material("val_clad_si_1550", {}, 1550)
+
+    # ---- Nikles 1997 standard fibre (fit target: must reproduce) ---------------------
+    std13 = material("val_ge3_1320", {"GeO2": 3.0}, 1320)
+    res = r.batch("nikles_std", 1320, 4.5, silica13, [std13], 22.5)[std13]
+    check(checks, "nikles_std_bfs", "fit", SRC["nikles"] + " Sec. III", "BFS 3 wt% GeO2, 9 um core, 1320 nm (GHz)", 12.8138, res["bfs_ghz"], 0.005, False)
+    check(checks, "nikles_std_fwhm", "fit", SRC["nikles"] + " Sec. III", "FWHM same fibre (MHz)", 35.8, res["fwhm_mhz"], 0.10, True)
+    std_1320 = res
+
+    # ---- Nikles: pure-silica-core fibre (F-doped cladding) -----------------------
+    pscf_clad = material("val_clad_f1_1320", {"F": 1.0}, 1320)
+    core_si = material("val_core_si_1320", {}, 1320)
+    res = r.batch("nikles_pscf", 1320, 4.5, pscf_clad, [core_si], 30.0)[core_si]
+    bulk_bfs = 12.8138 + 3 * 0.094  # Nikles: PSCF agrees with the extrapolated 0 wt% value
+    check(checks, "nikles_pscf_bfs", "held-out", SRC["nikles"] + " Sec. V", "BFS pure-silica core / F cladding, 1320 nm (GHz)", round(bulk_bfs, 4),
+          res["bfs_ghz"], 0.03, False, "measured value = Ge-series extrapolation to 0 wt% (paper: excellent agreement)")
+    trend0 = 35.8 - 3 * 1.4
+    broader = None if res["fwhm_mhz"] is None else (1.0 if res["fwhm_mhz"] > trend0 else 0.0)
+    check(checks, "nikles_pscf_broader", "held-out", SRC["nikles"] + " Sec. V", "PSCF linewidth broader than Ge trend at 0 wt% (1 = yes)", 1.0, broader, 0.0, False,
+          f"simulated FWHM {res['fwhm_mhz']} MHz vs Ge trend {trend0:.1f} MHz (acoustic anti-guiding)")
+
+    # ---- Wavelength scaling of the standard fibre (physics consistency) ----------
+    std15 = material("val_ge3_1550", {"GeO2": 3.0}, 1550)
+    mols = [2.0, 4.0, 6.0]
+    ge15 = [material(f"val_ge{m:.0f}mol_1550", {"GeO2": mol_to_wt_geo2(m)}, 1550) for m in mols]
+    res15 = r.batch("ge_1550", 1550, 4.5, silica15, [std15] + ge15, 22.5)
+    s15 = res15[std15]
+    if s15["bfs_ghz"] and std_1320["bfs_ghz"] and s15["n_eff"] and std_1320["n_eff"]:
+        expect = std_1320["bfs_ghz"] * (1320 / 1550) * (s15["n_eff"] / std_1320["n_eff"])
+        check(checks, "scaling_bfs", "physics", "BFS = 2 n_eff V / lambda", "BFS at 1550 vs scaled from 1320 (GHz)", round(expect, 4), s15["bfs_ghz"], 0.01, False)
+    if s15["fwhm_mhz"] and std_1320["fwhm_mhz"] and s15["bfs_ghz"]:
+        expect = std_1320["fwhm_mhz"] * (s15["bfs_ghz"] / std_1320["bfs_ghz"]) ** 2
+        check(checks, "scaling_fwhm", "physics", "viscous loss: FWHM ~ nu_B^2", "FWHM at 1550 vs nu^2 scaling (MHz)", round(expect, 2), s15["fwhm_mhz"], 0.10, True)
+
+    # ---- Shibata 1989: BFS slope per mol% GeO2 at 1550 nm (held out) --------------
+    pts = [(m, res15[n]["bfs_ghz"]) for m, n in zip(mols, ge15) if res15[n]["bfs_ghz"]]
+    slope = float(np.polyfit([p[0] for p in pts], [p[1] for p in pts], 1)[0]) * 1e3 if len(pts) >= 2 else None
+    check(checks, "shibata_ge_slope", "held-out", SRC["shibata"], "dBFS/dGeO2 at 1550 nm (MHz per mol%)", -107.0,
+          None if slope is None else round(slope, 1), 0.15, True, "Nikles fit was per wt%; this tests the wt%->mol% transfer and inter-paper consistency")
+
+    # ---- Ruffin 2005: step SMF with Aeff 83.7 um2 ---------------------------------
+    lo, hi = 3.0, 9.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if scalar({"GeO2": mid}, {}, 4.1, 1550)["aeff_um2"] > 83.7:
+            lo = mid
+        else:
+            hi = mid
+    ge_ruffin = (lo + hi) / 2
+    sc = scalar({"GeO2": ge_ruffin}, {}, 4.1, 1550)
+    check(checks, "ruffin_overlap", "held-out", SRC["ruffin"], "acousto-optic overlap of step SMF (Aeff 83.7 um2)", 0.964, round(sc["ao_overlap"], 4), 0.03, True,
+          f"design: 4.1 um core, {ge_ruffin:.2f} wt% GeO2 (chosen to give Aeff 83.7 um2; scalar model)")
+    smf = material("val_smf_ruffin_1550", {"GeO2": ge_ruffin}, 1550)
+    res = r.batch("ruffin_smf", 1550, 4.1, silica15, [smf], 22.0)[smf]
+    alpha = 0.2 / (10 * math.log10(math.e)) / 1e3  # 0.2 dB/km -> 1/m (assumed; not given in the paper abstract)
+    meas = round(4461.95 * alpha, 4)
+    sim = None if res["peak_gain"] is None else round(res["peak_gain"] * 2 / 3, 4)
+    check(checks, "ruffin_gain", "held-out", SRC["ruffin"], "g_B/Aeff of step SMF, random polarisation (1/(W m))", meas, sim, 0.25, True,
+          "from gB/(alpha Aeff) = 4461.95 /W with ASSUMED alpha = 0.2 dB/km; simulated co-polarised gain x 2/3")
+
+    summary = {k: sum(c["status"] == k for c in checks) for k in ("PASS", "FAIL", "ERROR")}
+    report = {"date": time.strftime("%Y-%m-%d %H:%M"), "params_version": P.get("version"), "minutes": round((time.time() - t0) / 60, 1),
+              "summary": summary, "checks": checks}
+    (OUT / "validation_report.json").write_text(json.dumps(report, indent=2, default=str))
+    lines = [f"# Validation vs published measurements ({report['date']}, params {report['params_version']})", "",
+             f"PASS {summary['PASS']}  FAIL {summary['FAIL']}  ERROR {summary['ERROR']}", "",
+             "| status | check | role | measured | simulated | error | tolerance | source |", "|---|---|---|---|---|---|---|---|"]
+    for c in checks:
+        e = "" if c["error"] is None else (f"{100*c['error']:+.1f}%" if c["relative"] else f"{c['error']:+.4g}")
+        t = f"{100*c['tolerance']:.0f}%" if c["relative"] else f"{c['tolerance']:g}"
+        lines.append(f"| {c['status']} | {c['quantity']} | {c['role']} | {c['measured']} | {c['simulated']} | {e} | {t} | {c['source']} |")
+    lines += ["", "Notes:"] + [f"- {c['id']}: {c['note']}" for c in checks if c["note"]]
+    (OUT / "validation_report.md").write_text("\n".join(lines) + "\n")
+    say(f"VALIDATION DONE  PASS {summary['PASS']}  FAIL {summary['FAIL']}  ERROR {summary['ERROR']}  -> {OUT}")
+
+
+if __name__ == "__main__":
+    main()
