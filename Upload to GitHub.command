@@ -3,6 +3,7 @@
 cd "$(dirname "$0")"
 LOG="$(pwd)/github_upload.log"
 exec > >(tee "$LOG") 2>&1
+export GH_CONFIG_DIR="$HOME/Library/Application Support/gh-cli"; mkdir -p "$GH_CONFIG_DIR"
 export PATH="/opt/homebrew/bin:/usr/local/bin:/opt/local/bin:$PATH"
 echo "== GitHub upload $(date) =="
 if ! command -v gh >/dev/null; then
