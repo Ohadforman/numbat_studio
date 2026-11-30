@@ -10,6 +10,8 @@ $StationDir = $PSScriptRoot
 $RepoSrc = Split-Path $StationDir -Parent
 $DiscRoot = Split-Path $RepoSrc -Parent
 $Bundle = Join-Path $DiscRoot "offline_bundle"
+# Layout 2: git clone + fetch_offline_bundle.bat puts offline_bundle inside the repo
+if (Test-Path (Join-Path $RepoSrc "offline_bundle\MANIFEST.txt")) { $DiscRoot = $RepoSrc; $Bundle = Join-Path $RepoSrc "offline_bundle" }
 New-Item -ItemType Directory -Force -Path $Prefix | Out-Null
 $Log = Join-Path $Prefix "install_log.txt"
 Start-Transcript -Path $Log -Append | Out-Null
@@ -26,7 +28,7 @@ Write-Host "SBS station installer   bundle: $Bundle   target: $Prefix"
 Step "0. Checking the bundle (I100-I102)"
 $Manifest = Join-Path $Bundle "MANIFEST.txt"
 if (-not (Test-Path $Manifest)) {
-    Fail "I100" "No $Manifest. Copy the whole disc folder (numbat_studio + offline_bundle side by side)."
+    Fail "I100" "No $Manifest. Run station\fetch_offline_bundle.bat on a computer with internet first (or copy numbat_studio + offline_bundle side by side)."
     Stop-Transcript | Out-Null; exit 1
 }
 $bad = 0
@@ -42,8 +44,12 @@ if ($bad -eq 0) { Ok "all bundle files present and intact" }
 
 # ---------------------------------------------------------------- 1. code
 Step "1. Copying the code to $Prefix\numbat_studio"
-robocopy $RepoSrc (Join-Path $Prefix "numbat_studio") /MIR /NFL /NDL /NJH /NJS /XD reports | Out-Null
-if ($LASTEXITCODE -lt 8) { Ok "code copied" } else { Fail "I100" "robocopy failed ($LASTEXITCODE)" }
+$CodeDst = Join-Path $Prefix "numbat_studio"
+if ((Resolve-Path $RepoSrc).Path.TrimEnd('\') -ieq $CodeDst.TrimEnd('\')) { Ok "code already at $CodeDst" }
+else {
+    robocopy $RepoSrc $CodeDst /MIR /NFL /NDL /NJH /NJS /XD reports offline_bundle .git | Out-Null
+    if ($LASTEXITCODE -lt 8) { Ok "code copied" } else { Fail "I100" "robocopy failed ($LASTEXITCODE)" }
+}
 $Repo = Join-Path $Prefix "numbat_studio"
 
 # ---------------------------------------------------------------- 2. VC++ runtime
@@ -97,7 +103,7 @@ function Find-NumbatBackend {
 }
 $Backend = Find-NumbatBackend
 if (-not $Backend) {
-    $inst = Get-ChildItem (Join-Path $Bundle "numbat") -Filter "numbat_installer*win*.exe" | Select-Object -First 1
+    $inst = Get-ChildItem (Join-Path $Bundle "numbat") -Filter "*installer*win*.exe" | Select-Object -First 1
     if ($inst) {
         Write-Host ""
         Write-Host ">>> The NumBAT installer will open. Please install it to:  $Prefix\NumBAT" -ForegroundColor Yellow

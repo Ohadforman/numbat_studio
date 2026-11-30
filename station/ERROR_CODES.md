@@ -70,3 +70,10 @@ Status words: `OK` passed · `WARN` works but not optimal · `FAIL` must be fixe
 
 A few F120-F129 per thousand random designs is normal (extreme random geometries); a high rate
 of one code is what to report.
+
+## Download codes (fetch_offline_bundle.bat, on the internet computer)
+
+| Code | Meaning | Fix |
+|---|---|---|
+| D101 | a release file failed to download | run fetch_offline_bundle.bat again (it resumes) |
+| D102 | a downloaded file has the wrong checksum | delete `offline_bundle` and `offline_bundle_parts`, run again |

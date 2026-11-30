@@ -32,3 +32,4 @@ station/build_bundle.log
 VERSION.txt
 station/mac_validate.log
 github_upload.log
+offline_bundle/
