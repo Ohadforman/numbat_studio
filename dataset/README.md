@@ -30,12 +30,14 @@ graded alpha-profile 15 %, smooth random (measured-like) 15 %. Wavelength 1000-1
 
 ## Running on the Windows PC
 
-1. Install **Docker Desktop** (WSL 2 backend). In `%UserProfile%\.wslconfig` give WSL most of
-   the machine, e.g.
+1. Install **Docker Desktop** (WSL 2 backend) and the current **NVIDIA driver**. In
+   `%UserProfile%\.wslconfig` give WSL most of the machine. For the work PC
+   (Core Ultra 7 265K: 8 P + 12 E cores, 64 GB RAM, RTX 5070 12 GB):
    ```
    [wsl2]
-   processors=30
-   memory=96GB
+   processors=20
+   memory=52GB
+   swap=16GB
    ```
    then `wsl --shutdown` and restart Docker Desktop.
 2. Copy the `numbat_studio` folder (without `.venv*`, `projects/`, `frontend/node_modules`) to the PC,
@@ -48,7 +50,7 @@ graded alpha-profile 15 %, smooth random (measured-like) 15 %. Wavelength 1000-1
 4. Make design specs and run (data goes to `D:\sbs-data`, adjust as needed):
    ```
    docker run --rm -v D:\sbs-data:/data --entrypoint python numbat-dataset dataset/sampler.py --seed 1 --count 2000 --out /data/specs_s1_0.jsonl
-   docker run --rm -v D:\sbs-data:/data numbat-dataset --specs /data/specs_s1_0.jsonl --out /data/run_s1_0 --workers 28
+   docker run --rm -v D:\sbs-data:/data numbat-dataset --specs /data/specs_s1_0.jsonl --out /data/run_s1_0 --workers 16
    ```
    Re-running the second command resumes (finished ids are skipped).
 5. Merge for training:
