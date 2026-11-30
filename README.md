@@ -184,3 +184,23 @@ Standard SMF-28-like fibre (4.1 um Ge-doped core, 62.5 um silica cladding), 1550
 Notes: the gain step grew (1.4 % then 4.1 %), so run R = 300 before relying on gains better than about 5 %. The
 11.05 GHz shift is about 2 % above measured SMF-28 (~10.85 GHz) because the bundled Ge-doped silica uses
 pure-silica stiffness. Fixed Q = 1000 gives a narrower linewidth than real fibre (~30 MHz), which raises the peak gain.
+
+## SBS suppression study: 10/130 fibre, Al/Ge co-doping (2026-11-30)
+
+`tools/sbs_suppression_runs.py` + `tools/sbs_followup_runs.py` (Finder: `tools/Run SBS suppression.command`), plots via
+`tools/make_sbs_plots.py` -> `tools/sbs_10_130_plots/`. Method: acoustic anti-guiding by Al2O3/GeO2 co-doping
+(Li et al., Opt. Express 15, 8290 (2007): 6 dB measured; Corning US7558461: 2.7-6.3 dB predicted). All designs keep the
+identical optical core (10 um, NA 0.08); dopant coefficients from Jen et al. (1986).
+
+| Al share of index step | core V_L vs cladding | summed-spectrum peak gain (25 um solve) | vs standard |
+| --- | --- | --- | --- |
+| 0 % (standard Ge) | -1.29 % | 0.304 1/(W m) @ 10.964 GHz | ref |
+| 25 % | -0.71 % | 0.310 | +0.1 dB |
+| 50 % | -0.13 % | 0.333 | +0.4 dB |
+| 75 % | +0.45 % | 0.175 | -2.4 dB |
+| 100 % | +1.02 % | 0.186 @ 11.221 GHz | -2.1 dB |
+
+Solve radius 20/25/35 um: standard 0.314/0.304/0.301, Al-only 0.193/0.186/0.187 (summed peak converged; single-mode peak
+is not, which is why the summed spectrum is the reported metric). 45 um solves were under-sampled (windows did not
+reach the peak region) and are excluded. Model keeps silica photoelastic constants, density and Q = 1000 for every
+glass, so it captures only the acoustic-guidance part of the Al effect.

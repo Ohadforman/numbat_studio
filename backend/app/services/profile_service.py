@@ -38,6 +38,8 @@ SILICA = {"n": 1.444, "rho": 2200.0, "c11": 78e9, "c12": 16e9, "c44": 31e9, "p11
 DOPANTS = {
     "GeO2": {"dn_rel_per_wt": 0.056e-2, "dvl_rel_per_wt": -0.47e-2},
     "F": {"dn_rel_per_wt": -0.31e-2, "dvl_rel_per_wt": -3.6e-2},
+    "Al2O3": {"dn_rel_per_wt": 0.063e-2, "dvl_rel_per_wt": 0.42e-2},
+    "P2O5": {"dn_rel_per_wt": 0.020e-2, "dvl_rel_per_wt": -0.31e-2},
 }
 PALETTE = ["#f97316", "#facc15", "#38bdf8", "#818cf8", "#22c55e", "#2dd4bf", "#fb7185", "#a78bfa", "#60a5fa", "#f472b6", "#34d399", "#fbbf24", "#93c5fd", "#c4b5fd", "#6058ff"]
 
@@ -331,4 +333,40 @@ def build_from_profile(
                 "Shear velocity scales with longitudinal velocity; density equals silica.",
             ],
         },
+    }
+
+
+def codoped_material(name: str, wt_percent: dict[str, float], *, velocity_scale: float = 1.0, comment: str = "") -> dict[str, Any]:
+    """NumBAT material for silica co-doped with several oxides (Jen et al. 1986,
+    linear and additive per wt%). Shear velocity follows the longitudinal
+    change, density and photoelastic constants stay at silica values."""
+    dn_rel = sum(DOPANTS[d]["dn_rel_per_wt"] * w for d, w in wt_percent.items())
+    v_factor = (1.0 + sum(DOPANTS[d]["dvl_rel_per_wt"] * w for d, w in wt_percent.items())) * velocity_scale
+    rho = SILICA["rho"]
+    c11 = SILICA["c11"] * v_factor**2
+    c44 = SILICA["c44"] * v_factor**2
+    label = " + ".join(f"{w:.2f} wt% {d}" for d, w in wt_percent.items() if w)
+    return {
+        "material_name": name,
+        "format": "NumBATMaterial-fmt-2.0",
+        "chemical": f"SiO2: {label or 'undoped'}",
+        "author": "NumBAT Studio",
+        "date": "generated",
+        "institution": "Local workspace",
+        "doi": "10.1109/T-UFFC.1986.26878 (doping coefficients)",
+        "comment": comment or f"Co-doped silica ({label}); V_L x{v_factor:.4f}; density and photoelastic constants of silica.",
+        "Re_n": round(SILICA["n"] * (1.0 + dn_rel), 6),
+        "Im_n": 0.0,
+        "s": rho,
+        "crystal_class": "Isotropic",
+        "crystal_sym": "no sym",
+        "c_11": round(c11, -6),
+        "c_12": round(c11 - 2 * c44, -6),
+        "c_44": round(c44, -6),
+        "p_11": SILICA["p11"],
+        "p_12": SILICA["p12"],
+        "p_44": SILICA["p44"],
+        "eta_11": 0.0,
+        "eta_12": 0.0,
+        "eta_44": 0.0,
     }

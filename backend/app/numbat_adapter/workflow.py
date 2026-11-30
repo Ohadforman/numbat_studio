@@ -455,7 +455,8 @@ def _scan_acoustic_band(
     """Find the strongest SBS acoustic mode by tiling the guided-acoustic band.
 
     A core-guided acoustic mode has a phase velocity between the slowest layer
-    and the outer layer, i.e. a frequency in [q*V_min, q*V_outer]/(2*pi).
+    and the outer layer; for an anti-guiding core the relevant modes lie up to
+    the fastest layer. We scan [q*V_min, q*V_max]/(2*pi).
     One shift-invert solve returns the N modes nearest its shift; on fine
     meshes those N modes can span only a few MHz, and the guided mode (e.g.
     the L01 of a fibre) may fall outside a window centred on the core
@@ -466,7 +467,10 @@ def _scan_acoustic_band(
     """
     velocities = [float(materials_module.make_material(name).Vac_longitudinal()) for key, name in plan["materials"].items() if key != "material_bkg"]
     f_lo = abs(q_ac) * min(velocities) / (2 * math.pi)
-    f_hi = abs(q_ac) * velocities[-1] / (2 * math.pi)
+    # Up to the FASTEST layer, not just the cladding: in an acoustically
+    # anti-guiding core (e.g. Al2O3 co-doping) the core is faster than the
+    # cladding and the relevant modes lie between the two velocities.
+    f_hi = abs(q_ac) * max(velocities) / (2 * math.pi)
     if max_windows is None:
         max_windows = int(simulation.advanced.get("ac_scan_max_windows", 8))
     max_windows = max(1, max_windows)
@@ -476,6 +480,7 @@ def _scan_acoustic_band(
     best_gain = -1.0
     shift = center_hz if center_hz is not None else f_lo
     offsets: list[float] = []
+    collected: list[tuple[float, float, float]] = []  # (frequency Hz, total gain, linewidth Hz) from every window
     for window_index in range(max_windows):
         sim_ac = wguide.calc_AC_modes(simulation.acoustic_modes, q_ac, EM_sim=sim_em, shift_Hz=shift)
         box = integration.get_gains_and_qs(
@@ -490,6 +495,13 @@ def _scan_acoustic_band(
         )
         freqs = np.real(np.asarray(sim_ac.nu_AC_all(), dtype=complex))
         peak_gain, peak_freq = _peak_gain(box)
+        try:
+            gains_w = np.abs(np.real(np.asarray(box.gain_total_all(), dtype=complex)))
+            widths_w = np.real(np.asarray(box.linewidth_Hz_all(), dtype=complex))
+        except AttributeError:  # minimal fakes in tests
+            gains_w = np.abs(np.real(np.asarray(box.gain_total_all(), dtype=complex)))
+            widths_w = np.full(len(freqs), float(np.real(freqs.mean())) / float(simulation.advanced.get("fixed_q", 1000)) if len(freqs) else 0.0)
+        collected.extend(zip(freqs.tolist(), gains_w.tolist(), widths_w.tolist()))
         windows.append(
             {
                 "shift_ghz": round(shift * 1e-9, 6),
@@ -523,7 +535,9 @@ def _scan_acoustic_band(
             break
         shift = top + 0.45 * span  # next window starts roughly where this one ended
     covered_to = max((w["max_ghz"] or 0) for w in windows)
+    summed = _summed_gain_spectrum(collected)
     scan = {
+        "summed_spectrum": summed,
         "mode": "centred" if center_hz is not None else "band",
         "band_ghz": [round(f_lo * 1e-9, 6), round(f_hi * 1e-9, 6)],
         "windows": windows,
@@ -531,6 +545,40 @@ def _scan_acoustic_band(
         "band_covered": True if center_hz is not None else (covered_to * 1e9 >= f_hi or f_hi <= f_lo),
     }
     return best_box, scan
+
+
+def _summed_gain_spectrum(modes: list[tuple[float, float, float]], step_hz: float = 0.25e6) -> dict[str, Any]:
+    """Sum of Lorentzian lines over every acoustic mode found in any window.
+
+    The SBS threshold is set by the peak of the total gain spectrum, not by
+    the single strongest mode: when the acoustic response is spread over
+    several near-degenerate modes (weak guidance, measured profiles, or an
+    acoustically anti-guiding core) the per-mode maximum is unstable while
+    the summed peak is the physical quantity. Windows overlap, so modes
+    closer than 1 kHz are de-duplicated.
+    """
+    if not modes:
+        return {"peak_gain": 0.0, "peak_frequency_ghz": None, "frequency_ghz": [], "total": [], "mode_count": 0}
+    unique: dict[int, tuple[float, float, float]] = {}
+    for f, g, lw in modes:
+        unique.setdefault(int(round(f / 1e3)), (f, g, lw))
+    data = np.array(list(unique.values()), dtype=float)
+    f, g, lw = data[:, 0], data[:, 1], np.maximum(data[:, 2], 1.0)
+    pad = 5 * float(np.max(lw))
+    grid = np.arange(f.min() - pad, f.max() + pad, step_hz)
+    half = lw / 2.0
+    total = np.zeros_like(grid)
+    for fi, gi, hi in zip(f, g, half):
+        total += gi * hi**2 / (hi**2 + (grid - fi) ** 2)
+    k = int(np.argmax(total))
+    stride = max(1, len(grid) // 2000)
+    return {
+        "peak_gain": float(total[k]),
+        "peak_frequency_ghz": round(float(grid[k]) * 1e-9, 6),
+        "frequency_ghz": [round(float(x) * 1e-9, 6) for x in grid[::stride]],
+        "total": [float(x) for x in total[::stride]],
+        "mode_count": int(len(f)),
+    }
 
 
 def _build_waveguide(nbapp: Any, shape: str, domain_nm: float, kwargs: dict[str, Any], plan: dict[str, Any]) -> Any:
@@ -727,6 +775,8 @@ def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: Simulati
             "mesh_radial_resolution": plan["mesh"]["radial_resolution"],
             "mesh_interface_element_um": plan["mesh"]["interface_element_um"],
             "pump_n_eff": round(pump_neff, 7),
+            "spectrum_peak_gain": acoustic_scan["summed_spectrum"]["peak_gain"],
+            "spectrum_peak_frequency_ghz": acoustic_scan["summed_spectrum"]["peak_frequency_ghz"],
             "solve_outer_radius_um": plan["solve_outer_radius_um"],
         },
         "mesh": plan["mesh"],
