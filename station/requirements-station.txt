@@ -7,3 +7,6 @@ pandas
 pyarrow
 psutil
 pytest
+gitpython
+gitdb
+smmap

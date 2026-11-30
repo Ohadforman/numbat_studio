@@ -58,6 +58,8 @@ class NumbatAdapter:
         except OSError as exc:  # pragma: no cover - read-only installs
             print(f"Could not install NumBAT Studio materials: {exc}")
         self._register_windows_dll_dirs()
+        # NumBAT >= 2.1.7 does `import git`; without a git.exe GitPython must stay quiet
+        os.environ.setdefault("GIT_PYTHON_REFRESH", "quiet")
         backend_path = str(VENDOR_NUMBAT_BACKEND_DIR)
         if backend_path not in sys.path:
             sys.path.insert(0, backend_path)

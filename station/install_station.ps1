@@ -172,6 +172,7 @@ set "OMP_NUM_THREADS=1"
 set "OPENBLAS_NUM_THREADS=1"
 set "MKL_NUM_THREADS=1"
 set "MPLBACKEND=Agg"
+set "GIT_PYTHON_REFRESH=quiet"
 set "PYTHONUNBUFFERED=1"
 "@ | Set-Content -Encoding ASCII (Join-Path $Prefix "sbs_env.bat")
 Ok "environment file written"

@@ -30,7 +30,7 @@ sys.path.insert(0, str(ROOT / "dataset"))
 REPORTS = ROOT / "station" / "reports"
 REFERENCE_DESIGNS = ROOT / "station" / "reference_designs.jsonl"
 REFERENCE_EXPECTED = ROOT / "station" / "reference_expected.json"
-VALIDATED_NUMBAT = "2.1.4"
+VALIDATED_NUMBAT = ("2.1.4", "2.1.6", "2.1.7")  # 2.1.7 release reports 2.1.6 internally; API checked identical
 TOL = {"bfs_mhz": 3.0, "n_eff": 3e-5, "gain_rel": 0.08, "fwhm_rel": 0.10}
 
 RESULTS: list[dict[str, Any]] = []
@@ -152,11 +152,11 @@ def check_numbat() -> bool:
     FACTS["numbat"] = status
     if not adapter.available:
         detail = status.get("detail", "")
-        code = "E211" if any(k in detail.lower() for k in ("dll", "nb_fortran", "specified module")) else "E210"
+        code = "E211" if any(k in detail.lower() for k in ("dll", "nb_fortran", "specified module")) else ("E212" if "git" in detail.lower() else "E210")
         record("FAIL", code, "NumBAT import", detail)
         return False
     record("OK", "E210", "NumBAT import", f"version {status.get('version')} from {status.get('backend_dir')}")
-    if status.get("version") and status["version"] != VALIDATED_NUMBAT:
+    if status.get("version") and status["version"] not in VALIDATED_NUMBAT:
         record("WARN", "W212", "NumBAT version", f"{status['version']} (validated on the Mac: {VALIDATED_NUMBAT}); see E231 for the numbers")
     return True
 
