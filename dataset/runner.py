@@ -56,7 +56,9 @@ def solver_settings(spec: dict[str, Any]) -> dict[str, Any]:
     solve_r = min(spec["cladding"]["outer_radius_um"], max(20.0, 1.3 * last_feature + 8.0))
     # 3 fine windows (centre +/- one): in every calibration run the strongest
     # mode was in the first window; the neighbours guard against prescan error.
-    return {"radial_resolution": 120, "em_modes": 20, "acoustic_modes": 60, "solve_cladding_radius_um": round(solve_r, 3), "ac_refine_windows": 3}
+    return {"radial_resolution": 120, "em_modes": 20, "acoustic_modes": 60, "solve_cladding_radius_um": round(solve_r, 3), "ac_refine_windows": 3,
+            # ~40k nodes: SMF-28 at R=120 needs 16k; 40k keeps the finest designs at a few minutes.
+            "mesh_node_budget": 40000}
 
 
 def build_job(spec: dict[str, Any], params: dict[str, Any]) -> tuple[dict, dict, dict]:
@@ -78,7 +80,7 @@ def build_job(spec: dict[str, Any], params: dict[str, Any]) -> tuple[dict, dict,
         "project_name": spec["id"], "wavelength_nm": wl, "em_modes": s["em_modes"], "acoustic_modes": s["acoustic_modes"],
         "pump_mode": 0, "stokes_mode": 0, "mesh": {"radial_resolution": s["radial_resolution"], "boundary_padding_um": 8.0, "polynomial_order": 2},
         "advanced": {"solve_cladding_radius_um": s["solve_cladding_radius_um"], "fixed_q": None, "outputs": OUTPUTS_OFF,
-                     "ac_refine_windows": s["ac_refine_windows"], "inline_materials": inline},
+                     "ac_refine_windows": s["ac_refine_windows"], "mesh_node_budget": s["mesh_node_budget"], "inline_materials": inline},
     }
     return geometry, simulation, {"settings": s, "layer_props": props}
 
@@ -111,6 +113,8 @@ def extract(spec: dict, meta: dict, result: dict) -> dict[str, Any]:
         "mode_peak_gain": summary.get("peak_gain_total"),
         "top_modes": [{k: m.get(k) for k in ("frequency_ghz", "gain_total", "gain_pe", "gain_mb", "linewidth_hz", "q_factor")} for m in top],
         "spectrum": resample_spectrum(summed),
+        "scalar_estimate": scan.get("estimator"),
+        "mesh_nodes": (result.get("mesh") or {}).get("nodes"),
         "qc": {
             "warnings": result.get("warnings", []),
             "band_covered": scan.get("band_covered"),

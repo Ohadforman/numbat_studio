@@ -3,8 +3,8 @@
 cd "$(dirname "$0")/.." || exit 1
 PY=".venv311/bin/python"
 {
-  "$PY" dataset/sampler.py --seed 1 --count 12 --out data/smoke/specs.jsonl
+  [ -f data/smoke/specs.jsonl ] || "$PY" dataset/sampler.py --seed 1 --count 12 --out data/smoke/specs.jsonl
   MPLBACKEND=Agg PYTHONUNBUFFERED=1 "$PY" dataset/runner.py --specs data/smoke/specs.jsonl --out data/smoke/run --workers 4 --timeout 1800
   echo "=== DONE ==="
-} 2>&1 | tee data/smoke_console.log
+} 2>&1 | tee -a data/smoke_console.log
 echo; echo "Finished. You can close this window."

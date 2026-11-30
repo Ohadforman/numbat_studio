@@ -590,22 +590,44 @@ def _summed_gain_spectrum(modes: list[tuple[float, float, float]], step_hz: floa
     }
 
 
-def _build_waveguide(nbapp: Any, shape: str, domain_nm: float, kwargs: dict[str, Any], plan: dict[str, Any]) -> Any:
-    for attempt in range(4):
+def _mesh_nodes(wguide: Any) -> int | None:
+    try:
+        with open(wguide.mesh_mail_fname) as fh:
+            return int(fh.readline().split()[0])
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _build_waveguide(nbapp: Any, shape: str, domain_nm: float, kwargs: dict[str, Any], plan: dict[str, Any], node_budget: int | None = None) -> Any:
+    """Build the NumBAT structure, coarsening the interface mesh when needed.
+
+    * NumBAT exits when Gmsh produces more than its Fortran limit (150k nodes):
+      coarsen and retry.
+    * With a node budget (dataset runs), rebuild coarser until the mesh fits;
+      node count scales ~ 1/h^2, so one correction usually suffices.
+    """
+    wguide = None
+    for attempt in range(6):
         try:
-            return nbapp.make_structure(shape, domain_nm, domain_nm, **kwargs)
+            wguide = nbapp.make_structure(shape, domain_nm, domain_nm, **kwargs)
         except SystemExit:
-            # NumBAT exits when Gmsh produces more nodes than its Fortran limit
-            # (150k). Coarsen the interface refinement and retry.
-            if attempt == 3:
+            if attempt == 5:
                 raise
-            for key in ("lc_refine_1", "lc_refine_2"):
-                if key in kwargs:
-                    kwargs[key] = max(1.0, kwargs[key] / 1.5)
-            plan["mesh"]["coarsened_retries"] = attempt + 1
-            plan["mesh"]["interface_element_um"] = round(plan["mesh"]["interface_element_um"] * 1.5, 4)
-            print(f"Mesh build failed (likely node limit); retrying with lc_refine = {kwargs.get('lc_refine_2'):.3f}")
-    raise RuntimeError("unreachable")
+            factor = 1.5
+            print(f"Mesh build failed (likely node limit); coarsening x{factor}")
+        else:
+            nodes = _mesh_nodes(wguide)
+            plan["mesh"]["nodes"] = nodes
+            if not node_budget or nodes is None or nodes <= node_budget * 1.1:
+                return wguide
+            factor = min(max(math.sqrt(nodes / node_budget) * 1.05, 1.1), 3.0)
+            print(f"Mesh has {nodes} nodes (budget {node_budget}); coarsening x{factor:.2f}")
+        for key in ("lc_refine_1", "lc_refine_2"):
+            if key in kwargs:
+                kwargs[key] = max(1.0, kwargs[key] / factor)
+        plan["mesh"]["coarsened_retries"] = plan["mesh"].get("coarsened_retries", 0) + 1
+        plan["mesh"]["interface_element_um"] = round(plan["mesh"]["interface_element_um"] * factor, 4)
+    return wguide
 
 
 def _coarse_prescan(nbapp: Any, materials_module: Any, integration: Any, geometry: FiberGeometry, simulation: SimulationConfig, neff_seed: float) -> dict[str, Any] | None:
@@ -691,13 +713,39 @@ def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: Simulati
     material_indices = [float(_resolve_material(materials_module, material_id).refindex_n.real) for material_id in plan["layer_material_ids"]]
     neff_seed = n_eff_guess(material_indices, simulation)
 
-    prescan = _coarse_prescan(nbapp, materials_module, integration, geometry, simulation, neff_seed)
-    wguide = _build_waveguide(nbapp, shape, domain_nm, kwargs, plan)
+    estimate_info = None
+    if simulation.advanced.get("ac_estimator", "scalar") == "scalar":
+        try:
+            from app.physics.scalar_modes import estimate as scalar_estimate
+
+            layer_mats = [materials_module.make_material(MATERIAL_ID_MAP.get(m, m)) for m in plan["layer_material_ids"]]
+            radii = [layer.radius_um for layer in solve_geometry(geometry, simulation).layers]
+            estimate_info = scalar_estimate(
+                radii,
+                [float(m.refindex_n.real) for m in layer_mats],
+                [float(m.Vac_longitudinal()) for m in layer_mats],
+                [float(m.rho) for m in layer_mats],
+                simulation.wavelength_nm,
+            )
+            print(f"Scalar estimate: n_eff {estimate_info['n_eff']:.6f}, Brillouin peak {estimate_info['bfs_hz']*1e-9:.5f} GHz")
+        except Exception as exc:  # noqa: BLE001 - fall back to the coarse prescan
+            print(f"Scalar estimator failed ({exc}); using the coarse prescan")
+            estimate_info = None
+    prescan = None if estimate_info else _coarse_prescan(nbapp, materials_module, integration, geometry, simulation, neff_seed)
+    wguide = _build_waveguide(nbapp, shape, domain_nm, kwargs, plan, node_budget=simulation.advanced.get("mesh_node_budget"))
     print(f"EM solver seeded at n_eff = {neff_seed:.6f} (layer indices {material_indices})")
     sim_em = wguide.calc_EM_modes(simulation.em_modes, simulation.wavelength_nm, n_eff=neff_seed)
     sim_stokes = sim_em.clone_as_backward_modes()
     q_ac = float((sim_em.kz_EM(simulation.pump_mode) - sim_stokes.kz_EM(simulation.stokes_mode)).real)
-    if prescan and prescan.get("peak_frequency_hz"):
+    if estimate_info and math.isfinite(estimate_info["bfs_hz"]):
+        # The scalar solve used its own q; rescale to NumBAT's vectorial q.
+        center = estimate_info["bfs_hz"] * abs(q_ac) / estimate_info["q_per_m"]
+        print(f"Fine acoustic solve centred at {center*1e-9:.5f} GHz from the scalar estimate")
+        gain_box, acoustic_scan = _scan_acoustic_band(
+            wguide, integration, materials_module, plan, sim_em, sim_stokes, q_ac, simulation,
+            center_hz=center, max_windows=int(simulation.advanced.get("ac_refine_windows", 3)),
+        )
+    elif prescan and prescan.get("peak_frequency_hz"):
         center = prescan["peak_frequency_hz"] * abs(q_ac) / prescan["q_ac"]
         prescan["fine_center_ghz"] = round(center * 1e-9, 6)
         print(f"Fine acoustic solve centred at {center*1e-9:.5f} GHz from the coarse prescan")
@@ -708,6 +756,10 @@ def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: Simulati
     else:
         gain_box, acoustic_scan = _scan_acoustic_band(wguide, integration, materials_module, plan, sim_em, sim_stokes, q_ac, simulation)
     acoustic_scan["prescan"] = {k: v for k, v in (prescan or {}).items() if k != "q_ac"} or None
+    acoustic_scan["estimator"] = (
+        {"method": "scalar-1d", "n_eff": estimate_info["n_eff"], "bfs_ghz": estimate_info["bfs_hz"] * 1e-9, "q_per_m": estimate_info["q_per_m"]}
+        if estimate_info else None
+    )
     sim_ac = gain_box.sim_AC
     output_options = _output_options(simulation)
     total_gains = np.abs(np.real(np.asarray(gain_box.gain_total_all(), dtype=complex)))
