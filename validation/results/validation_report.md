@@ -1,11 +1,12 @@
-# Validation vs published measurements (2026-11-30 16:46, params nikles1997-mol-v3+tsvetkov2023-AlP+Peta)
+# Validation vs published measurements (2026-11-30 18:52, params nikles1997-mol-v3+tsvetkov2023-AlP+Peta)
 
-PASS 20  FAIL 10  ERROR 0
+PASS 38  FAIL 10  ERROR 0
 
-By role: cross-check: 2 pass / 0 fail; fit: 3 pass / 0 fail; held-out: 11 pass / 4 fail; held-out*: 0 pass / 2 fail; physics: 2 pass / 0 fail; source: 2 pass / 0 fail; stretch: 0 pass / 4 fail
+By role: cross-check: 2 pass / 0 fail; fit: 3 pass / 0 fail; held-out: 11 pass / 4 fail; held-out*: 0 pass / 2 fail; physics: 2 pass / 0 fail; source: 2 pass / 0 fail; stretch: 0 pass / 4 fail; theory: 18 pass / 0 fail
 
 Roles: fit = used for calibration; held-out = never used for fitting; held-out* = held-out with an assumed composition;
-physics = internal consistency; cross-check = model value from a paper; source = paper the coefficient was taken from;
+physics = internal consistency; theory = closed-form textbook result; cross-check = model value from a paper;
+source = paper the coefficient was taken from;
 stretch = outside the dataset range.
 
 | status | check | role | measured | simulated | error | tolerance | source |
@@ -14,10 +15,22 @@ stretch = outside the dataset range.
 | FAIL | bulk silica Brillouin FWHM at 11 GHz (MHz) | held-out | 17.0 | 21.05 | +23.8% | 20% | Dragic & Ballato, Appl. Sci. 8, 1996 (2018), Table 3 |
 | PASS | BFS 3 mol% GeO2, 9 um core, 1320 nm (GHz) | fit | 12.8138 | 12.814169 | +0.000369 | 0.005 | Nikles, Thevenaz, Robert, J. Lightwave Technol. 15, 1842 (1997) Sec. III |
 | PASS | FWHM same fibre (MHz) | fit | 35.8 | 36.0 | +0.6% | 10% | Nikles, Thevenaz, Robert, J. Lightwave Technol. 15, 1842 (1997) Sec. III |
+| PASS | nikles_std_1320: LP01 n_eff | theory | 1.448831 | 1.4488233 | -7.7e-06 | 0.00015 | Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre |
+| PASS | nikles_std_1320: core-mode linewidth (MHz) | theory | 35.81 | 36.0 | +0.5% | 15% | viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010)) |
+| PASS | nikles_std_1320: peak gain (1/(W m)) | theory | 0.3144 | 0.3163 | +0.6% | 12% | g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff |
 | PASS | BFS pure-silica core / F cladding, 1320 nm (GHz) | held-out | 13.0958 | 13.12436 | +0.02856 | 0.03 | Nikles, Thevenaz, Robert, J. Lightwave Technol. 15, 1842 (1997) Sec. V |
 | FAIL | PSCF linewidth broader than Ge trend at 0 wt% (1 = yes) | held-out | 1.0 | 0.0 | -1 | 0 | Nikles, Thevenaz, Robert, J. Lightwave Technol. 15, 1842 (1997) Sec. V |
 | PASS | BFS at 1550 vs scaled from 1320 (GHz) | physics | 10.8894 | 10.891906 | +0.002506 | 0.01 | BFS = 2 n_eff V / lambda |
 | PASS | FWHM at 1550 vs nu^2 scaling (MHz) | physics | 26.01 | 26.0 | -0.0% | 10% | viscous loss: FWHM ~ nu_B^2 |
+| PASS | ge2mol_1550: LP01 n_eff | theory | 1.444811 | 1.4448049 | -6.1e-06 | 0.00015 | Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre |
+| PASS | ge2mol_1550: core-mode linewidth (MHz) | theory | 24.5 | 24.75 | +1.0% | 15% | viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010)) |
+| PASS | ge2mol_1550: peak gain (1/(W m)) | theory | 0.1648 | 0.1673 | +1.5% | 12% | g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff |
+| PASS | ge4mol_1550: LP01 n_eff | theory | 1.446779 | 1.4467672 | -1.18e-05 | 0.00015 | Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre |
+| PASS | ge4mol_1550: core-mode linewidth (MHz) | theory | 27.18 | 27.5 | +1.2% | 15% | viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010)) |
+| PASS | ge4mol_1550: peak gain (1/(W m)) | theory | 0.2877 | 0.2913 | +1.3% | 12% | g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff |
+| PASS | ge6mol_1550: LP01 n_eff | theory | 1.449004 | 1.4489872 | -1.68e-05 | 0.00015 | Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre |
+| PASS | ge6mol_1550: core-mode linewidth (MHz) | theory | 29.7 | 30.0 | +1.0% | 15% | viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010)) |
+| PASS | ge6mol_1550: peak gain (1/(W m)) | theory | 0.3327 | 0.3365 | +1.1% | 12% | g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff |
 | FAIL | dBFS/dGeO2 at 1550 nm (MHz per mol%) | held-out | -107.0 | -87.0 | +18.7% | 15% | Shibata, Okamoto, Azuma, J. Opt. Soc. Am. B 6, 1167 (1989), abstract |
 | PASS | acousto-optic overlap of step SMF (Aeff 83.7 um2) | held-out | 0.964 | 0.9424 | -2.2% | 3% | Ruffin, Li, Chen, Kobyakov, Annunziata, Opt. Lett. 30, 3123 (2005), Table 1 |
 | PASS | g_B/Aeff of step SMF, random polarisation (1/(W m)) | held-out | 0.2055 | 0.1818 | -11.5% | 25% | Ruffin, Li, Chen, Kobyakov, Annunziata, Opt. Lett. 30, 3123 (2005), Table 1 |
@@ -26,9 +39,15 @@ stretch = outside the dataset range.
 | PASS | bulk dBFS/d[P2O5] at 1550 nm (MHz per mol%) | source | -99.0 | -99.8 | -0.8% | 20% | Tsvetkov et al., Photonics 10, 1150 (2023) Table 1 |
 | PASS | pure silica BFS at 1550 nm (GHz) | cross-check | 11.08 | 11.1641 | +0.8% | 1% | Tsvetkov et al., Photonics 10, 1150 (2023) Sec. 2.3 |
 | PASS | SMF-28 Aeff at 1550 nm (um2) | held-out | 78.3 | 80.1 | +2.3% | 5% | Deroh et al., heavily GeO2-doped fibres, 2019 (femto-st author manuscript), Table I |
+| PASS | smf28_1550: LP01 n_eff | theory | 1.446059 | 1.4460478 | -1.12e-05 | 0.00015 | Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre |
+| PASS | smf28_1550: core-mode linewidth (MHz) | theory | 26.64 | 26.75 | +0.4% | 15% | viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010)) |
+| PASS | smf28_1550: peak gain (1/(W m)) | theory | 0.2843 | 0.2857 | +0.5% | 12% | g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff |
 | PASS | SMF-28 BFS at 1550 nm (GHz) | held-out | 10.845 | 10.838643 | -0.006357 | 0.03 | Deroh et al., heavily GeO2-doped fibres, 2019 (femto-st author manuscript), Table I |
 | PASS | SMF-28 linewidth at 1550 nm (MHz) | held-out | 28.0 | 26.75 | -4.5% | 15% | Deroh et al., heavily GeO2-doped fibres, 2019 (femto-st author manuscript), Table I |
 | PASS | SMF-28 gB/Aeff at 1550 nm (1/(W m)), random polarisation | held-out | 0.23 | 0.1905 | -17.2% | 25% | Deroh et al., heavily GeO2-doped fibres, 2019 (femto-st author manuscript), Table I |
+| PASS | smf28_2000: LP01 n_eff | theory | 1.439282 | 1.4392671 | -1.49e-05 | 0.00015 | Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre |
+| PASS | smf28_2000: core-mode linewidth (MHz) | theory | 15.85 | 16.25 | +2.5% | 15% | viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010)) |
+| PASS | smf28_2000: peak gain (1/(W m)) | theory | 0.148 | 0.1516 | +2.4% | 12% | g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff |
 | PASS | SMF-28 BFS at 2000 nm (GHz) | held-out | 8.4 | 8.366186 | -0.03381 | 0.06 | Deroh et al., SBS at 2 um in IR glass fibres, OSA 2020 (femto-st author manuscript) |
 | PASS | SMF-28 linewidth at 2000 nm (MHz) | held-out | 15.0 | 16.25 | +8.3% | 15% | Deroh et al., SBS at 2 um in IR glass fibres, OSA 2020 (femto-st author manuscript) |
 | FAIL | SMF-28 gB/Aeff at 2000 nm (1/(W m)), random polarisation | held-out | 0.25 | 0.1011 | -59.6% | 25% | Deroh et al., SBS at 2 um in IR glass fibres, OSA 2020 (femto-st author manuscript) |
@@ -43,8 +62,20 @@ stretch = outside the dataset range.
 
 Notes:
 - bulk_silica_fwhm: viscosity is fitted to Nikles' fibres, whose own 0 % extrapolation (31.6 MHz @13.1 GHz) scales to ~22 MHz at 11 GHz: tension between papers
+- theory_neff_nikles_std_1320: NumBAT is full-vector; the scalar solution differs by O(delta^2)
+- theory_fwhm_nikles_std_1320: closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly
+- theory_gain_nikles_std_1320: g_B = 2.483e-11 m/W, overlap 0.974, Aeff 77.0 um2 (scalar)
 - nikles_pscf_bfs: measured value = Ge-series extrapolation to 0 wt% (paper: excellent agreement)
 - nikles_pscf_broader: simulated FWHM 29.5 MHz vs Ge trend 31.6 MHz (acoustic anti-guiding)
+- theory_neff_ge2mol_1550: NumBAT is full-vector; the scalar solution differs by O(delta^2)
+- theory_fwhm_ge2mol_1550: closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly
+- theory_gain_ge2mol_1550: g_B = 2.573e-11 m/W, overlap 0.893, Aeff 139.4 um2 (scalar)
+- theory_neff_ge4mol_1550: NumBAT is full-vector; the scalar solution differs by O(delta^2)
+- theory_fwhm_ge4mol_1550: closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly
+- theory_gain_ge4mol_1550: g_B = 2.339e-11 m/W, overlap 0.972, Aeff 79.0 um2 (scalar)
+- theory_neff_ge6mol_1550: NumBAT is full-vector; the scalar solution differs by O(delta^2)
+- theory_fwhm_ge6mol_1550: closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly
+- theory_gain_ge6mol_1550: g_B = 2.167e-11 m/W, overlap 0.988, Aeff 64.4 um2 (scalar)
 - shibata_ge_slope: papers disagree: Nikles -94/mol% @1320 (= -80 @1550), Tsvetkov -87, Shibata -107
 - ruffin_overlap: design: 4.1 um core, 5.78 wt% GeO2 (chosen to give Aeff 83.7 um2; scalar model)
 - ruffin_gain: from gB/(alpha Aeff) = 4461.95 /W with ASSUMED alpha = 0.2 dB/km; simulated co-polarised gain x 2/3
@@ -53,7 +84,13 @@ Notes:
 - tsvetkov_kf_P2O5: Al2O3/P2O5 coefficients are TAKEN from this table (role 'source'); GeO2 is fitted to Nikles, so it is an independent cross-check
 - tsvetkov_silica_bfs: model value quoted by the paper (V = 5944 m/s), not a measurement
 - deroh_smf28_aeff: scalar LP01 model
+- theory_neff_smf28_1550: NumBAT is full-vector; the scalar solution differs by O(delta^2)
+- theory_fwhm_smf28_1550: closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly
+- theory_gain_smf28_1550: g_B = 2.400e-11 m/W, overlap 0.948, Aeff 80.1 um2 (scalar)
 - deroh_smf28_gain_1550: measured value = 21/(P_th L) (threshold rule); simulated co-polarised gain x 2/3 (random polarisation)
+- theory_neff_smf28_2000: NumBAT is full-vector; the scalar solution differs by O(delta^2)
+- theory_fwhm_smf28_2000: closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly
+- theory_gain_smf28_2000: g_B = 2.305e-11 m/W, overlap 0.867, Aeff 135.0 um2 (scalar)
 - deroh_smf28_bfs_2000: paper gives the wavelength only as ~2 um; 1 % in wavelength = 84 MHz
 - deroh_smf28_gain_2000: measured value = 21/(P_th L) (threshold rule); simulated co-polarised gain x 2/3 (random polarisation); NOTE the paper's ~2 um wavelength is approximate and its gain rises vs 1550 nm although Aeff grows
 - deroh_hnlf21_bfs: 21 mol% = 32 wt% is beyond the dataset limit (20 wt%) and the linear dopant model

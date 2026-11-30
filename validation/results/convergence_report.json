@@ -1,0 +1,749 @@
+{
+  "date": "2026-11-30 21:32",
+  "params": "nikles1997-mol-v3+tsvetkov2023-AlP+Peta",
+  "stats": {
+    "big_domain": {
+      "bfs_mhz": {
+        "median": 0.191,
+        "max": 12.682,
+        "n": 14
+      },
+      "fwhm_pct": {
+        "median": 1.393,
+        "max": 33.663,
+        "n": 14
+      },
+      "gain_pct": {
+        "median": 0.788,
+        "max": 182.419,
+        "n": 14
+      }
+    },
+    "fine_mesh": {
+      "bfs_mhz": {
+        "median": 0.252,
+        "max": 1.295,
+        "n": 14
+      },
+      "fwhm_pct": {
+        "median": 1.245,
+        "max": 60.396,
+        "n": 14
+      },
+      "gain_pct": {
+        "median": 0.891,
+        "max": 46.582,
+        "n": 14
+      }
+    },
+    "more_modes": {
+      "bfs_mhz": {
+        "median": 0.068,
+        "max": 12.784,
+        "n": 14
+      },
+      "fwhm_pct": {
+        "median": 0.913,
+        "max": 50.453,
+        "n": 14
+      },
+      "gain_pct": {
+        "median": 0.302,
+        "max": 60.864,
+        "n": 14
+      }
+    }
+  },
+  "results": {
+    "s3-000000000": {
+      "base": {
+        "status": "done",
+        "seconds": 176.1,
+        "bfs_ghz": 11.973695,
+        "fwhm_mhz": 56.5,
+        "gain": 0.016309231067076605,
+        "nodes": 38449,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 214.2,
+        "bfs_ghz": 11.973908,
+        "fwhm_mhz": 51.75,
+        "gain": 0.017835833493942018,
+        "nodes": 39533,
+        "coarsened": 4,
+        "guided": true,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 742.8,
+        "bfs_ghz": 11.972897,
+        "fwhm_mhz": 72.25,
+        "gain": 0.012586671877269582,
+        "nodes": 128521,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 561.5,
+        "bfs_ghz": 11.97357,
+        "fwhm_mhz": 57.0,
+        "gain": 0.016210075440373208,
+        "nodes": 38449,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      }
+    },
+    "s3-000000001": {
+      "base": {
+        "status": "done",
+        "seconds": 170.1,
+        "bfs_ghz": 13.310881,
+        "fwhm_mhz": 82.75,
+        "gain": 1.9986212076096943e-07,
+        "nodes": 37721,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 188.7,
+        "bfs_ghz": 13.310906,
+        "fwhm_mhz": 70.5,
+        "gain": 2.1279598276680388e-07,
+        "nodes": 39077,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 343.4,
+        "bfs_ghz": 13.311085,
+        "fwhm_mhz": 79.75,
+        "gain": 2.1681550193228405e-07,
+        "nodes": 71557,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 539.9,
+        "bfs_ghz": 13.308651,
+        "fwhm_mhz": 124.5,
+        "gain": 1.9496394559267031e-07,
+        "nodes": 37721,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      }
+    },
+    "s3-000000002": {
+      "base": {
+        "status": "done",
+        "seconds": 168.9,
+        "bfs_ghz": 15.828021,
+        "fwhm_mhz": 57.75,
+        "gain": 0.0785941423000791,
+        "nodes": 38225,
+        "coarsened": 2,
+        "guided": true,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 399.3,
+        "bfs_ghz": 15.828291,
+        "fwhm_mhz": 57.75,
+        "gain": 0.07855294463455091,
+        "nodes": 81233,
+        "coarsened": 2,
+        "guided": true,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 185.6,
+        "bfs_ghz": 15.828078,
+        "fwhm_mhz": 58.25,
+        "gain": 0.07792951601218673,
+        "nodes": 38469,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 543.2,
+        "bfs_ghz": 15.828049,
+        "fwhm_mhz": 57.75,
+        "gain": 0.07863309001818677,
+        "nodes": 38225,
+        "coarsened": 2,
+        "guided": true,
+        "error_code": null
+      }
+    },
+    "s3-000000003": {
+      "base": {
+        "status": "done",
+        "seconds": 48.5,
+        "bfs_ghz": 12.813247,
+        "fwhm_mhz": 53.5,
+        "gain": 0.3255536127360374,
+        "nodes": 12029,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 111.2,
+        "bfs_ghz": 12.813427,
+        "fwhm_mhz": 52.0,
+        "gain": 0.3305402447201738,
+        "nodes": 26281,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 108.6,
+        "bfs_ghz": 12.813204,
+        "fwhm_mhz": 52.5,
+        "gain": 0.32755648135855353,
+        "nodes": 24277,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 152.3,
+        "bfs_ghz": 12.813282,
+        "fwhm_mhz": 53.5,
+        "gain": 0.3255519416561045,
+        "nodes": 12029,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      }
+    },
+    "s3-000000004": {
+      "base": {
+        "status": "done",
+        "seconds": 170.8,
+        "bfs_ghz": 12.533922,
+        "fwhm_mhz": 43.5,
+        "gain": 0.1904470214229276,
+        "nodes": 37785,
+        "coarsened": 2,
+        "guided": true,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 188.5,
+        "bfs_ghz": 12.534072,
+        "fwhm_mhz": 43.5,
+        "gain": 0.1906928941468279,
+        "nodes": 38745,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 394.4,
+        "bfs_ghz": 12.533907,
+        "fwhm_mhz": 43.25,
+        "gain": 0.19161144348693018,
+        "nodes": 78237,
+        "coarsened": 2,
+        "guided": true,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 611.1,
+        "bfs_ghz": 12.53387,
+        "fwhm_mhz": 43.5,
+        "gain": 0.19044431199978376,
+        "nodes": 37785,
+        "coarsened": 2,
+        "guided": true,
+        "error_code": null
+      }
+    },
+    "s3-000000005": {
+      "base": {
+        "status": "done",
+        "seconds": 205.2,
+        "bfs_ghz": 12.417983,
+        "fwhm_mhz": 37.25,
+        "gain": 0.4098333406626017,
+        "nodes": 39577,
+        "coarsened": 1,
+        "guided": true,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 227.4,
+        "bfs_ghz": 12.417451,
+        "fwhm_mhz": 37.5,
+        "gain": 0.4099739909163899,
+        "nodes": 39561,
+        "coarsened": 2,
+        "guided": true,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 665.1,
+        "bfs_ghz": 12.418316,
+        "fwhm_mhz": 37.25,
+        "gain": 0.40958448013664106,
+        "nodes": 110821,
+        "coarsened": 2,
+        "guided": true,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 673.0,
+        "bfs_ghz": 12.417992,
+        "fwhm_mhz": 37.25,
+        "gain": 0.4093935560875067,
+        "nodes": 39577,
+        "coarsened": 1,
+        "guided": true,
+        "error_code": null
+      }
+    },
+    "s3-000000006": {
+      "base": {
+        "status": "done",
+        "seconds": 212.9,
+        "bfs_ghz": 11.053435,
+        "fwhm_mhz": 27.25,
+        "gain": 0.1611829240376781,
+        "nodes": 39705,
+        "coarsened": 1,
+        "guided": true,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 391.5,
+        "bfs_ghz": 11.053419,
+        "fwhm_mhz": 27.25,
+        "gain": 0.1615872715936114,
+        "nodes": 69901,
+        "coarsened": 2,
+        "guided": true,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 239.2,
+        "bfs_ghz": 11.053628,
+        "fwhm_mhz": 27.5,
+        "gain": 0.16100551634366508,
+        "nodes": 39693,
+        "coarsened": 2,
+        "guided": true,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 687.4,
+        "bfs_ghz": 11.05352,
+        "fwhm_mhz": 27.5,
+        "gain": 0.16118562284664126,
+        "nodes": 39705,
+        "coarsened": 1,
+        "guided": true,
+        "error_code": null
+      }
+    },
+    "s3-000000007": {
+      "base": {
+        "status": "done",
+        "seconds": 221.9,
+        "bfs_ghz": 10.344029,
+        "fwhm_mhz": 48.25,
+        "gain": 0.04483441601315077,
+        "nodes": 39641,
+        "coarsened": 1,
+        "guided": true,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 376.4,
+        "bfs_ghz": 10.343756,
+        "fwhm_mhz": 56.5,
+        "gain": 0.037374255260092026,
+        "nodes": 69749,
+        "coarsened": 2,
+        "guided": true,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 222.0,
+        "bfs_ghz": 10.343204,
+        "fwhm_mhz": 48.0,
+        "gain": 0.0445070129503302,
+        "nodes": 39129,
+        "coarsened": 2,
+        "guided": true,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 658.8,
+        "bfs_ghz": 10.343861,
+        "fwhm_mhz": 48.75,
+        "gain": 0.04484174969566767,
+        "nodes": 39641,
+        "coarsened": 1,
+        "guided": true,
+        "error_code": null
+      }
+    },
+    "s3-000000008": {
+      "base": {
+        "status": "done",
+        "seconds": 32.9,
+        "bfs_ghz": 12.196634,
+        "fwhm_mhz": 70.25,
+        "gain": 0.08515076578590466,
+        "nodes": 7745,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 71.6,
+        "bfs_ghz": 12.196996,
+        "fwhm_mhz": 70.75,
+        "gain": 0.08439498080369576,
+        "nodes": 17037,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 45.7,
+        "bfs_ghz": 12.196553,
+        "fwhm_mhz": 52.5,
+        "gain": 0.11546991604162525,
+        "nodes": 10453,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 107.6,
+        "bfs_ghz": 12.196658,
+        "fwhm_mhz": 70.25,
+        "gain": 0.08510703177340591,
+        "nodes": 7745,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      }
+    },
+    "s3-000000009": {
+      "base": {
+        "status": "done",
+        "seconds": 193.0,
+        "bfs_ghz": 12.086716,
+        "fwhm_mhz": 21.5,
+        "gain": 0.045709842162300625,
+        "nodes": 37133,
+        "coarsened": 0,
+        "guided": false,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 195.9,
+        "bfs_ghz": 12.087856,
+        "fwhm_mhz": 26.0,
+        "gain": 0.01717929508879575,
+        "nodes": 37669,
+        "coarsened": 1,
+        "guided": false,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 456.5,
+        "bfs_ghz": 12.086691,
+        "fwhm_mhz": 23.25,
+        "gain": 0.04186937276847731,
+        "nodes": 82805,
+        "coarsened": 0,
+        "guided": false,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 611.8,
+        "bfs_ghz": 12.086726,
+        "fwhm_mhz": 20.25,
+        "gain": 0.04876808951963101,
+        "nodes": 37133,
+        "coarsened": 0,
+        "guided": false,
+        "error_code": null
+      }
+    },
+    "s3-000000010": {
+      "base": {
+        "status": "done",
+        "seconds": 219.7,
+        "bfs_ghz": 12.349034,
+        "fwhm_mhz": 92.25,
+        "gain": 0.0029129495033252514,
+        "nodes": 39197,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 247.0,
+        "bfs_ghz": 12.336352,
+        "fwhm_mhz": 75.5,
+        "gain": 0.008226734575822415,
+        "nodes": 39021,
+        "coarsened": 4,
+        "guided": true,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 825.7,
+        "bfs_ghz": 12.348277,
+        "fwhm_mhz": 68.5,
+        "gain": 0.0039799409887862815,
+        "nodes": 123137,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 662.6,
+        "bfs_ghz": 12.33625,
+        "fwhm_mhz": 114.75,
+        "gain": 0.004685883082126001,
+        "nodes": 39197,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      }
+    },
+    "s3-000000011": {
+      "base": {
+        "status": "done",
+        "seconds": 197.5,
+        "bfs_ghz": 10.450694,
+        "fwhm_mhz": 63.25,
+        "gain": 0.02935387054762903,
+        "nodes": 38301,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 229.1,
+        "bfs_ghz": 10.451744,
+        "fwhm_mhz": 58.25,
+        "gain": 0.030944560909935012,
+        "nodes": 38485,
+        "coarsened": 4,
+        "guided": true,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 583.1,
+        "bfs_ghz": 10.449399,
+        "fwhm_mhz": 62.25,
+        "gain": 0.029200910074744846,
+        "nodes": 102377,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 605.8,
+        "bfs_ghz": 10.450859,
+        "fwhm_mhz": 64.5,
+        "gain": 0.029113210196593745,
+        "nodes": 38301,
+        "coarsened": 3,
+        "guided": true,
+        "error_code": null
+      }
+    },
+    "ref-smf-step": {
+      "base": {
+        "status": "done",
+        "seconds": 69.1,
+        "bfs_ghz": 10.791317,
+        "fwhm_mhz": 27.5,
+        "gain": 0.311755211239522,
+        "nodes": 16077,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 154.6,
+        "bfs_ghz": 10.791404,
+        "fwhm_mhz": 27.25,
+        "gain": 0.31454442897230317,
+        "nodes": 34537,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 156.4,
+        "bfs_ghz": 10.791263,
+        "fwhm_mhz": 27.5,
+        "gain": 0.3123280035531301,
+        "nodes": 32013,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 228.2,
+        "bfs_ghz": 10.79124,
+        "fwhm_mhz": 27.75,
+        "gain": 0.3102045997239716,
+        "nodes": 16077,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      }
+    },
+    "ref-al-antiguide": {
+      "base": {
+        "status": "done",
+        "seconds": 47.8,
+        "bfs_ghz": 11.230068,
+        "fwhm_mhz": 25.25,
+        "gain": 0.18998877659309923,
+        "nodes": 11037,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 108.3,
+        "bfs_ghz": 11.229835,
+        "fwhm_mhz": 40.5,
+        "gain": 0.10148755689409103,
+        "nodes": 24437,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 116.2,
+        "bfs_ghz": 11.230443,
+        "fwhm_mhz": 33.75,
+        "gain": 0.1106600857911994,
+        "nodes": 22301,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 167.9,
+        "bfs_ghz": 11.230097,
+        "fwhm_mhz": 23.75,
+        "gain": 0.2128841623922787,
+        "nodes": 11037,
+        "coarsened": 0,
+        "guided": true,
+        "error_code": null
+      }
+    },
+    "ref-w-trench": {
+      "base": {
+        "status": "done",
+        "seconds": 226.8,
+        "bfs_ghz": 15.695879,
+        "fwhm_mhz": 59.25,
+        "gain": 0.8969723039725562,
+        "nodes": 39821,
+        "coarsened": 1,
+        "guided": true,
+        "error_code": null
+      },
+      "big_domain": {
+        "status": "done",
+        "seconds": 224.1,
+        "bfs_ghz": 15.69569,
+        "fwhm_mhz": 59.5,
+        "gain": 0.8950309512687354,
+        "nodes": 39245,
+        "coarsened": 2,
+        "guided": true,
+        "error_code": null
+      },
+      "fine_mesh": {
+        "status": "done",
+        "seconds": 676.9,
+        "bfs_ghz": 15.695863,
+        "fwhm_mhz": 58.75,
+        "gain": 0.9028065712875126,
+        "nodes": 104909,
+        "coarsened": 1,
+        "guided": true,
+        "error_code": null
+      },
+      "more_modes": {
+        "status": "done",
+        "seconds": 599.6,
+        "bfs_ghz": 15.695939,
+        "fwhm_mhz": 61.0,
+        "gain": 0.8881345814644064,
+        "nodes": 39821,
+        "coarsened": 1,
+        "guided": true,
+        "error_code": null
+      }
+    }
+  }
+}

@@ -20,8 +20,13 @@ def flatten(rec: dict) -> dict:
         "glass_params_version": rec.get("glass_params_version"),
         "spec_json": json.dumps(spec), "layer_props_json": json.dumps(rec.get("layer_props")),
     }
-    for key in ("n_eff", "guided", "q_ac_per_m", "bfs_ghz", "peak_gain_per_w_m", "fwhm_mhz", "mode_peak_gain"):
+    for key in ("n_eff", "guided", "spectral_confidence", "scalar_bfs_offset_mhz", "q_ac_per_m", "bfs_ghz", "peak_gain_per_w_m", "fwhm_mhz", "mode_peak_gain"):
         row[key] = out.get(key)
+    if row.get("spectral_confidence") is None and out:  # records written before the label existed
+        est = (out.get("scalar_estimate") or {}).get("bfs_ghz")
+        if est is not None and out.get("bfs_ghz") is not None:
+            row["scalar_bfs_offset_mhz"] = round((out["bfs_ghz"] - est) * 1e3, 3)
+            row["spectral_confidence"] = "high" if out.get("guided") and abs(row["scalar_bfs_offset_mhz"]) <= 1.0 else "low"
     qc = out.get("qc") or {}
     row["qc_band_covered"] = qc.get("band_covered")
     row["qc_mesh_coarsened"] = qc.get("mesh_coarsened")

@@ -89,6 +89,7 @@ of one code is what to report.
 | D212 | fewer than 80 % of finished designs guide light | sampler/design-space issue, fixed on the development side |
 | D213 | more than 30 % of designs needed 3x mesh coarsening | compare with the convergence report; solver policy may change |
 | D214 | suspicious finished designs (no FWHM, gain <= 0, BFS out of range, band not covered) | outliers_*.jsonl goes back for inspection |
+| D215 | fewer than 40 % of finished designs have high spectral confidence | expected for very random multi-ring designs; training down-weights them |
 | V300 | validation not run on the station | optional: run_station_validation.bat 8 once per code version |
 | V301 | station validation differs from the Mac by > 0.1 % | different NumBAT/BLAS build: report it, numbers will be compared |
 | V302 | a check passes on one machine and fails on the other | report it |

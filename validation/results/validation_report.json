@@ -1,9 +1,9 @@
 {
-  "date": "2026-11-30 16:46",
+  "date": "2026-11-30 18:52",
   "params_version": "nikles1997-mol-v3+tsvetkov2023-AlP+Peta",
-  "minutes": 16.8,
+  "minutes": 16.7,
   "summary": {
-    "PASS": 20,
+    "PASS": 38,
     "FAIL": 10,
     "ERROR": 0,
     "by_role": {
@@ -40,6 +40,11 @@
       "stretch": {
         "PASS": 0,
         "FAIL": 4,
+        "ERROR": 0
+      },
+      "theory": {
+        "PASS": 18,
+        "FAIL": 0,
         "ERROR": 0
       }
     }
@@ -98,6 +103,45 @@
       "note": ""
     },
     {
+      "id": "theory_neff_nikles_std_1320",
+      "role": "theory",
+      "source": "Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre",
+      "quantity": "nikles_std_1320: LP01 n_eff",
+      "measured": 1.448831,
+      "simulated": 1.4488233,
+      "error": -7.700000000054885e-06,
+      "tolerance": 0.00015,
+      "relative": false,
+      "status": "PASS",
+      "note": "NumBAT is full-vector; the scalar solution differs by O(delta^2)"
+    },
+    {
+      "id": "theory_fwhm_nikles_std_1320",
+      "role": "theory",
+      "source": "viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010))",
+      "quantity": "nikles_std_1320: core-mode linewidth (MHz)",
+      "measured": 35.81,
+      "simulated": 36.0,
+      "error": 0.0053057805082378584,
+      "tolerance": 0.15,
+      "relative": true,
+      "status": "PASS",
+      "note": "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly"
+    },
+    {
+      "id": "theory_gain_nikles_std_1320",
+      "role": "theory",
+      "source": "g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff",
+      "quantity": "nikles_std_1320: peak gain (1/(W m))",
+      "measured": 0.3144,
+      "simulated": 0.3163,
+      "error": 0.006043256997455511,
+      "tolerance": 0.12,
+      "relative": true,
+      "status": "PASS",
+      "note": "g_B = 2.483e-11 m/W, overlap 0.974, Aeff 77.0 um2 (scalar)"
+    },
+    {
       "id": "nikles_pscf_bfs",
       "role": "held-out",
       "source": "Nikles, Thevenaz, Robert, J. Lightwave Technol. 15, 1842 (1997) Sec. V",
@@ -148,6 +192,123 @@
       "relative": true,
       "status": "PASS",
       "note": ""
+    },
+    {
+      "id": "theory_neff_ge2mol_1550",
+      "role": "theory",
+      "source": "Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre",
+      "quantity": "ge2mol_1550: LP01 n_eff",
+      "measured": 1.444811,
+      "simulated": 1.4448049,
+      "error": -6.100000000008876e-06,
+      "tolerance": 0.00015,
+      "relative": false,
+      "status": "PASS",
+      "note": "NumBAT is full-vector; the scalar solution differs by O(delta^2)"
+    },
+    {
+      "id": "theory_fwhm_ge2mol_1550",
+      "role": "theory",
+      "source": "viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010))",
+      "quantity": "ge2mol_1550: core-mode linewidth (MHz)",
+      "measured": 24.5,
+      "simulated": 24.75,
+      "error": 0.01020408163265306,
+      "tolerance": 0.15,
+      "relative": true,
+      "status": "PASS",
+      "note": "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly"
+    },
+    {
+      "id": "theory_gain_ge2mol_1550",
+      "role": "theory",
+      "source": "g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff",
+      "quantity": "ge2mol_1550: peak gain (1/(W m))",
+      "measured": 0.1648,
+      "simulated": 0.1673,
+      "error": 0.015169902912621373,
+      "tolerance": 0.12,
+      "relative": true,
+      "status": "PASS",
+      "note": "g_B = 2.573e-11 m/W, overlap 0.893, Aeff 139.4 um2 (scalar)"
+    },
+    {
+      "id": "theory_neff_ge4mol_1550",
+      "role": "theory",
+      "source": "Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre",
+      "quantity": "ge4mol_1550: LP01 n_eff",
+      "measured": 1.446779,
+      "simulated": 1.4467672,
+      "error": -1.180000000000625e-05,
+      "tolerance": 0.00015,
+      "relative": false,
+      "status": "PASS",
+      "note": "NumBAT is full-vector; the scalar solution differs by O(delta^2)"
+    },
+    {
+      "id": "theory_fwhm_ge4mol_1550",
+      "role": "theory",
+      "source": "viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010))",
+      "quantity": "ge4mol_1550: core-mode linewidth (MHz)",
+      "measured": 27.18,
+      "simulated": 27.5,
+      "error": 0.01177336276674026,
+      "tolerance": 0.15,
+      "relative": true,
+      "status": "PASS",
+      "note": "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly"
+    },
+    {
+      "id": "theory_gain_ge4mol_1550",
+      "role": "theory",
+      "source": "g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff",
+      "quantity": "ge4mol_1550: peak gain (1/(W m))",
+      "measured": 0.2877,
+      "simulated": 0.2913,
+      "error": 0.012513034410844602,
+      "tolerance": 0.12,
+      "relative": true,
+      "status": "PASS",
+      "note": "g_B = 2.339e-11 m/W, overlap 0.972, Aeff 79.0 um2 (scalar)"
+    },
+    {
+      "id": "theory_neff_ge6mol_1550",
+      "role": "theory",
+      "source": "Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre",
+      "quantity": "ge6mol_1550: LP01 n_eff",
+      "measured": 1.449004,
+      "simulated": 1.4489872,
+      "error": -1.6800000000039006e-05,
+      "tolerance": 0.00015,
+      "relative": false,
+      "status": "PASS",
+      "note": "NumBAT is full-vector; the scalar solution differs by O(delta^2)"
+    },
+    {
+      "id": "theory_fwhm_ge6mol_1550",
+      "role": "theory",
+      "source": "viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010))",
+      "quantity": "ge6mol_1550: core-mode linewidth (MHz)",
+      "measured": 29.7,
+      "simulated": 30.0,
+      "error": 0.010101010101010124,
+      "tolerance": 0.15,
+      "relative": true,
+      "status": "PASS",
+      "note": "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly"
+    },
+    {
+      "id": "theory_gain_ge6mol_1550",
+      "role": "theory",
+      "source": "g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff",
+      "quantity": "ge6mol_1550: peak gain (1/(W m))",
+      "measured": 0.3327,
+      "simulated": 0.3365,
+      "error": 0.011421701232341526,
+      "tolerance": 0.12,
+      "relative": true,
+      "status": "PASS",
+      "note": "g_B = 2.167e-11 m/W, overlap 0.988, Aeff 64.4 um2 (scalar)"
     },
     {
       "id": "shibata_ge_slope",
@@ -254,6 +415,45 @@
       "note": "scalar LP01 model"
     },
     {
+      "id": "theory_neff_smf28_1550",
+      "role": "theory",
+      "source": "Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre",
+      "quantity": "smf28_1550: LP01 n_eff",
+      "measured": 1.446059,
+      "simulated": 1.4460478,
+      "error": -1.1199999999877974e-05,
+      "tolerance": 0.00015,
+      "relative": false,
+      "status": "PASS",
+      "note": "NumBAT is full-vector; the scalar solution differs by O(delta^2)"
+    },
+    {
+      "id": "theory_fwhm_smf28_1550",
+      "role": "theory",
+      "source": "viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010))",
+      "quantity": "smf28_1550: core-mode linewidth (MHz)",
+      "measured": 26.64,
+      "simulated": 26.75,
+      "error": 0.004129129129129108,
+      "tolerance": 0.15,
+      "relative": true,
+      "status": "PASS",
+      "note": "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly"
+    },
+    {
+      "id": "theory_gain_smf28_1550",
+      "role": "theory",
+      "source": "g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff",
+      "quantity": "smf28_1550: peak gain (1/(W m))",
+      "measured": 0.2843,
+      "simulated": 0.2857,
+      "error": 0.004924375659514641,
+      "tolerance": 0.12,
+      "relative": true,
+      "status": "PASS",
+      "note": "g_B = 2.400e-11 m/W, overlap 0.948, Aeff 80.1 um2 (scalar)"
+    },
+    {
       "id": "deroh_smf28_bfs_1550",
       "role": "held-out",
       "source": "Deroh et al., heavily GeO2-doped fibres, 2019 (femto-st author manuscript), Table I",
@@ -291,6 +491,45 @@
       "relative": true,
       "status": "PASS",
       "note": "measured value = 21/(P_th L) (threshold rule); simulated co-polarised gain x 2/3 (random polarisation)"
+    },
+    {
+      "id": "theory_neff_smf28_2000",
+      "role": "theory",
+      "source": "Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre",
+      "quantity": "smf28_2000: LP01 n_eff",
+      "measured": 1.439282,
+      "simulated": 1.4392671,
+      "error": -1.4900000000039881e-05,
+      "tolerance": 0.00015,
+      "relative": false,
+      "status": "PASS",
+      "note": "NumBAT is full-vector; the scalar solution differs by O(delta^2)"
+    },
+    {
+      "id": "theory_fwhm_smf28_2000",
+      "role": "theory",
+      "source": "viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010))",
+      "quantity": "smf28_2000: core-mode linewidth (MHz)",
+      "measured": 15.85,
+      "simulated": 16.25,
+      "error": 0.025236593059936932,
+      "tolerance": 0.15,
+      "relative": true,
+      "status": "PASS",
+      "note": "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly"
+    },
+    {
+      "id": "theory_gain_smf28_2000",
+      "role": "theory",
+      "source": "g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff",
+      "quantity": "smf28_2000: peak gain (1/(W m))",
+      "measured": 0.148,
+      "simulated": 0.1516,
+      "error": 0.02432432432432446,
+      "tolerance": 0.12,
+      "relative": true,
+      "status": "PASS",
+      "note": "g_B = 2.305e-11 m/W, overlap 0.867, Aeff 135.0 um2 (scalar)"
     },
     {
       "id": "deroh_smf28_bfs_2000",

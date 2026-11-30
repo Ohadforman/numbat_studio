@@ -135,9 +135,21 @@ def extract(spec: dict, meta: dict, result: dict) -> dict[str, Any]:
     clad_n = meta["layer_props"][-1]["n"]
     n_eff = summary.get("pump_n_eff")
     top = sorted(result.get("acoustic_modes", []), key=lambda a: -abs(a["gain_total"]))[:5]
+    guided = bool(n_eff is not None and n_eff > clad_n)
+    est = (scan.get("estimator") or {}).get("bfs_ghz")
+    offset = None if est is None or summed.get("peak_frequency_ghz") is None else round((summed["peak_frequency_ghz"] - est) * 1e3, 3)
+    # Confidence of the spectral outputs (FWHM, gain), from the convergence study
+    # (validation/results/convergence_report.md): when NumBAT's peak agrees with the 1-D
+    # core-mode estimate within 1 MHz the design has one clean core acoustic line and its
+    # FWHM/gain move <= 3 % under finer mesh / bigger domain / more modes; otherwise
+    # (multi-peak, leaky, weakly coupled) they moved 8-50 %. BFS is reliable either way (<~1 MHz).
+    confidence = "high" if guided and offset is not None and abs(offset) <= 1.0 else "low"
     return {
         "n_eff": n_eff,
-        "guided": bool(n_eff is not None and n_eff > clad_n),
+        "guided": guided,
+        "spectral_confidence": confidence,
+        "scalar_bfs_offset_mhz": offset,
+        "dehybridized": summed.get("dehybridized"),
         "q_ac_per_m": summary.get("q_ac_per_m"),
         "bfs_ghz": summed.get("peak_frequency_ghz"),
         "peak_gain_per_w_m": summed.get("peak_gain"),

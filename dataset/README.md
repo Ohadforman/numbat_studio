@@ -35,6 +35,15 @@ Al2O3 <= 6 wt%; no B2O3 / TiO2 (no fibre data). `all` adds B2O3, TiO2 and the wi
 Al2O3/P2O5 ranges -- use it only after those dopants are validated. Every record stores
 `glass_params_version` and the design's `dopant_set`.
 
+## Output quality labels
+
+Every record has `outputs.guided` (pump is core-guided) and `outputs.spectral_confidence`
+(`high` when NumBAT's peak agrees with the 1-D core-mode estimate within 1 MHz). The
+convergence study (`validation/results/convergence_report.md`) showed high-confidence FWHM
+and gain are stable to <= 3 % under finer mesh / bigger domain / more modes, low-confidence
+ones move 8-50 %. BFS is reliable for all guided designs. Train BFS on all guided designs and
+FWHM/gain/spectrum on `high` (low weight for `low`).
+
 ## Running on the Windows PC
 
 1. Install **Docker Desktop** (WSL 2 backend) and the current **NVIDIA driver**. In
