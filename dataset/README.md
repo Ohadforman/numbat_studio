@@ -58,6 +58,14 @@ graded alpha-profile 15 %, smooth random (measured-like) 15 %. Wavelength 1000-1
 
 Rule of thumb: workers = physical cores - 2; ~2-4 GB RAM per worker for the finest meshes.
 
+### What the GPU is for
+
+NumBAT's solver (sparse LU + ARPACK eigen-solves) runs on the CPU; its optional NVIDIA build only
+links cuBLAS and does not move the FEM solve to the GPU. So: **CPU cores generate the data, the GPU
+trains the network** (`dataset/Dockerfile.train`, PyTorch + CUDA; run with `--gpus all`). Both can
+run at the same time. Once a first model exists, the GPU also drives *active learning*: the network
+scores millions of candidate designs and the CPU simulates only the ones it is least sure about.
+
 ## Record contents (`records.jsonl`, one line per design)
 
 `spec` (the design), `layer_props` (n, rho, V_L, V_S, p12, eta per layer at the wavelength),

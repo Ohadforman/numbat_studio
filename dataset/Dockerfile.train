@@ -1,0 +1,11 @@
+# GPU image for training the SBS surrogate network (PyTorch + CUDA).
+# Needs an NVIDIA driver on Windows; Docker Desktop (WSL 2) passes the GPU through.
+#   docker build -f dataset/Dockerfile.train -t numbat-train .
+#   docker run --rm --gpus all -v D:\sbs-data:/data numbat-train python -c "import torch; print(torch.cuda.get_device_name(0))"
+FROM pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+RUN pip install --no-cache-dir pandas pyarrow scipy scikit-learn matplotlib pydantic
+WORKDIR /work
+COPY backend backend
+COPY dataset dataset
+COPY calibration calibration
+ENV PYTHONUNBUFFERED=1
