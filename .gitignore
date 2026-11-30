@@ -34,3 +34,4 @@ station/mac_validate.log
 github_upload.log
 offline_bundle/
 validation/validation_console.log
+validation/calibration_validation_console.log

@@ -38,14 +38,20 @@ DEFAULT_PARAMS: dict[str, Any] = {
     "silica": {"rho": 2203.0, "c11": 78e9, "c44": 31e9, "p11": 0.12, "p12": 0.270, "p44": -0.073,
                "eta11": 1.6e-3, "eta12": 1.29e-3, "eta44": 0.16e-3},
     # relative change per wt% of dopant
-    "k_n": {"GeO2": 0.056e-2, "F": -0.31e-2, "Al2O3": 0.063e-2, "P2O5": 0.020e-2, "B2O3": -0.033e-2, "TiO2": 0.23e-2},
-    "k_VL": {"GeO2": -0.47e-2, "F": -3.6e-2, "Al2O3": 0.42e-2, "P2O5": -0.31e-2, "B2O3": -1.23e-2, "TiO2": -0.59e-2},
-    "k_VS": {"GeO2": -0.49e-2, "F": -3.1e-2, "Al2O3": 0.21e-2, "P2O5": -0.41e-2, "B2O3": -1.18e-2, "TiO2": -0.45e-2},
-    "k_rho": {d: 0.0 for d in DOPANTS},
+    "k_n": {"GeO2": 0.056e-2, "F": -0.31e-2, "Al2O3": 0.0888e-2, "P2O5": 0.0267e-2, "B2O3": -0.033e-2, "TiO2": 0.23e-2},
+    "k_VL": {"GeO2": -0.47e-2, "F": -3.6e-2, "Al2O3": 0.179e-2, "P2O5": -0.410e-2, "B2O3": -1.23e-2, "TiO2": -0.59e-2},
+    "k_VS": {"GeO2": -0.49e-2, "F": -3.1e-2, "Al2O3": 0.0895e-2, "P2O5": -0.543e-2, "B2O3": -1.18e-2, "TiO2": -0.45e-2},
+    # density: Koyamada et al. JLT 22, 631 (2004) via Dragic & Ballato 2018 Eq. 14 (per wt%)
+    "k_rho": {**{d: 0.0 for d in DOPANTS}, "GeO2": 0.64e-2, "F": -0.34e-2},
     "k_p12": {d: 0.0 for d in DOPANTS},
-    "k_eta": {d: 0.0 for d in DOPANTS},
+    # viscous linewidth: GeO2 fitted (Nikles); Al2O3, P2O5 from bulk end-members, linear in mol fraction:
+    #   SiO2 17 MHz, P2O5 176.8 MHz (Dragic & Ballato 2018 Table 3), Al2O3-derived 274 MHz
+    #   (Ballato & Dragic, Materials 7, 4411 (2014) Table 1), all at ~11 GHz -> +9.4 %/mol% P2O5 = 4.03 %/wt%,
+    #   +15.1 %/mol% Al2O3 = 8.97 %/wt%
+    "k_eta": {**{d: 0.0 for d in DOPANTS}, "P2O5": 4.03e-2, "Al2O3": 8.97e-2},
     "sources": {
         "k_n/k_VL/k_VS": "Jen, Safaai-Jazi, Farnell, IEEE TUFFC 33, 634 (1986), via Dragic & Ballato, Appl. Sci. 8, 1996 (2018) Table 2",
+        "Al2O3/P2O5 k_n,k_VL": "Tsvetkov et al., Photonics 10, 1150 (2023) Table 1 (R_op and Kf at 1.55 um, per mol%; converted to wt%); k_VS keeps Jen's VS/VL ratio",
         "silica": "Laude et al. 2013 (NumBAT SiO2_2013_Laude); Malitson 1965 Sellmeier",
     },
 }

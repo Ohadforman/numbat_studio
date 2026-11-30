@@ -1,5 +1,5 @@
 {
-  "started": "2026-11-30 10:31:33",
+  "started": "2026-11-30 15:21:22",
   "targets": {
     "bfs3": 12.8138,
     "slope": -0.094,
@@ -9,246 +9,267 @@
   "probe_a": [
     {
       "ge": 1.0,
+      "ge_wt": 1.7288552282009597,
       "status": "done",
       "error": null,
-      "run_id": "run_a9fbf53e93",
-      "bfs_ghz": 12.988767,
-      "fwhm_mhz": 18.25,
-      "peak_gain": 0.08611922951866062,
-      "n_eff": 1.4466926
+      "run_id": "run_7ed5ddb2f8",
+      "bfs_ghz": 12.946779,
+      "fwhm_mhz": 22.0,
+      "peak_gain": 0.1582001184414846,
+      "n_eff": 1.4469245
     },
     {
       "ge": 3.0,
+      "ge_wt": 5.111305050084016,
       "status": "done",
       "error": null,
-      "run_id": "run_0299fdc4b1",
-      "bfs_ghz": 12.874547,
-      "fwhm_mhz": 17.0,
-      "peak_gain": 0.4357973134282823,
-      "n_eff": 1.4475276
+      "run_id": "run_05d9d1b0b1",
+      "bfs_ghz": 12.7567,
+      "fwhm_mhz": 21.5,
+      "peak_gain": 0.5362747616578388,
+      "n_eff": 1.4488233
     },
     {
       "ge": 6.0,
+      "ge_wt": 10.004844343591445,
       "status": "done",
       "error": null,
-      "run_id": "run_10c2e92183",
-      "bfs_ghz": 12.707393,
-      "fwhm_mhz": 22.25,
-      "peak_gain": 0.5928670927432911,
-      "n_eff": 1.4494233
+      "run_id": "run_2ab68a4f74",
+      "bfs_ghz": 12.486262,
+      "fwhm_mhz": 21.0,
+      "peak_gain": 0.7750634852338311,
+      "n_eff": 1.4523078
     },
     {
       "ge": 10.0,
+      "ge_wt": 16.214206024544442,
       "status": "done",
       "error": null,
-      "run_id": "run_51abce1fff",
-      "bfs_ghz": 12.486554,
-      "fwhm_mhz": 22.25,
-      "peak_gain": 0.7758345415384529,
-      "n_eff": 1.4523042
+      "run_id": "run_2b0da39410",
+      "bfs_ghz": 12.143609,
+      "fwhm_mhz": 20.25,
+      "peak_gain": 0.9474380578710435,
+      "n_eff": 1.4570372
     },
     {
       "ge": 17.65,
+      "ge_wt": 27.182284924064874,
       "status": "done",
       "error": null,
-      "run_id": "run_8f221640c4",
-      "bfs_ghz": 12.064179,
-      "fwhm_mhz": 21.75,
-      "peak_gain": 1.001399850251043,
-      "n_eff": 1.4581519
+      "run_id": "run_56c123102d",
+      "bfs_ghz": 11.533688,
+      "fwhm_mhz": 19.0,
+      "peak_gain": 1.1641578138344106,
+      "n_eff": 1.4656495
     }
   ],
   "probe_b": [
     {
       "ge": 1.0,
+      "ge_wt": 1.7288552282009597,
       "status": "done",
       "error": null,
-      "run_id": "run_afc188c1d5",
-      "bfs_ghz": 12.95267,
+      "run_id": "run_271e636c0d",
+      "bfs_ghz": 12.883942,
       "fwhm_mhz": 22.0,
-      "peak_gain": 0.06686488622402578,
-      "n_eff": 1.4466926
+      "peak_gain": 0.15344395891974924,
+      "n_eff": 1.4469245
     },
     {
       "ge": 3.0,
+      "ge_wt": 5.111305050084016,
       "status": "done",
       "error": null,
-      "run_id": "run_5af23109e2",
-      "bfs_ghz": 12.765014,
-      "fwhm_mhz": 21.75,
-      "peak_gain": 0.3382503566670797,
-      "n_eff": 1.4475276
+      "run_id": "run_bc59d8b6c9",
+      "bfs_ghz": 12.569887,
+      "fwhm_mhz": 21.5,
+      "peak_gain": 0.5384431850918836,
+      "n_eff": 1.4488233
     },
     {
       "ge": 6.0,
+      "ge_wt": 10.004844343591445,
       "status": "done",
       "error": null,
-      "run_id": "run_03da0828f2",
-      "bfs_ghz": 12.488017,
-      "fwhm_mhz": 17.75,
-      "peak_gain": 0.7428013062086128,
-      "n_eff": 1.4494233
+      "run_id": "run_73c6cbbc56",
+      "bfs_ghz": 12.119533,
+      "fwhm_mhz": 21.0,
+      "peak_gain": 0.7951599189676473,
+      "n_eff": 1.4523078
     },
     {
       "ge": 10.0,
+      "ge_wt": 16.214206024544442,
       "status": "done",
       "error": null,
-      "run_id": "run_729f9da997",
-      "bfs_ghz": 12.120026,
-      "fwhm_mhz": 21.75,
-      "peak_gain": 0.8121642296143163,
-      "n_eff": 1.4523042
+      "run_id": "run_384f16a86c",
+      "bfs_ghz": 11.546832,
+      "fwhm_mhz": 20.5,
+      "peak_gain": 0.9924892597090207,
+      "n_eff": 1.4570372
     },
     {
       "ge": 17.65,
+      "ge_wt": 27.182284924064874,
       "status": "done",
       "error": null,
-      "run_id": "run_ae1921c22b",
-      "bfs_ghz": 11.414173,
-      "fwhm_mhz": 21.75,
-      "peak_gain": 1.066444282130173,
-      "n_eff": 1.4581519
+      "run_id": "run_9b7dcf2ea9",
+      "bfs_ghz": 10.527278,
+      "fwhm_mhz": 18.75,
+      "peak_gain": 1.2877509810762493,
+      "n_eff": 1.4656495
     }
   ],
   "fit": {
     "date": "2026-11-30",
+    "units": "Nikles GeO2 read as mol%",
     "benchmarks": [
       "nikles1997_standard_fibre",
       "nikles1997_ge_series_bfs_slope",
       "nikles1997_ge_series_fwhm_slope"
     ],
-    "v_scale": 1.0041215367156069,
-    "eta_scale": 1.7211701253219434,
+    "v_scale": 1.0069550431434566,
+    "eta_scale": 1.430735323488614,
     "probe_slopes_ghz_per_unit": [
-      -0.0554504582859245,
-      -0.09231929771632812
+      -0.08458126136376688,
+      -0.14113417267179204
     ],
-    "k_VL_GeO2": -0.007627640752108962,
-    "k_eta_GeO2": 0.04430379746835443
+    "k_VL_GeO2": -0.005166332635605806,
+    "k_eta_GeO2": 0.026003416173111915
   },
   "verify": [
     {
       "ge": 1.0,
+      "ge_wt": 1.7288552282009597,
       "status": "done",
       "error": null,
-      "run_id": "run_22bb5e5caa",
-      "bfs_ghz": 13.004697,
-      "fwhm_mhz": 43.0,
-      "peak_gain": 0.03664696932272043,
-      "n_eff": 1.4466926
+      "run_id": "run_e88be1e257",
+      "bfs_ghz": 13.026149,
+      "fwhm_mhz": 33.25,
+      "peak_gain": 0.1054257778411184,
+      "n_eff": 1.4469245
     },
     {
       "ge": 3.0,
+      "ge_wt": 5.111305050084016,
       "status": "done",
       "error": null,
-      "run_id": "run_ee018e1f84",
-      "bfs_ghz": 12.812871,
-      "fwhm_mhz": 43.75,
-      "peak_gain": 0.17059608743132312,
-      "n_eff": 1.4475276
+      "run_id": "run_a79427aa81",
+      "bfs_ghz": 12.81406,
+      "fwhm_mhz": 34.5,
+      "peak_gain": 0.3284525853506941,
+      "n_eff": 1.4488233
     },
     {
       "ge": 6.0,
+      "ge_wt": 10.004844343591445,
       "status": "done",
       "error": null,
-      "run_id": "run_5fba6b8ca6",
-      "bfs_ghz": 12.529436,
-      "fwhm_mhz": 42.0,
-      "peak_gain": 0.3100452677119006,
-      "n_eff": 1.4494233
+      "run_id": "run_c86bb9205b",
+      "bfs_ghz": 12.511526,
+      "fwhm_mhz": 36.75,
+      "peak_gain": 0.4383775435173083,
+      "n_eff": 1.4523078
     },
     {
       "ge": 10.0,
+      "ge_wt": 16.214206024544442,
       "status": "done",
       "error": null,
-      "run_id": "run_3a3caf0a42",
-      "bfs_ghz": 12.153143,
-      "fwhm_mhz": 46.75,
-      "peak_gain": 0.36615188357477424,
-      "n_eff": 1.4523042
+      "run_id": "run_c2b6c6818e",
+      "bfs_ghz": 12.127841,
+      "fwhm_mhz": 39.25,
+      "peak_gain": 0.48306341990511004,
+      "n_eff": 1.4570372
     },
     {
       "ge": 17.65,
+      "ge_wt": 27.182284924064874,
       "status": "done",
       "error": null,
-      "run_id": "run_090f94fa1e",
-      "bfs_ghz": 11.431442,
-      "fwhm_mhz": 50.25,
-      "peak_gain": 0.43234259881010273,
-      "n_eff": 1.4581519
+      "run_id": "run_8ae068fe4f",
+      "bfs_ghz": 11.445101,
+      "fwhm_mhz": 45.25,
+      "peak_gain": 0.4928664973940197,
+      "n_eff": 1.4656495
     }
   ],
   "verify_metrics": {
-    "bfs3_ghz": 12.81398256543289,
-    "bfs_slope_mhz": -94.40723298739194,
-    "fwhm3_mhz": 43.04754249560389,
-    "fwhm_slope_mhz": 0.46411865439207456
+    "bfs3_ghz": 12.813702150708547,
+    "bfs_slope_mhz": -94.65049684515368,
+    "fwhm3_mhz": 34.53971356411405,
+    "fwhm_slope_mhz": 0.719710029996897
   },
-  "finished": "2026-11-30 10:50:24",
+  "finished": "2026-11-30 15:33:43",
   "refit_v2": {
     "params": {
-      "scale": 0.7293386593462383,
-      "k_eta_GeO2": 0.0978,
+      "scale": 0.9568074356811372,
+      "k_eta_GeO2": 0.0447,
       "from": "verify v1"
     },
     "verify": [
       {
         "ge": 1.0,
+        "ge_wt": 1.7288552282009597,
         "status": "done",
         "error": null,
-        "run_id": "run_12dd3a8826",
-        "bfs_ghz": 13.004481,
-        "fwhm_mhz": 31.5,
-        "peak_gain": 0.04739352705271674,
-        "n_eff": 1.4466926
+        "run_id": "run_32ec5ee16e",
+        "bfs_ghz": 13.026147,
+        "fwhm_mhz": 32.75,
+        "peak_gain": 0.10691227208247377,
+        "n_eff": 1.4469245
       },
       {
         "ge": 3.0,
+        "ge_wt": 5.111305050084016,
         "status": "done",
         "error": null,
-        "run_id": "run_5b797ad24b",
-        "bfs_ghz": 12.812751,
-        "fwhm_mhz": 36.25,
-        "peak_gain": 0.20469307003758222,
-        "n_eff": 1.4475276
+        "run_id": "run_6cf7cd4644",
+        "bfs_ghz": 12.814095,
+        "fwhm_mhz": 36.0,
+        "peak_gain": 0.3166649466357653,
+        "n_eff": 1.4488233
       },
       {
         "ge": 6.0,
+        "ge_wt": 10.004844343591445,
         "status": "done",
         "error": null,
-        "run_id": "run_dcbc385805",
-        "bfs_ghz": 12.529401,
-        "fwhm_mhz": 36.75,
-        "peak_gain": 0.34957760801456855,
-        "n_eff": 1.4494233
+        "run_id": "run_b0f75e8aed",
+        "bfs_ghz": 12.511535,
+        "fwhm_mhz": 39.75,
+        "peak_gain": 0.4009622025463363,
+        "n_eff": 1.4523078
       },
       {
         "ge": 10.0,
+        "ge_wt": 16.214206024544442,
         "status": "done",
         "error": null,
-        "run_id": "run_59b20a45e3",
-        "bfs_ghz": 12.153242,
-        "fwhm_mhz": 44.25,
-        "peak_gain": 0.3825081657444811,
-        "n_eff": 1.4523042
+        "run_id": "run_28c267949a",
+        "bfs_ghz": 12.128036,
+        "fwhm_mhz": 44.75,
+        "peak_gain": 0.4206414953566604,
+        "n_eff": 1.4570372
       },
       {
         "ge": 17.65,
+        "ge_wt": 27.182284924064874,
         "status": "done",
         "error": null,
-        "run_id": "run_dc77f0a792",
-        "bfs_ghz": 11.4314,
-        "fwhm_mhz": 50.75,
-        "peak_gain": 0.4146135907687522,
-        "n_eff": 1.4581519
+        "run_id": "run_8a7a74a7a1",
+        "bfs_ghz": 11.445021,
+        "fwhm_mhz": 56.25,
+        "peak_gain": 0.4011859374592282,
+        "n_eff": 1.4656495
       }
     ],
     "metrics": {
-      "bfs3_ghz": 12.813872202229081,
-      "bfs_slope_mhz": -94.39673338390277,
-      "fwhm3_mhz": 34.77818027445437,
-      "fwhm_slope_mhz": 1.1306445310255264
+      "bfs3_ghz": 12.813746233656863,
+      "bfs_slope_mhz": -94.65329661299424,
+      "fwhm3_mhz": 35.599590990587174,
+      "fwhm_slope_mhz": 1.390818765874796
     },
-    "finished": "2026-11-30 10:58:01"
+    "finished": "2026-11-30 15:37:15"
   }
 }

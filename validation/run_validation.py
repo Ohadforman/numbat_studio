@@ -33,14 +33,20 @@ from app.services.run_service import RunService  # noqa: E402
 
 OUT = ROOT / "validation" / "results"
 WORKERS = int(sys.argv[1]) if len(sys.argv) > 1 else 2
+POL = 2 / 3  # random-polarisation factor applied to every measured (non-PM) fibre gain
 P = load_params()
 M_GEO2, M_SIO2 = 104.64, 60.08
+MOLAR = {"GeO2": 104.64, "Al2O3": 101.96, "P2O5": 141.94, "B2O3": 69.62, "TiO2": 79.87}
 
 SRC = {
     "nikles": "Nikles, Thevenaz, Robert, J. Lightwave Technol. 15, 1842 (1997)",
     "shibata": "Shibata, Okamoto, Azuma, J. Opt. Soc. Am. B 6, 1167 (1989), abstract",
     "dragic": "Dragic & Ballato, Appl. Sci. 8, 1996 (2018), Table 3",
     "ruffin": "Ruffin, Li, Chen, Kobyakov, Annunziata, Opt. Lett. 30, 3123 (2005), Table 1",
+    "deroh19": "Deroh et al., heavily GeO2-doped fibres, 2019 (femto-st author manuscript), Table I",
+    "deroh20": "Deroh et al., SBS at 2 um in IR glass fibres, OSA 2020 (femto-st author manuscript)",
+    "tsvetkov": "Tsvetkov et al., Photonics 10, 1150 (2023)",
+    "song": "Song, Jung, Oh, Sensors 19, 4731 (2019)",
 }
 
 
@@ -48,9 +54,28 @@ def say(msg: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def mol_to_wt_geo2(mol: float) -> float:
-    x = mol / 100
-    return 100 * x * M_GEO2 / (x * M_GEO2 + (1 - x) * M_SIO2)
+def mol_to_wt(mol: float, dopant: str = "GeO2") -> float:
+    x, m = mol / 100, MOLAR[dopant]
+    return 100 * x * m / (x * m + (1 - x) * M_SIO2)
+
+
+mol_to_wt_geo2 = mol_to_wt
+
+
+def ge_for_delta(delta: float, wl: float) -> float:
+    """wt% GeO2 giving relative index difference delta = (n1 - n2) / n1 over silica."""
+    n2 = Glass({}).properties(wl, P)["n"]
+    lo, hi = 0.0, 40.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        n1 = Glass({"GeO2": mid}).properties(wl, P)["n"]
+        lo, hi = (mid, hi) if (n1 - n2) / n1 < delta else (lo, mid)
+    return (lo + hi) / 2
+
+
+def bulk_bfs_ghz(comp: dict, wl: float) -> float:
+    q = Glass(comp).properties(wl, P)
+    return 2 * q["n"] * q["v_l"] / (wl * 1e-9) * 1e-9
 
 
 def material(name: str, comp: dict, wl: float) -> str:
@@ -64,6 +89,15 @@ def scalar(core: dict, clad: dict, a: float, wl: float, r_out: float = 40.0) -> 
     return estimate([a, r_out], [g["n"], c["n"]], [g["v_l"], c["v_l"]], [g["rho"], c["rho"]], wl, points=2000)
 
 
+def dehyb_info(path: str | None):
+    try:
+        r = json.loads(Path(path).read_text())
+        r = r.get("result", r)
+        return r["acoustic_scan"]["summed_spectrum"].get("dehybridized")
+    except Exception:  # noqa: BLE001
+        return None
+
+
 class Runner:
     def __init__(self) -> None:
         ensure_workspace()
@@ -72,9 +106,9 @@ class Runner:
         self.labs = LabService(store, self.runs)
         say(f"NumBAT: {self.runs.adapter.status}")
 
-    def batch(self, tag: str, wl: float, a: float, clad: str, cores: list[str], solve_r: float) -> dict[str, dict]:
+    def batch(self, tag: str, wl: float, a: float, clad: str, cores: list[str], solve_r: float, em_modes: int = 20) -> dict[str, dict]:
         install_studio_materials()
-        sim = {"project_name": f"validation {tag}", "wavelength_nm": wl, "em_modes": 20, "acoustic_modes": 60,
+        sim = {"project_name": f"validation {tag}", "wavelength_nm": wl, "em_modes": em_modes, "acoustic_modes": 60,
                "pump_mode": 0, "stokes_mode": 0, "advanced": {"solve_cladding_radius_um": solve_r, "fixed_q": None}}
         geo = {"name": tag, "type": "concentric_circular_fiber", "layers": [
             {"id": "core", "name": "Core", "material_id": cores[0], "radius_um": a, "color": "#f97316", "visible": True},
@@ -88,7 +122,8 @@ class Runner:
             run = self.runs.get_run(rid)
             s = run.summary or {}
             row = {"status": run.status, "error": run.error, "run_id": rid, "bfs_ghz": s.get("spectrum_peak_frequency_ghz"),
-                   "fwhm_mhz": s.get("spectrum_fwhm_mhz"), "peak_gain": s.get("spectrum_peak_gain"), "n_eff": s.get("pump_n_eff")}
+                   "fwhm_mhz": s.get("spectrum_fwhm_mhz"), "peak_gain": s.get("spectrum_peak_gain"), "n_eff": s.get("pump_n_eff"),
+                   "dehybridized": dehyb_info(run.result_path)}
             out[run.geometry.layers[0].material_id] = row
             say(f"  {tag} {run.geometry.layers[0].material_id}: {row}")
         return out
@@ -115,16 +150,16 @@ def main() -> None:
     check(checks, "bulk_silica_VL", "held-out", SRC["dragic"], "bulk silica V_L (m/s)", 5970, round(v, 1), 0.005, True)
     check(checks, "bulk_silica_fwhm", "held-out", SRC["dragic"], "bulk silica Brillouin FWHM at 11 GHz (MHz)", 17.0,
           round(s["eta11"] * q * q / s["rho"] / 2 / math.pi / 1e6, 2), 0.20, True,
-          "viscosity was fitted to fibre linewidths, which include waveguide broadening")
+          "viscosity is fitted to Nikles' fibres, whose own 0 % extrapolation (31.6 MHz @13.1 GHz) scales to ~22 MHz at 11 GHz: tension between papers")
 
     r = Runner()
     silica13 = material("val_clad_si_1320", {}, 1320)
     silica15 = material("val_clad_si_1550", {}, 1550)
 
     # ---- Nikles 1997 standard fibre (fit target: must reproduce) ---------------------
-    std13 = material("val_ge3_1320", {"GeO2": 3.0}, 1320)
+    std13 = material("val_ge3mol_1320", {"GeO2": mol_to_wt(3.0)}, 1320)  # Nikles "3 %" read as mol% (calibration v3)
     res = r.batch("nikles_std", 1320, 4.5, silica13, [std13], 22.5)[std13]
-    check(checks, "nikles_std_bfs", "fit", SRC["nikles"] + " Sec. III", "BFS 3 wt% GeO2, 9 um core, 1320 nm (GHz)", 12.8138, res["bfs_ghz"], 0.005, False)
+    check(checks, "nikles_std_bfs", "fit", SRC["nikles"] + " Sec. III", "BFS 3 mol% GeO2, 9 um core, 1320 nm (GHz)", 12.8138, res["bfs_ghz"], 0.005, False)
     check(checks, "nikles_std_fwhm", "fit", SRC["nikles"] + " Sec. III", "FWHM same fibre (MHz)", 35.8, res["fwhm_mhz"], 0.10, True)
     std_1320 = res
 
@@ -141,7 +176,7 @@ def main() -> None:
           f"simulated FWHM {res['fwhm_mhz']} MHz vs Ge trend {trend0:.1f} MHz (acoustic anti-guiding)")
 
     # ---- Wavelength scaling of the standard fibre (physics consistency) ----------
-    std15 = material("val_ge3_1550", {"GeO2": 3.0}, 1550)
+    std15 = material("val_ge3mol_1550", {"GeO2": mol_to_wt(3.0)}, 1550)
     mols = [2.0, 4.0, 6.0]
     ge15 = [material(f"val_ge{m:.0f}mol_1550", {"GeO2": mol_to_wt_geo2(m)}, 1550) for m in mols]
     res15 = r.batch("ge_1550", 1550, 4.5, silica15, [std15] + ge15, 22.5)
@@ -157,7 +192,7 @@ def main() -> None:
     pts = [(m, res15[n]["bfs_ghz"]) for m, n in zip(mols, ge15) if res15[n]["bfs_ghz"]]
     slope = float(np.polyfit([p[0] for p in pts], [p[1] for p in pts], 1)[0]) * 1e3 if len(pts) >= 2 else None
     check(checks, "shibata_ge_slope", "held-out", SRC["shibata"], "dBFS/dGeO2 at 1550 nm (MHz per mol%)", -107.0,
-          None if slope is None else round(slope, 1), 0.15, True, "Nikles fit was per wt%; this tests the wt%->mol% transfer and inter-paper consistency")
+          None if slope is None else round(slope, 1), 0.15, True, "papers disagree: Nikles -94/mol% @1320 (= -80 @1550), Tsvetkov -87, Shibata -107")
 
     # ---- Ruffin 2005: step SMF with Aeff 83.7 um2 ---------------------------------
     lo, hi = 3.0, 9.0
@@ -175,16 +210,72 @@ def main() -> None:
     res = r.batch("ruffin_smf", 1550, 4.1, silica15, [smf], 22.0)[smf]
     alpha = 0.2 / (10 * math.log10(math.e)) / 1e3  # 0.2 dB/km -> 1/m (assumed; not given in the paper abstract)
     meas = round(4461.95 * alpha, 4)
-    sim = None if res["peak_gain"] is None else round(res["peak_gain"] * 2 / 3, 4)
+    sim = None if res["peak_gain"] is None else round(res["peak_gain"] * POL, 4)
     check(checks, "ruffin_gain", "held-out", SRC["ruffin"], "g_B/Aeff of step SMF, random polarisation (1/(W m))", meas, sim, 0.25, True,
           "from gB/(alpha Aeff) = 4461.95 /W with ASSUMED alpha = 0.2 dB/km; simulated co-polarised gain x 2/3")
 
+    # ---- Tsvetkov 2023 Table 1: BFS change per mol% at 1550 nm (bulk, analytic) ------
+    for dop, kf in (("GeO2", -87.0), ("Al2O3", 50.0), ("P2O5", -99.0)):
+        sim = (bulk_bfs_ghz({dop: mol_to_wt(1.0, dop)}, 1550) - bulk_bfs_ghz({}, 1550)) * 1e3
+        check(checks, f"tsvetkov_kf_{dop}", "source" if dop != "GeO2" else "cross-check", SRC["tsvetkov"] + " Table 1",
+              f"bulk dBFS/d[{dop}] at 1550 nm (MHz per mol%)", kf, round(sim, 1), 0.20, True,
+              "Al2O3/P2O5 coefficients are TAKEN from this table (role 'source'); GeO2 is fitted to Nikles, so it is an independent cross-check")
+    check(checks, "tsvetkov_silica_bfs", "cross-check", SRC["tsvetkov"] + " Sec. 2.3", "pure silica BFS at 1550 nm (GHz)", 11.08,
+          round(bulk_bfs_ghz({}, 1550), 4), 0.01, True, "model value quoted by the paper (V = 5944 m/s), not a measurement")
+
+    # ---- Deroh 2019/2020: SMF-28 (3.6 mol% GeO2, 8.2 um core) at 1550 and ~2000 nm --------
+    smf_wt = mol_to_wt(3.6)
+    sc = scalar({"GeO2": smf_wt}, {}, 4.1, 1550)
+    check(checks, "deroh_smf28_aeff", "held-out", SRC["deroh19"], "SMF-28 Aeff at 1550 nm (um2)", 78.3, round(sc["aeff_um2"], 1), 0.05, True, "scalar LP01 model")
+    for wl, bfs, fw, gb, src in ((1550, 10.845, 28.0, 0.23, SRC["deroh19"]), (2000, 8.40, 15.0, 0.25, SRC["deroh20"])):
+        mat = material(f"val_smf28_{wl}", {"GeO2": smf_wt}, wl)
+        clad = material(f"val_clad_si_{wl}b", {}, wl)
+        res = r.batch(f"deroh_smf28_{wl}", wl, 4.1, clad, [mat], 22.0)[mat]
+        check(checks, f"deroh_smf28_bfs_{wl}", "held-out", src, f"SMF-28 BFS at {wl} nm (GHz)", bfs, res["bfs_ghz"], 0.03 if wl == 1550 else 0.06, False,
+              "" if wl == 1550 else "paper gives the wavelength only as ~2 um; 1 % in wavelength = 84 MHz")
+        check(checks, f"deroh_smf28_fwhm_{wl}", "held-out", src, f"SMF-28 linewidth at {wl} nm (MHz)", fw, res["fwhm_mhz"], 0.15, True)
+        check(checks, f"deroh_smf28_gain_{wl}", "held-out", src, f"SMF-28 gB/Aeff at {wl} nm (1/(W m)), random polarisation", gb,
+              None if res["peak_gain"] is None else round(res["peak_gain"] * POL, 4), 0.25, True,
+              "measured value = 21/(P_th L) (threshold rule); simulated co-polarised gain x 2/3 (random polarisation)"
+              + ("; NOTE the paper's ~2 um wavelength is approximate and its gain rises vs 1550 nm although Aeff grows" if wl == 2000 else ""))
+
+    # ---- Deroh 2019: HNLF with 21 mol% GeO2 (outside the dataset range: stretch test) ------
+    hn = material("val_hnlf21_1550", {"GeO2": mol_to_wt(21.0)}, 1550)
+    res = r.batch("deroh_hnlf21", 1550, 2.5, silica15, [hn], 15.0)[hn]
+    check(checks, "deroh_hnlf21_bfs", "stretch", SRC["deroh19"], "HNLF 21 mol% GeO2, 5 um core: BFS (GHz)", 9.648, res["bfs_ghz"], 0.10, False,
+          "21 mol% = 32 wt% is beyond the dataset limit (20 wt%) and the linear dopant model")
+    check(checks, "deroh_hnlf21_fwhm", "stretch", SRC["deroh19"], "HNLF 21 mol% GeO2: linewidth (MHz)", 55.0, res["fwhm_mhz"], 0.25, True)
+
+    # ---- Song 2019: Corning HI1060 family at 1064 nm (BFS only: FWHM measured above threshold) ----
+    clad10 = material("val_clad_si_1064", {}, 1064)
+    for name, delta, d, bfs in (("hi1060", 0.0048, 5.3, 15.76), ("hi1060flex", 0.010, 3.4, 15.17)):
+        mat = material(f"val_{name}_1064", {"GeO2": ge_for_delta(delta, 1064)}, 1064)
+        res = r.batch(name, 1064, d / 2, clad10, [mat], max(15.0, 5 * d / 2))[mat]
+        check(checks, f"song_{name}_bfs", "held-out*", SRC["song"], f"{name} (delta {delta*100:.2f}%, {d} um core) BFS at 1064 nm (GHz)", bfs, res["bfs_ghz"], 0.08, False,
+              "* composition proprietary: GeO2-only core inferred from the specified index difference; a co-doped/F-trench design shifts the BFS")
+
+    # ---- Tsvetkov 2023 control fibre: uniform 2.2 mol% P2O5, 20 um core, 1555 nm ---------
+    clad1555 = material("val_clad_si_1555", {}, 1555)
+    pcore = material("val_p2o5_1555", {"P2O5": mol_to_wt(2.2, "P2O5")}, 1555)
+    res = r.batch("tsvetkov_control", 1555, 10.0, clad1555, [pcore], 30.0, em_modes=30)[pcore]
+    check(checks, "tsvetkov_control_fwhm", "held-out", SRC["tsvetkov"] + " Table 3", "2.2 mol% P2O5 LMA fibre linewidth (MHz)", 34.0, res["fwhm_mhz"], 0.20, True,
+          "P2O5 viscosity from the Dragic & Ballato bulk end-member, not fitted")
+    gb = None if res["peak_gain"] is None else round(res["peak_gain"] * POL * 325e-12 * 1e12, 2)
+    check(checks, "tsvetkov_control_gb", "held-out", SRC["tsvetkov"] + " Table 3", "2.2 mol% P2O5 LMA fibre gB (pm/W) = gain x Aeff(325 um2), random pol.", 13.4, gb, 0.30, True,
+          "simulated co-polarised gain x 2/3")
+
     summary = {k: sum(c["status"] == k for c in checks) for k in ("PASS", "FAIL", "ERROR")}
+    roles = sorted({c["role"] for c in checks})
+    summary["by_role"] = {r: {k: sum(c["status"] == k and c["role"] == r for c in checks) for k in ("PASS", "FAIL", "ERROR")} for r in roles}
     report = {"date": time.strftime("%Y-%m-%d %H:%M"), "params_version": P.get("version"), "minutes": round((time.time() - t0) / 60, 1),
               "summary": summary, "checks": checks}
     (OUT / "validation_report.json").write_text(json.dumps(report, indent=2, default=str))
     lines = [f"# Validation vs published measurements ({report['date']}, params {report['params_version']})", "",
              f"PASS {summary['PASS']}  FAIL {summary['FAIL']}  ERROR {summary['ERROR']}", "",
+             "By role: " + "; ".join(f"{r}: {v['PASS']} pass / {v['FAIL']} fail" for r, v in summary["by_role"].items()), "",
+             "Roles: fit = used for calibration; held-out = never used for fitting; held-out* = held-out with an assumed composition;",
+             "physics = internal consistency; cross-check = model value from a paper; source = paper the coefficient was taken from;",
+             "stretch = outside the dataset range.", "",
              "| status | check | role | measured | simulated | error | tolerance | source |", "|---|---|---|---|---|---|---|---|"]
     for c in checks:
         e = "" if c["error"] is None else (f"{100*c['error']:+.1f}%" if c["relative"] else f"{c['error']:+.4g}")

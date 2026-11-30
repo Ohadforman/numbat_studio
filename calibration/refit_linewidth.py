@@ -25,18 +25,19 @@ def main() -> None:
     params = json.loads(PARAMS_FILE.read_text())
     k_old = params["k_eta"]["GeO2"]
     rows = [r for r in report["verify"] if r["status"] == "done" and r["fwhm_mhz"]]
-    c = np.array([r["ge"] for r in rows]); f = np.array([r["fwhm_mhz"] for r in rows])
-    base = f / (1 + k_old * c)
+    c = np.array([r["ge"] for r in rows]); f = np.array([r["fwhm_mhz"] for r in rows])  # c in mol%
+    cw = np.array([r.get("ge_wt", r["ge"]) for r in rows])                                # glass model uses wt%
+    base = f / (1 + k_old * cw)
     target = cal.TARGET["fwhm3"] + cal.TARGET["fwhm_slope"] * (c - 3)
     best = None
     for k in np.linspace(0.0, 0.3, 3001):
-        model = base * (1 + k * c)
+        model = base * (1 + k * cw)
         s = float(np.sum(model * target) / np.sum(model * model))
         err = float(np.sum((s * model - target) ** 2))
         if best is None or err < best[0]:
             best = (err, s, float(k))
     _, s, k = best
-    params["version"] = "nikles1997-fit-v2"
+    params["version"] = "nikles1997-mol-v3"
     for key in ("eta11", "eta12", "eta44"):
         params["silica"][key] *= s
     params["k_eta"]["GeO2"] = k

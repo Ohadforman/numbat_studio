@@ -535,7 +535,7 @@ def _scan_acoustic_band(
             break
         shift = top + 0.45 * span  # next window starts roughly where this one ended
     covered_to = max((w["max_ghz"] or 0) for w in windows)
-    summed = _summed_gain_spectrum(collected)
+    summed = _summed_gain_spectrum(collected, dehybridize=bool(simulation.advanced.get("dehybridize", True)))
     scan = {
         "summed_spectrum": summed,
         "mode": "centred" if center_hz is not None else "band",
@@ -547,7 +547,7 @@ def _scan_acoustic_band(
     return best_box, scan
 
 
-def _summed_gain_spectrum(modes: list[tuple[float, float, float]], step_hz: float = 0.25e6) -> dict[str, Any]:
+def _summed_gain_spectrum(modes: list[tuple[float, float, float]], step_hz: float = 0.25e6, dehybridize: bool = True) -> dict[str, Any]:
     """Sum of Lorentzian lines over every acoustic mode found in any window.
 
     The SBS threshold is set by the peak of the total gain spectrum, not by
@@ -563,6 +563,9 @@ def _summed_gain_spectrum(modes: list[tuple[float, float, float]], step_hz: floa
     for f, g, lw in modes:
         unique.setdefault(int(round(f / 1e3)), (f, g, lw))
     data = np.array(list(unique.values()), dtype=float)
+    dehyb = None
+    if dehybridize:
+        data, dehyb = _dehybridize(data)
     f, g, lw = data[:, 0], data[:, 1], np.maximum(data[:, 2], 1.0)
     pad = 5 * float(np.max(lw))
     grid = np.arange(f.min() - pad, f.max() + pad, step_hz)
@@ -587,7 +590,52 @@ def _summed_gain_spectrum(modes: list[tuple[float, float, float]], step_hz: floa
         "frequency_ghz": [round(float(x) * 1e-9, 6) for x in grid[::stride]],
         "total": [float(x) for x in total[::stride]],
         "mode_count": int(len(f)),
+        "dehybridized": dehyb,
     }
+
+
+def _dehybridize(data: np.ndarray, window_hz: float = 20e6) -> tuple[np.ndarray, dict[str, Any] | None]:
+    """Undo core/cladding acoustic-mode hybridisation of the truncated domain.
+
+    The finite cladding supports discrete modes. Near the core-guided (or
+    leaky) acoustic resonance the solver returns mixtures u_i = a_i c + b_i d_i.
+    Mixture i carries the fraction f_i of the core mode's acousto-optic
+    coupling (coupling = peak gain x linewidth) and the perturbative viscous
+    linewidth  G_i = f_i G_core + (1 - f_i) G_clad.  The cladding parts are an
+    artefact (in a real fibre the coating absorbs cladding sound), so every
+    mixture should radiate with the core linewidth:
+        G_core = sum f_i (G_i - (1 - f_i) G_clad) / sum f_i^2
+    We keep each mixture's frequency and coupling and give it G_core. For a
+    near-degenerate pair this collapses to the single core line; for a leaky
+    (anti-guided) resonance the spread of the box-mode frequencies, i.e. the
+    leakage broadening, is preserved.  G_clad = median linewidth of modes with
+    negligible coupling.
+    """
+    f, g, lw = data[:, 0], data[:, 1], np.maximum(data[:, 2], 1.0)
+    coupling = g * lw
+    if len(f) < 2 or float(coupling.max()) <= 0:
+        return data, None
+    top = int(np.argmax(coupling))
+    idx = np.flatnonzero((np.abs(f - f[top]) <= window_hz) & (coupling >= 0.005 * coupling[top]))
+    weak = coupling < 1e-3 * coupling[top]
+    if int(weak.sum()) < 3:
+        return data, {"applied": False, "cluster_modes": int(len(idx)), "reason": "no reference cladding modes"}
+    g_clad = float(np.median(lw[weak]))
+    f_all = coupling / float(coupling.sum())  # share of the core mode's coupling (cladding-only modes ~ 0)
+    fr = f_all[idx]
+    g_core = float(np.sum(fr * (lw[idx] - (1 - fr) * g_clad)) / np.sum(fr**2))
+    g_core = min(max(g_core, float(lw[idx].min())), 2.5 * max(float(lw[idx].max()), g_clad))
+    mixed = np.flatnonzero(~weak)  # every mode that carries core coupling radiates with the core linewidth
+    if len(mixed) < 2:
+        return data, {"applied": False, "cluster_modes": 1, "reason": "single clean mode"}
+    out = data.copy()
+    out[mixed, 2] = g_core
+    out[mixed, 1] = coupling[mixed] / g_core
+    fr = fr / float(fr.sum())
+    spread = float(np.sqrt(np.sum(fr * (f[idx] - np.sum(fr * f[idx])) ** 2)))
+    return out, {"applied": len(idx) > 1, "cluster_modes": int(len(idx)), "top_fraction": round(float(fr.max()), 4),
+                 "linewidth_clad_mhz": round(g_clad * 1e-6, 3), "linewidth_core_mhz": round(g_core * 1e-6, 3),
+                 "spread_mhz": round(spread * 1e-6, 3)}
 
 
 def _mesh_nodes(wguide: Any) -> int | None:
