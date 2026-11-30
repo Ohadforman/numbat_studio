@@ -41,3 +41,4 @@ validation/theory_convergence_console.log
 feedback/FEEDBACK_*/
 !feedback/README.md
 validation/results_station/
+validation/accuracy_console.log

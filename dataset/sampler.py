@@ -111,7 +111,13 @@ def _staircase(r: np.ndarray, dn: np.ndarray, rings: int) -> list[tuple[float, f
     return out
 
 
-def sample(seed: int, index: int, dopant_set: str = "validated") -> dict[str, Any]:
+def sample(seed: int, index: int, dopant_set: str = "validated", space: str = "realistic") -> dict[str, Any]:
+    """space 'realistic' (default): manufacturable fibre classes (dataset/realistic.py);
+    'random': the free-form families below (every concentric profile, long tail)."""
+    if space == "realistic":
+        from realistic import sample_realistic
+        d = sample_realistic(seed, index, _rng(seed, index))
+        return {"id": f"r{seed}-{index:09d}", "seed": seed, "index": index, "space": "realistic", "dopant_set": "validated", **d}
     limits = DOPANT_SETS[dopant_set]
     rng = _rng(seed, index)
     family = rng.choice(list(FAMILIES), p=list(FAMILIES.values()))
@@ -158,6 +164,7 @@ def sample(seed: int, index: int, dopant_set: str = "validated") -> dict[str, An
     return {
         "id": f"s{seed}-{index:09d}" + ("" if dopant_set == "validated" else f"-{dopant_set}"),
         "dopant_set": dopant_set,
+        "space": "random",
         "seed": seed,
         "index": index,
         "family": str(family),
@@ -173,13 +180,15 @@ def main() -> None:
     ap.add_argument("--start", type=int, default=0)
     ap.add_argument("--count", type=int, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--space", choices=["realistic", "random"], default="realistic",
+                    help="realistic (default): manufacturable fibre classes; random: free-form profiles")
     ap.add_argument("--dopant-set", choices=sorted(DOPANT_SETS), default="validated",
                     help="validated (default): only the composition range checked against papers; all: every dopant")
     a = ap.parse_args()
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("w") as fh:
         for i in range(a.start, a.start + a.count):
-            fh.write(json.dumps(sample(a.seed, i, a.dopant_set)) + "\n")
+            fh.write(json.dumps(sample(a.seed, i, a.dopant_set, a.space)) + "\n")
     print(f"wrote {a.count} designs to {a.out}")
 
 

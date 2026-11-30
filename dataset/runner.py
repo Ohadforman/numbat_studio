@@ -169,17 +169,20 @@ def extract(spec: dict, meta: dict, result: dict) -> dict[str, Any]:
     }
 
 
-def run_one(spec: dict, params: dict, work: Path, timeout_s: float, override: dict[str, Any] | None = None) -> dict[str, Any]:
-    """override: solver settings to replace (convergence studies); None = dataset policy."""
+ENSEMBLE_FACTORS = (1.15, 1.30, 1.45)  # extra solve radii (x dataset radius) for low-confidence designs
+
+
+def _solve(spec: dict, params: dict, work: Path, timeout_s: float, override: dict[str, Any] | None, tag: str = "") -> tuple[dict[str, Any], dict | None]:
     t0 = time.time()
     geometry, simulation, meta = build_job(spec, params, override)
-    out_dir = work / spec["id"]
+    out_dir = work / (spec["id"] + tag)
     out_dir.mkdir(parents=True, exist_ok=True)
     result_path, error_path, log_path = out_dir / "result.json", out_dir / "error.json", out_dir / "run.log"
     proc = mp.get_context("spawn").Process(target=solver_process.child_main, args=(geometry, simulation, str(out_dir), str(log_path), str(result_path), str(error_path)), daemon=True)
     proc.start()
     proc.join(timeout_s)
     record: dict[str, Any] = {"id": spec["id"], "spec": spec, "solver": meta["settings"], "layer_props": meta["layer_props"]}
+    summed = None
     if proc.is_alive():
         proc.kill(); proc.join(5)
         record.update(status="timeout", error=f"exceeded {timeout_s:.0f} s", error_code="F100")
@@ -189,6 +192,7 @@ def run_one(spec: dict, params: dict, work: Path, timeout_s: float, override: di
             record.update(status="failed", error="NumBAT not available (synthetic result)", error_code="F110")
         else:
             record.update(status="done", outputs=extract(spec, meta, result))
+            summed = (result.get("acoustic_scan") or {}).get("summed_spectrum")
     else:
         err = json.loads(error_path.read_text()).get("error") if error_path.exists() else f"exit code {proc.exitcode}"
         tail = log_path.read_text(errors="replace")[-1500:] if log_path.exists() else ""
@@ -196,6 +200,80 @@ def run_one(spec: dict, params: dict, work: Path, timeout_s: float, override: di
     record["seconds"] = round(time.time() - t0, 1)
     if record["status"] == "done":
         shutil.rmtree(out_dir, ignore_errors=True)
+    return record, summed
+
+
+def _spectrum_stats(f: np.ndarray, g: np.ndarray) -> tuple[float, float, float | None]:
+    k = int(np.argmax(g))
+    half = g[k] / 2
+    lo, hi = k, k
+    while lo > 0 and g[lo] > half:
+        lo -= 1
+    while hi < len(g) - 1 and g[hi] > half:
+        hi += 1
+    fwhm = float(f[hi] - f[lo]) * 1e3 if 0 < lo and hi < len(g) - 1 else None
+    return float(f[k]), float(g[k]), fwhm
+
+
+def combine_spectra(spectra: list[dict]) -> dict[str, Any] | None:
+    """Average summed spectra of the same design solved with different truncation radii.
+    The box modes of the truncated cladding move with the radius; averaging samples the
+    continuum of the real (absorbing-coated) cladding."""
+    spectra = [s for s in spectra if s and s.get("frequency_ghz")]
+    if not spectra:
+        return None
+    lo = min(min(s["frequency_ghz"]) for s in spectra)
+    hi = max(max(s["frequency_ghz"]) for s in spectra)
+    grid = np.arange(lo, hi, 0.00025)
+    stack = np.array([np.interp(grid, s["frequency_ghz"], s["total"], left=0.0, right=0.0) for s in spectra])
+    mean = stack.mean(axis=0)
+    peak_f, peak_g, fwhm = _spectrum_stats(grid, mean)
+    stride = max(1, len(grid) // 2000)
+    return {"frequency_ghz": [round(float(x), 6) for x in grid[::stride]], "total": [float(x) for x in mean[::stride]],
+            "peak_frequency_ghz": round(peak_f, 6), "peak_gain": peak_g, "fwhm_mhz": None if fwhm is None else round(fwhm, 4),
+            "_stack": stack, "_grid": grid}
+
+
+def run_one(spec: dict, params: dict, work: Path, timeout_s: float, override: dict[str, Any] | None = None, ensemble: bool = True) -> dict[str, Any]:
+    """override: solver settings to replace (convergence studies); None = dataset policy.
+    ensemble: low-confidence guided designs are re-solved at ENSEMBLE_FACTORS x the solve
+    radius and the spectra averaged (accuracy over speed)."""
+    record, summed = _solve(spec, params, work, timeout_s, override)
+    o = record.get("outputs") or {}
+    if not (ensemble and record["status"] == "done" and o.get("guided") and o.get("spectral_confidence") == "low" and summed):
+        return record
+    base_r = record["solver"]["solve_cladding_radius_um"]
+    clad_r = spec["cladding"]["outer_radius_um"]
+    radii, members, spectra = [base_r], [{k: o.get(k) for k in ("bfs_ghz", "fwhm_mhz", "peak_gain_per_w_m")}], [summed]
+    for i, fct in enumerate(ENSEMBLE_FACTORS):
+        r = round(min(clad_r, base_r * fct), 3)
+        if r in radii:
+            continue
+        rec_i, sum_i = _solve(spec, params, work, timeout_s, (override or {}) | {"solve_cladding_radius_um": r}, tag=f"_e{i}")
+        record["seconds"] += rec_i["seconds"]
+        if rec_i["status"] != "done" or not sum_i:
+            continue
+        oi = rec_i["outputs"]
+        radii.append(r); spectra.append(sum_i)
+        members.append({k: oi.get(k) for k in ("bfs_ghz", "fwhm_mhz", "peak_gain_per_w_m")})
+    if len(spectra) < 2:
+        return record
+    comb = combine_spectra(spectra)
+    # split-half check: (members 0, 2) vs (1, 3) -> is the averaged answer itself stable?
+    halves = [combine_spectra(spectra[0::2]), combine_spectra(spectra[1::2])] if len(spectra) >= 4 else None
+    split = None
+    if halves and all(h and h["fwhm_mhz"] for h in halves) and comb["fwhm_mhz"]:
+        split = {"fwhm_pct": round(abs(halves[0]["fwhm_mhz"] - halves[1]["fwhm_mhz"]) / comb["fwhm_mhz"] * 100, 2),
+                 "gain_pct": round(abs(halves[0]["peak_gain"] - halves[1]["peak_gain"]) / comb["peak_gain"] * 100, 2),
+                 "bfs_mhz": round(abs(halves[0]["peak_frequency_ghz"] - halves[1]["peak_frequency_ghz"]) * 1e3, 3)}
+    for k in ("_stack", "_grid"):
+        comb.pop(k, None)
+    o["single_solve"] = members[0]
+    o["bfs_ghz"], o["peak_gain_per_w_m"], o["fwhm_mhz"] = comb["peak_frequency_ghz"], comb["peak_gain"], comb["fwhm_mhz"]
+    o["spectrum"] = resample_spectrum(comb)
+    o["ensemble"] = {"radii_um": radii, "members": members, "split_half": split}
+    if split and split["fwhm_pct"] <= 10 and split["gain_pct"] <= 10:
+        o["spectral_confidence"] = "medium"
     return record
 
 
