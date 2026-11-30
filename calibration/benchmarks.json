@@ -1,0 +1,70 @@
+{
+  "_about": "Published fibre measurements the simulation is calibrated against. 'target' entries are fitted; 'check' entries are held out for validation.",
+  "benchmarks": [
+    {
+      "id": "nikles1997_standard_fibre",
+      "role": "target",
+      "source": "Nikles, Thevenaz, Robert, J. Lightwave Technol. 15, 1842 (1997), Sec. III, Fig. 4",
+      "url": "https://infoscience.epfl.ch/record/128283/files/JLT_15_1842_1997.pdf",
+      "fibre": {"type": "step", "core_diameter_um": 9.0, "core_GeO2": 3.0, "concentration_unit": "as reported ('wt.%')", "cladding": "silica (matched)"},
+      "conditions": {"wavelength_nm": 1320, "temperature_C": 25, "strain": 0},
+      "measured": {"bfs_ghz": 12.8138, "fwhm_mhz": 35.8},
+      "uncertainty": {"bfs_ghz": 0.0001, "fwhm_mhz": 0.2}
+    },
+    {
+      "id": "nikles1997_ge_series_bfs_slope",
+      "role": "target",
+      "source": "Nikles et al. 1997, Sec. V, Fig. 7 (15 fibres, 0-17.65 GeO2)",
+      "conditions": {"wavelength_nm": 1320},
+      "measured": {"dbfs_dGe_mhz_per_unit": -94.0},
+      "notes": "BFS range 11.5-13 GHz at 1320 nm. Slope fitted by the authors over all GeO2-core fibres."
+    },
+    {
+      "id": "nikles1997_ge_series_fwhm_slope",
+      "role": "target",
+      "source": "Nikles et al. 1997, Sec. V, Fig. 8",
+      "conditions": {"wavelength_nm": 1320},
+      "measured": {"dfwhm_dGe_mhz_per_unit": 1.4},
+      "notes": "Pure-silica-core fibre excluded by the authors (broader line, attributed to acoustic anti-guiding)."
+    },
+    {
+      "id": "dragic2018_bulk_silica",
+      "role": "target",
+      "source": "Dragic & Ballato, Appl. Sci. 8, 1996 (2018), Table 3",
+      "url": "https://mdpi-res.com/d_attachment/applsci/applsci-08-01996/article_deploy/applsci-08-01996.pdf",
+      "material": "SiO2",
+      "measured": {"n_1534": 1.444, "v_l_m_s": 5970, "rho_kg_m3": 2204, "p12": 0.252, "fwhm_mhz_at_11ghz": 17.0}
+    },
+    {
+      "id": "ruffin2005_step_index",
+      "role": "check",
+      "source": "Ruffin, Li, Chen, Kobyakov, Annunziata, Opt. Lett. 30, 3123 (2005), Table 1",
+      "url": "https://dx.doi.org/10.1364/OL.30.003123",
+      "fibre": {"type": "step (standard SMF)", "aeff_um2": 83.7, "acousto_optic_overlap": 0.964},
+      "conditions": {"wavelength_nm": 1550},
+      "measured": {"sbs_threshold_dbm": 6.995, "gB_over_alpha_aeff_per_W": 4461.95},
+      "notes": "Converting to g_B needs the fibre loss alpha and the polarisation state (not given in the abstract)."
+    },
+    {
+      "id": "ruffin2005_nzdsf_vs_si",
+      "role": "check",
+      "source": "Ruffin et al. 2005, Table 1",
+      "measured": {"threshold_increase_db_nzdsf_vs_si": 1.39, "nzdsf_overlap": 0.633, "nzdsf_aeff_um2": 72.2}
+    },
+    {
+      "id": "li2007_alge_codoped",
+      "role": "check",
+      "source": "Li et al., Opt. Express 15, 8290 (2007) (abstract)",
+      "url": "https://data.zhenzhi.com/details/1/885660133",
+      "measured": {"sbs_threshold_increase_db": 6.0},
+      "notes": "Yb-doped Al/Ge co-doped LMA amplifier fibre vs same design without co-doping; composition not in abstract."
+    },
+    {
+      "id": "corning_us7558461_designs",
+      "role": "check",
+      "source": "Corning patent US7558461 (Al-doped high-SBS-threshold fibres; model predictions, not measurements)",
+      "url": "https://patents.google.com/patent/US7558461",
+      "measured": {"threshold_factor_db_range": [2.69, 6.3]}
+    }
+  ]
+}

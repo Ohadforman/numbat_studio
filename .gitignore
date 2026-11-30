@@ -24,3 +24,5 @@ tools/real_runs_console.log
 tools/profile_runs_console.log
 tools/sbs_suppression_console.log
 tools/sbs_followup_console.log
+calibration/calibration_console.log
+data/

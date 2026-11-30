@@ -1,0 +1,66 @@
+# SBS surrogate: dataset factory and plan
+
+Goal: a neural network that predicts NumBAT's SBS results (Brillouin frequency, peak gain,
+linewidth, n_eff and the gain spectrum) for any concentric fibre profile in milliseconds,
+trained on simulations whose physics is calibrated against published measurements.
+
+## Phases
+
+1. **Calibrate the physics** (`calibration/`). The glass model (`backend/app/physics/glass.py`)
+   maps a composition (wt% GeO2, F, Al2O3, P2O5, B2O3, TiO2) to n, rho, V_L, V_S, p12 and
+   viscosity. Uncertain coefficients are fitted to measurements in `calibration/benchmarks.json`
+   and saved to `calibration/glass_params.json`.
+   - [x] Nikles 1997 Ge series: BFS and linewidth vs GeO2 at 1320 nm (`run_nikles_calibration.py`)
+   - [ ] Absolute gain: Ruffin 2005 step-index (fit silica p12 / polarisation factor)
+   - [ ] Al2O3: Li 2007 (+6 dB) and Dragic data (p12, viscosity, density of Al2O3)
+   - [ ] F-doped / pure-silica-core fibres; P2O5
+2. **Solver policy** (`dataset/runner.py: solver_settings`). Convergence tests per family
+   (solve radius, mesh, acoustic windows) so every sample is trustworthy at minimum cost.
+3. **Generate data** on the Windows PC (below). Start with ~2k samples to measure speed and
+   failure rate, then scale.
+4. **Train** a network on a radial-grid encoding of the material channels -> outputs; test on
+   held-out simulations *and* on the benchmark measurements.
+
+## Design space (`dataset/sampler.py`)
+
+Every concentric profile NumBAT can mesh: 1-14 rings + cladding (NumBAT's 15-layer limit),
+any dopant mix per ring. Families: step 30 %, W/trench/ring 20 %, multi-ring 20 %,
+graded alpha-profile 15 %, smooth random (measured-like) 15 %. Wavelength 1000-1700 nm
+(half at 1064 / 1310 / 1550). Designs are reproducible from (seed, index).
+
+## Running on the Windows PC
+
+1. Install **Docker Desktop** (WSL 2 backend). In `%UserProfile%\.wslconfig` give WSL most of
+   the machine, e.g.
+   ```
+   [wsl2]
+   processors=30
+   memory=96GB
+   ```
+   then `wsl --shutdown` and restart Docker Desktop.
+2. Copy the `numbat_studio` folder (without `.venv*`, `projects/`, `frontend/node_modules`) to the PC,
+   or `git clone` it.
+3. Build (from the `numbat_studio` folder, PowerShell):
+   ```
+   docker build -f dataset/Dockerfile -t numbat-dataset .
+   ```
+   The build compiles NumBAT and runs the test suite.
+4. Make design specs and run (data goes to `D:\sbs-data`, adjust as needed):
+   ```
+   docker run --rm -v D:\sbs-data:/data --entrypoint python numbat-dataset dataset/sampler.py --seed 1 --count 2000 --out /data/specs_s1_0.jsonl
+   docker run --rm -v D:\sbs-data:/data numbat-dataset --specs /data/specs_s1_0.jsonl --out /data/run_s1_0 --workers 28
+   ```
+   Re-running the second command resumes (finished ids are skipped).
+5. Merge for training:
+   ```
+   docker run --rm -v D:\sbs-data:/data --entrypoint python numbat-dataset dataset/consolidate.py /data/run_s1_0 --out /data/dataset.parquet
+   ```
+
+Rule of thumb: workers = physical cores - 2; ~2-4 GB RAM per worker for the finest meshes.
+
+## Record contents (`records.jsonl`, one line per design)
+
+`spec` (the design), `layer_props` (n, rho, V_L, V_S, p12, eta per layer at the wavelength),
+`solver` settings, `status`, and `outputs`: n_eff, guided flag, q_ac, BFS, summed-spectrum peak
+gain and FWHM, strongest-mode gain, top 5 acoustic modes, the gain spectrum resampled to 256
+points over BFS +/- 0.3 GHz, and QC flags (band coverage, mesh coarsening, warnings).

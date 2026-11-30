@@ -558,7 +558,7 @@ def _summed_gain_spectrum(modes: list[tuple[float, float, float]], step_hz: floa
     closer than 1 kHz are de-duplicated.
     """
     if not modes:
-        return {"peak_gain": 0.0, "peak_frequency_ghz": None, "frequency_ghz": [], "total": [], "mode_count": 0}
+        return {"peak_gain": 0.0, "peak_frequency_ghz": None, "fwhm_mhz": None, "frequency_ghz": [], "total": [], "mode_count": 0}
     unique: dict[int, tuple[float, float, float]] = {}
     for f, g, lw in modes:
         unique.setdefault(int(round(f / 1e3)), (f, g, lw))
@@ -571,9 +571,18 @@ def _summed_gain_spectrum(modes: list[tuple[float, float, float]], step_hz: floa
     for fi, gi, hi in zip(f, g, half):
         total += gi * hi**2 / (hi**2 + (grid - fi) ** 2)
     k = int(np.argmax(total))
+    half_max = total[k] / 2.0
+    left = k
+    while left > 0 and total[left] > half_max:
+        left -= 1
+    right = k
+    while right < len(total) - 1 and total[right] > half_max:
+        right += 1
+    fwhm_hz = float(grid[right] - grid[left]) if 0 < left and right < len(total) - 1 else None
     stride = max(1, len(grid) // 2000)
     return {
         "peak_gain": float(total[k]),
+        "fwhm_mhz": round(fwhm_hz * 1e-6, 4) if fwhm_hz else None,
         "peak_frequency_ghz": round(float(grid[k]) * 1e-9, 6),
         "frequency_ghz": [round(float(x) * 1e-9, 6) for x in grid[::stride]],
         "total": [float(x) for x in total[::stride]],
@@ -647,10 +656,28 @@ def _coarse_prescan(nbapp: Any, materials_module: Any, integration: Any, geometr
         return None
 
 
+def register_inline_materials(materials_module: Any, definitions: dict[str, dict[str, Any]]) -> None:
+    """Add material definitions to NumBAT's in-memory library.
+
+    Dataset samples each carry their own glasses (simulation.advanced
+    ["inline_materials"] = {name: NumBAT material JSON}); writing thousands of
+    JSON files into material_data would slow every process start and collide
+    between workers.
+    """
+    if not definitions:
+        return
+    materials_module.make_material("Vacuum")  # make sure the library exists
+    library = materials_module.g_material_library
+    for name, data in definitions.items():
+        if name not in library._materials:
+            library._materials[name] = materials_module.Material(dict(data, material_name=name), f"<inline:{name}>")
+
+
 def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: SimulationConfig, output_dir: Path) -> dict[str, Any]:
     numbat = adapter.module()
     materials_module = importlib.import_module("materials")
     integration = importlib.import_module("integration")
+    register_inline_materials(materials_module, simulation.advanced.get("inline_materials") or {})
 
     output_dir.mkdir(parents=True, exist_ok=True)
     shape, kwargs, plan = _build_structure_kwargs(materials_module, geometry, simulation)
@@ -777,6 +804,8 @@ def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: Simulati
             "pump_n_eff": round(pump_neff, 7),
             "spectrum_peak_gain": acoustic_scan["summed_spectrum"]["peak_gain"],
             "spectrum_peak_frequency_ghz": acoustic_scan["summed_spectrum"]["peak_frequency_ghz"],
+            "spectrum_fwhm_mhz": acoustic_scan["summed_spectrum"].get("fwhm_mhz"),
+            "loss_model": "fixed_Q" if simulation.advanced.get("fixed_q", 1000) is not None else "material_viscosity",
             "solve_outer_radius_um": plan["solve_outer_radius_um"],
         },
         "mesh": plan["mesh"],

@@ -1,0 +1,254 @@
+{
+  "started": "2026-11-30 10:31:33",
+  "targets": {
+    "bfs3": 12.8138,
+    "slope": -0.094,
+    "fwhm3": 35.8,
+    "fwhm_slope": 1.4
+  },
+  "probe_a": [
+    {
+      "ge": 1.0,
+      "status": "done",
+      "error": null,
+      "run_id": "run_a9fbf53e93",
+      "bfs_ghz": 12.988767,
+      "fwhm_mhz": 18.25,
+      "peak_gain": 0.08611922951866062,
+      "n_eff": 1.4466926
+    },
+    {
+      "ge": 3.0,
+      "status": "done",
+      "error": null,
+      "run_id": "run_0299fdc4b1",
+      "bfs_ghz": 12.874547,
+      "fwhm_mhz": 17.0,
+      "peak_gain": 0.4357973134282823,
+      "n_eff": 1.4475276
+    },
+    {
+      "ge": 6.0,
+      "status": "done",
+      "error": null,
+      "run_id": "run_10c2e92183",
+      "bfs_ghz": 12.707393,
+      "fwhm_mhz": 22.25,
+      "peak_gain": 0.5928670927432911,
+      "n_eff": 1.4494233
+    },
+    {
+      "ge": 10.0,
+      "status": "done",
+      "error": null,
+      "run_id": "run_51abce1fff",
+      "bfs_ghz": 12.486554,
+      "fwhm_mhz": 22.25,
+      "peak_gain": 0.7758345415384529,
+      "n_eff": 1.4523042
+    },
+    {
+      "ge": 17.65,
+      "status": "done",
+      "error": null,
+      "run_id": "run_8f221640c4",
+      "bfs_ghz": 12.064179,
+      "fwhm_mhz": 21.75,
+      "peak_gain": 1.001399850251043,
+      "n_eff": 1.4581519
+    }
+  ],
+  "probe_b": [
+    {
+      "ge": 1.0,
+      "status": "done",
+      "error": null,
+      "run_id": "run_afc188c1d5",
+      "bfs_ghz": 12.95267,
+      "fwhm_mhz": 22.0,
+      "peak_gain": 0.06686488622402578,
+      "n_eff": 1.4466926
+    },
+    {
+      "ge": 3.0,
+      "status": "done",
+      "error": null,
+      "run_id": "run_5af23109e2",
+      "bfs_ghz": 12.765014,
+      "fwhm_mhz": 21.75,
+      "peak_gain": 0.3382503566670797,
+      "n_eff": 1.4475276
+    },
+    {
+      "ge": 6.0,
+      "status": "done",
+      "error": null,
+      "run_id": "run_03da0828f2",
+      "bfs_ghz": 12.488017,
+      "fwhm_mhz": 17.75,
+      "peak_gain": 0.7428013062086128,
+      "n_eff": 1.4494233
+    },
+    {
+      "ge": 10.0,
+      "status": "done",
+      "error": null,
+      "run_id": "run_729f9da997",
+      "bfs_ghz": 12.120026,
+      "fwhm_mhz": 21.75,
+      "peak_gain": 0.8121642296143163,
+      "n_eff": 1.4523042
+    },
+    {
+      "ge": 17.65,
+      "status": "done",
+      "error": null,
+      "run_id": "run_ae1921c22b",
+      "bfs_ghz": 11.414173,
+      "fwhm_mhz": 21.75,
+      "peak_gain": 1.066444282130173,
+      "n_eff": 1.4581519
+    }
+  ],
+  "fit": {
+    "date": "2026-11-30",
+    "benchmarks": [
+      "nikles1997_standard_fibre",
+      "nikles1997_ge_series_bfs_slope",
+      "nikles1997_ge_series_fwhm_slope"
+    ],
+    "v_scale": 1.0041215367156069,
+    "eta_scale": 1.7211701253219434,
+    "probe_slopes_ghz_per_unit": [
+      -0.0554504582859245,
+      -0.09231929771632812
+    ],
+    "k_VL_GeO2": -0.007627640752108962,
+    "k_eta_GeO2": 0.04430379746835443
+  },
+  "verify": [
+    {
+      "ge": 1.0,
+      "status": "done",
+      "error": null,
+      "run_id": "run_22bb5e5caa",
+      "bfs_ghz": 13.004697,
+      "fwhm_mhz": 43.0,
+      "peak_gain": 0.03664696932272043,
+      "n_eff": 1.4466926
+    },
+    {
+      "ge": 3.0,
+      "status": "done",
+      "error": null,
+      "run_id": "run_ee018e1f84",
+      "bfs_ghz": 12.812871,
+      "fwhm_mhz": 43.75,
+      "peak_gain": 0.17059608743132312,
+      "n_eff": 1.4475276
+    },
+    {
+      "ge": 6.0,
+      "status": "done",
+      "error": null,
+      "run_id": "run_5fba6b8ca6",
+      "bfs_ghz": 12.529436,
+      "fwhm_mhz": 42.0,
+      "peak_gain": 0.3100452677119006,
+      "n_eff": 1.4494233
+    },
+    {
+      "ge": 10.0,
+      "status": "done",
+      "error": null,
+      "run_id": "run_3a3caf0a42",
+      "bfs_ghz": 12.153143,
+      "fwhm_mhz": 46.75,
+      "peak_gain": 0.36615188357477424,
+      "n_eff": 1.4523042
+    },
+    {
+      "ge": 17.65,
+      "status": "done",
+      "error": null,
+      "run_id": "run_090f94fa1e",
+      "bfs_ghz": 11.431442,
+      "fwhm_mhz": 50.25,
+      "peak_gain": 0.43234259881010273,
+      "n_eff": 1.4581519
+    }
+  ],
+  "verify_metrics": {
+    "bfs3_ghz": 12.81398256543289,
+    "bfs_slope_mhz": -94.40723298739194,
+    "fwhm3_mhz": 43.04754249560389,
+    "fwhm_slope_mhz": 0.46411865439207456
+  },
+  "finished": "2026-11-30 10:50:24",
+  "refit_v2": {
+    "params": {
+      "scale": 0.7293386593462383,
+      "k_eta_GeO2": 0.0978,
+      "from": "verify v1"
+    },
+    "verify": [
+      {
+        "ge": 1.0,
+        "status": "done",
+        "error": null,
+        "run_id": "run_12dd3a8826",
+        "bfs_ghz": 13.004481,
+        "fwhm_mhz": 31.5,
+        "peak_gain": 0.04739352705271674,
+        "n_eff": 1.4466926
+      },
+      {
+        "ge": 3.0,
+        "status": "done",
+        "error": null,
+        "run_id": "run_5b797ad24b",
+        "bfs_ghz": 12.812751,
+        "fwhm_mhz": 36.25,
+        "peak_gain": 0.20469307003758222,
+        "n_eff": 1.4475276
+      },
+      {
+        "ge": 6.0,
+        "status": "done",
+        "error": null,
+        "run_id": "run_dcbc385805",
+        "bfs_ghz": 12.529401,
+        "fwhm_mhz": 36.75,
+        "peak_gain": 0.34957760801456855,
+        "n_eff": 1.4494233
+      },
+      {
+        "ge": 10.0,
+        "status": "done",
+        "error": null,
+        "run_id": "run_59b20a45e3",
+        "bfs_ghz": 12.153242,
+        "fwhm_mhz": 44.25,
+        "peak_gain": 0.3825081657444811,
+        "n_eff": 1.4523042
+      },
+      {
+        "ge": 17.65,
+        "status": "done",
+        "error": null,
+        "run_id": "run_dc77f0a792",
+        "bfs_ghz": 11.4314,
+        "fwhm_mhz": 50.75,
+        "peak_gain": 0.4146135907687522,
+        "n_eff": 1.4581519
+      }
+    ],
+    "metrics": {
+      "bfs3_ghz": 12.813872202229081,
+      "bfs_slope_mhz": -94.39673338390277,
+      "fwhm3_mhz": 34.77818027445437,
+      "fwhm_slope_mhz": 1.1306445310255264
+    },
+    "finished": "2026-11-30 10:58:01"
+  }
+}

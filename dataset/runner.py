@@ -1,0 +1,208 @@
+"""Run NumBAT on many fibre designs in parallel and store compact records.
+
+    python dataset/runner.py --specs specs.jsonl --out data/run1 --workers 30
+
+* every design runs in its own OS process (NumBAT state isolation, hard
+  timeout, a crash never takes the batch down);
+* materials come from the calibrated glass model (calibration/glass_params.json)
+  and are passed in memory, not as files;
+* plots are disabled; only numbers and a resampled gain spectrum are kept;
+* records append to <out>/records.jsonl -- re-running skips finished ids, so a
+  stopped job resumes where it left off.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import multiprocessing as mp
+import os
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import traceback
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend"))
+
+from app.physics.glass import Glass, load_params, silica_index  # noqa: E402
+from app.services import solver_process  # noqa: E402
+
+SPECTRUM_POINTS = 256
+SPECTRUM_HALF_SPAN_GHZ = 0.3
+OUTPUTS_OFF = {k: False for k in ("em_mode_heatmaps_e", "em_mode_heatmaps_h", "ac_mode_heatmaps", "ac_mode_cuts_1d", "gain_spectrum_linear",
+                                  "gain_spectrum_log", "gain_spectrum_db", "gain_spectrum_zoom", "export_spectrum_csv",
+                                  "write_em_field_data", "write_ac_field_data")}
+
+
+def code_version() -> str:
+    try:
+        return subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=10).stdout.strip() or "unknown"
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
+def solver_settings(spec: dict[str, Any]) -> dict[str, Any]:
+    """Per-design solver choices (validated in phase 2; keep in one place)."""
+    structured = [r["outer_radius_um"] for r in spec["rings"]] or [5.0]
+    last_feature = structured[-1]
+    solve_r = min(spec["cladding"]["outer_radius_um"], max(20.0, 1.3 * last_feature + 8.0))
+    # 3 fine windows (centre +/- one): in every calibration run the strongest
+    # mode was in the first window; the neighbours guard against prescan error.
+    return {"radial_resolution": 120, "em_modes": 20, "acoustic_modes": 60, "solve_cladding_radius_um": round(solve_r, 3), "ac_refine_windows": 3}
+
+
+def build_job(spec: dict[str, Any], params: dict[str, Any]) -> tuple[dict, dict, dict]:
+    wl = spec["wavelength_nm"]
+    inline: dict[str, dict] = {}
+    layers = []
+    props = []
+    all_rings = spec["rings"] + [spec["cladding"]]
+    for i, ring in enumerate(all_rings):
+        name = f"{spec['id']}_L{i:02d}"
+        glass = Glass(ring["composition"])
+        inline[name] = glass.numbat_material(name, wl, params)
+        q = glass.properties(wl, params)
+        props.append({k: q[k] for k in ("n", "rho", "v_l", "v_s", "p12", "eta11")})
+        layers.append({"id": f"L{i:02d}", "name": f"L{i:02d}", "material_id": name, "radius_um": ring["outer_radius_um"], "color": "#888888", "visible": True})
+    s = solver_settings(spec)
+    geometry = {"name": spec["id"], "type": "concentric_circular_fiber", "layers": layers}
+    simulation = {
+        "project_name": spec["id"], "wavelength_nm": wl, "em_modes": s["em_modes"], "acoustic_modes": s["acoustic_modes"],
+        "pump_mode": 0, "stokes_mode": 0, "mesh": {"radial_resolution": s["radial_resolution"], "boundary_padding_um": 8.0, "polynomial_order": 2},
+        "advanced": {"solve_cladding_radius_um": s["solve_cladding_radius_um"], "fixed_q": None, "outputs": OUTPUTS_OFF,
+                     "ac_refine_windows": s["ac_refine_windows"], "inline_materials": inline},
+    }
+    return geometry, simulation, {"settings": s, "layer_props": props}
+
+
+def resample_spectrum(summed: dict[str, Any]) -> dict[str, Any] | None:
+    f = np.asarray(summed.get("frequency_ghz") or [], dtype=float)
+    g = np.asarray(summed.get("total") or [], dtype=float)
+    if len(f) < 3 or summed.get("peak_frequency_ghz") is None:
+        return None
+    centre = float(summed["peak_frequency_ghz"])
+    grid = np.linspace(-SPECTRUM_HALF_SPAN_GHZ, SPECTRUM_HALF_SPAN_GHZ, SPECTRUM_POINTS)
+    values = np.interp(centre + grid, f, g, left=np.nan, right=np.nan)
+    return {"centre_ghz": centre, "half_span_ghz": SPECTRUM_HALF_SPAN_GHZ, "gain": [None if math.isnan(v) else round(float(v), 7) for v in values]}
+
+
+def extract(spec: dict, meta: dict, result: dict) -> dict[str, Any]:
+    summary = result.get("summary", {})
+    scan = result.get("acoustic_scan", {})
+    summed = scan.get("summed_spectrum", {})
+    clad_n = meta["layer_props"][-1]["n"]
+    n_eff = summary.get("pump_n_eff")
+    top = sorted(result.get("acoustic_modes", []), key=lambda a: -abs(a["gain_total"]))[:5]
+    return {
+        "n_eff": n_eff,
+        "guided": bool(n_eff is not None and n_eff > clad_n),
+        "q_ac_per_m": summary.get("q_ac_per_m"),
+        "bfs_ghz": summed.get("peak_frequency_ghz"),
+        "peak_gain_per_w_m": summed.get("peak_gain"),
+        "fwhm_mhz": summed.get("fwhm_mhz"),
+        "mode_peak_gain": summary.get("peak_gain_total"),
+        "top_modes": [{k: m.get(k) for k in ("frequency_ghz", "gain_total", "gain_pe", "gain_mb", "linewidth_hz", "q_factor")} for m in top],
+        "spectrum": resample_spectrum(summed),
+        "qc": {
+            "warnings": result.get("warnings", []),
+            "band_covered": scan.get("band_covered"),
+            "prescan_band_covered": (scan.get("prescan") or {}).get("band_covered"),
+            "mesh_coarsened": (result.get("mesh") or {}).get("coarsened_retries", 0),
+            "modes_in_spectrum": summed.get("mode_count"),
+        },
+    }
+
+
+def run_one(spec: dict, params: dict, work: Path, timeout_s: float) -> dict[str, Any]:
+    t0 = time.time()
+    geometry, simulation, meta = build_job(spec, params)
+    out_dir = work / spec["id"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    result_path, error_path, log_path = out_dir / "result.json", out_dir / "error.json", out_dir / "run.log"
+    proc = mp.get_context("spawn").Process(target=solver_process.child_main, args=(geometry, simulation, str(out_dir), str(log_path), str(result_path), str(error_path)), daemon=True)
+    proc.start()
+    proc.join(timeout_s)
+    record: dict[str, Any] = {"id": spec["id"], "spec": spec, "solver": meta["settings"], "layer_props": meta["layer_props"]}
+    if proc.is_alive():
+        proc.kill(); proc.join(5)
+        record.update(status="timeout", error=f"exceeded {timeout_s:.0f} s")
+    elif result_path.exists():
+        result = json.loads(result_path.read_text())
+        if result.get("is_synthetic"):
+            record.update(status="failed", error="NumBAT not available (synthetic result)")
+        else:
+            record.update(status="done", outputs=extract(spec, meta, result))
+    else:
+        err = json.loads(error_path.read_text()).get("error") if error_path.exists() else f"exit code {proc.exitcode}"
+        tail = log_path.read_text(errors="replace")[-1500:] if log_path.exists() else ""
+        record.update(status="failed", error=err, log_tail=tail)
+    record["seconds"] = round(time.time() - t0, 1)
+    if record["status"] == "done":
+        shutil.rmtree(out_dir, ignore_errors=True)
+    return record
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--specs", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ap.add_argument("--timeout", type=float, default=1800.0)
+    ap.add_argument("--limit", type=int, default=0, help="stop after this many new designs (0 = all)")
+    a = ap.parse_args()
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    a.out.mkdir(parents=True, exist_ok=True)
+    work = a.out / "work"
+    records_path = a.out / "records.jsonl"
+    done_ids = set()
+    if records_path.exists():
+        for line in records_path.read_text().splitlines():
+            try:
+                done_ids.add(json.loads(line)["id"])
+            except Exception:  # noqa: BLE001 - tolerate a torn last line
+                pass
+    specs = [json.loads(l) for l in a.specs.read_text().splitlines() if l.strip()]
+    todo = [s for s in specs if s["id"] not in done_ids]
+    if a.limit:
+        todo = todo[: a.limit]
+    params = load_params()
+    header = {"code_version": code_version(), "glass_params_version": params.get("version"), "started": time.strftime("%Y-%m-%d %H:%M:%S"),
+              "workers": a.workers, "specs": str(a.specs), "todo": len(todo), "already_done": len(done_ids)}
+    (a.out / f"run_{time.strftime('%Y%m%d_%H%M%S')}.json").write_text(json.dumps(header | {"glass_params": params}, indent=2))
+    print(json.dumps(header), flush=True)
+
+    lock = threading.Lock()
+    counters = {"done": 0, "failed": 0, "timeout": 0}
+    t_start = time.time()
+
+    def task(spec: dict) -> None:
+        try:
+            rec = run_one(spec, params, work, a.timeout)
+        except Exception as exc:  # noqa: BLE001
+            rec = {"id": spec["id"], "spec": spec, "status": "failed", "error": f"runner: {exc}", "trace": traceback.format_exc()}
+        rec["code_version"] = header["code_version"]
+        rec["glass_params_version"] = header["glass_params_version"]
+        with lock:
+            with records_path.open("a") as fh:
+                fh.write(json.dumps(rec) + "\n")
+            counters[rec["status"]] = counters.get(rec["status"], 0) + 1
+            n = sum(counters.values())
+            rate = n / max(time.time() - t_start, 1) * 3600
+            print(f"[{time.strftime('%H:%M:%S')}] {n}/{len(todo)} {rec['id']} {rec['status']} {rec.get('seconds')}s "
+                  f"| {counters} | {rate:.0f}/h", flush=True)
+
+    with ThreadPoolExecutor(max_workers=a.workers) as pool:
+        list(pool.map(task, todo))
+    print(f"finished: {counters}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,13 @@
+.venv
+.venv311
+.cache
+.mplconfig
+projects
+exports
+_backups
+frontend
+**/__pycache__
+vendor/NumBAT/backend/fortran/build_*
+vendor/NumBAT/backend/fortran/*.so
+vendor/NumBAT/backend/msh/build
+data
