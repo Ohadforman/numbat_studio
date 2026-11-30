@@ -99,8 +99,9 @@ def main():
     nbapp.set_outprefix(simulation["project_name"].replace(" ", "_"))
     nbapp.set_outdir(str(output_dir))
     wguide = nbapp.make_structure(STRUCTURE["shape"], STRUCTURE["domain_nm"], STRUCTURE["domain_nm"], **kwargs)
-    indices = sorted({{round(float(m.refindex_n.real), 6) for key, m in kwargs.items() if key.startswith("material_") and key != "material_bkg"}}, reverse=True)
-    n_eff_guess = {simulation.advanced.get("n_eff_guess")!r} or (0.5 * (indices[0] + indices[1]) if len(indices) > 1 else indices[0] - 0.01)
+    ring_indices = [float(m.refindex_n.real) for key, m in kwargs.items() if key.startswith("material_") and key != "material_bkg"]
+    peak = max(ring_indices)
+    n_eff_guess = {simulation.advanced.get("n_eff_guess")!r} or (0.5 * (peak + ring_indices[-1]) if ring_indices[-1] < peak else peak - 0.01)
     sim_em = wguide.calc_EM_modes(simulation["em_modes"], simulation["wavelength_nm"], n_eff=n_eff_guess)
     sim_stokes = sim_em.clone_as_backward_modes()
     q_ac = float((sim_em.kz_EM(simulation["pump_mode"]) - sim_stokes.kz_EM(simulation["stokes_mode"])).real)

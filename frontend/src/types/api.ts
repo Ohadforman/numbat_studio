@@ -192,3 +192,10 @@ export interface ConvergenceVerdict {
   message: string;
   tolerances: { frequency: number; gain: number };
 }
+
+export interface ProfileImportResponse {
+  geometry: FiberGeometry;
+  materials: Array<{ material_id: string; delta_n: number; index: number; dopant: string; wt_percent: number; v_longitudinal_m_s: number }>;
+  profile: { r_um: number[]; delta_n: number[]; stair_delta_n: number[] };
+  diagnostics: Record<string, unknown> & { assumptions: string[] };
+}

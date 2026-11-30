@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
 
 from app.schemas.geometry import FiberGeometry
 from app.schemas.simulation import MeshControls, SimulationConfig, SmartDefaultsRequest
@@ -21,8 +22,28 @@ DEFAULT_OUTPUTS = {
 }
 
 
+class ProfileImportRequest(BaseModel):
+    text: str
+    name: str = "Measured profile"
+    fiber_diameter_um: float = 125.0
+    rings: int = 12
+    cladding_index: float = 1.444
+    velocity_scale: float = 1.0
+    preform_radius: float | None = None
+    write_materials: bool = True
+
+
 def build_router(geometry_service: GeometryService) -> APIRouter:
     router = APIRouter(prefix="/api", tags=["geometry", "simulation"])
+
+    @router.post("/geometry/import-profile")
+    def import_profile(payload: ProfileImportRequest):
+        from app.services.profile_service import build_from_profile
+
+        try:
+            return build_from_profile(**payload.model_dump())
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @router.get("/geometry/presets")
     def geometry_presets():

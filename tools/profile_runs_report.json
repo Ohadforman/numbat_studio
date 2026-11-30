@@ -1,0 +1,1062 @@
+{
+  "started": "2026-11-29 13:04:07",
+  "profile": "/Users/ohadformanair/PycharmProjects/IFA_SIMULATION/E003_1_IndexProfile_25_288.txt",
+  "imports": {
+    "8": {
+      "diagnostics": {
+        "source_units": "mm",
+        "values_are_absolute_index": false,
+        "cladding_reference_raw": 0.0005612932178631052,
+        "detected_center": 0.004999999999999893,
+        "detected_edge_radius": 7.901295,
+        "scale_um_per_source_unit": 7.910095750127036,
+        "side_asymmetry_max_dn": 0.0004581850350584282,
+        "peak_delta_n": 0.006348706782136891,
+        "core_half_max_radius_um": 2.609,
+        "numerical_aperture": 0.1356,
+        "v_number_1550": 1.433,
+        "rings_used": 7,
+        "feature_radius_um": 9.479,
+        "staircase_rms_delta_n": 0.0002483494352868292,
+        "assumptions": [
+          "Delta-n is taken relative to the median of the outer cladding (55-95 % of the edge radius); that cladding is modelled as the base silica index.",
+          "Rings are fitted only inside the feature radius; beyond it the fibre is uniform cladding.",
+          "Profile measured on the preform is scaled linearly to the fibre diameter (ideal draw, no diffusion).",
+          "Delta-n is assumed wavelength-independent (measurement wavelength vs 1550 nm not corrected).",
+          "Rings with dn>0 are modelled as GeO2-doped, dn<0 as F-doped silica (Jen et al. 1986); co-doping cannot be distinguished from the index alone.",
+          "Shear velocity scales with longitudinal velocity; density equals silica."
+        ]
+      },
+      "materials": [
+        {
+          "material_id": "prof_E003_1_8r_L00",
+          "delta_n": 0.005694,
+          "index": 1.449694,
+          "dopant": "GeO2",
+          "wt_percent": 7.041,
+          "v_longitudinal_m_s": 5757.3
+        },
+        {
+          "material_id": "prof_E003_1_8r_L01",
+          "delta_n": 0.004099,
+          "index": 1.448099,
+          "dopant": "GeO2",
+          "wt_percent": 5.068,
+          "v_longitudinal_m_s": 5812.5
+        },
+        {
+          "material_id": "prof_E003_1_8r_L02",
+          "delta_n": 0.004953,
+          "index": 1.448953,
+          "dopant": "GeO2",
+          "wt_percent": 6.126,
+          "v_longitudinal_m_s": 5782.9
+        },
+        {
+          "material_id": "prof_E003_1_8r_L03",
+          "delta_n": 0.003266,
+          "index": 1.447266,
+          "dopant": "GeO2",
+          "wt_percent": 4.039,
+          "v_longitudinal_m_s": 5841.3
+        },
+        {
+          "material_id": "prof_E003_1_8r_L04",
+          "delta_n": 0.001567,
+          "index": 1.445567,
+          "dopant": "GeO2",
+          "wt_percent": 1.938,
+          "v_longitudinal_m_s": 5900.1
+        },
+        {
+          "material_id": "prof_E003_1_8r_L05",
+          "delta_n": 0.000958,
+          "index": 1.444958,
+          "dopant": "GeO2",
+          "wt_percent": 1.185,
+          "v_longitudinal_m_s": 5921.2
+        },
+        {
+          "material_id": "prof_E003_1_8r_L06",
+          "delta_n": 0.0,
+          "index": 1.444,
+          "dopant": "GeO2",
+          "wt_percent": 0.0,
+          "v_longitudinal_m_s": 5954.4
+        }
+      ],
+      "layers": [
+        [
+          "Core",
+          0.5739
+        ],
+        [
+          "Ring 1",
+          1.3043
+        ],
+        [
+          "Ring 2",
+          2.3477
+        ],
+        [
+          "Ring 3",
+          2.765
+        ],
+        [
+          "Ring 4",
+          3.8084
+        ],
+        [
+          "Ring 5",
+          8.3994
+        ],
+        [
+          "Cladding",
+          62.5
+        ]
+      ]
+    },
+    "12": {
+      "diagnostics": {
+        "source_units": "mm",
+        "values_are_absolute_index": false,
+        "cladding_reference_raw": 0.0005612932178631052,
+        "detected_center": 0.004999999999999893,
+        "detected_edge_radius": 7.901295,
+        "scale_um_per_source_unit": 7.910095750127036,
+        "side_asymmetry_max_dn": 0.0004581850350584282,
+        "peak_delta_n": 0.006348706782136891,
+        "core_half_max_radius_um": 2.609,
+        "numerical_aperture": 0.1356,
+        "v_number_1550": 1.433,
+        "rings_used": 12,
+        "feature_radius_um": 9.479,
+        "staircase_rms_delta_n": 0.0001620575806700494,
+        "assumptions": [
+          "Delta-n is taken relative to the median of the outer cladding (55-95 % of the edge radius); that cladding is modelled as the base silica index.",
+          "Rings are fitted only inside the feature radius; beyond it the fibre is uniform cladding.",
+          "Profile measured on the preform is scaled linearly to the fibre diameter (ideal draw, no diffusion).",
+          "Delta-n is assumed wavelength-independent (measurement wavelength vs 1550 nm not corrected).",
+          "Rings with dn>0 are modelled as GeO2-doped, dn<0 as F-doped silica (Jen et al. 1986); co-doping cannot be distinguished from the index alone.",
+          "Shear velocity scales with longitudinal velocity; density equals silica."
+        ]
+      },
+      "materials": [
+        {
+          "material_id": "prof_E003_1_12r_L00",
+          "delta_n": 0.005952,
+          "index": 1.449952,
+          "dopant": "GeO2",
+          "wt_percent": 7.36,
+          "v_longitudinal_m_s": 5748.4
+        },
+        {
+          "material_id": "prof_E003_1_12r_L01",
+          "delta_n": 0.005044,
+          "index": 1.449044,
+          "dopant": "GeO2",
+          "wt_percent": 6.237,
+          "v_longitudinal_m_s": 5779.8
+        },
+        {
+          "material_id": "prof_E003_1_12r_L02",
+          "delta_n": 0.004009,
+          "index": 1.448009,
+          "dopant": "GeO2",
+          "wt_percent": 4.958,
+          "v_longitudinal_m_s": 5815.6
+        },
+        {
+          "material_id": "prof_E003_1_12r_L03",
+          "delta_n": 0.005026,
+          "index": 1.449026,
+          "dopant": "GeO2",
+          "wt_percent": 6.215,
+          "v_longitudinal_m_s": 5780.4
+        },
+        {
+          "material_id": "prof_E003_1_12r_L04",
+          "delta_n": 0.00416,
+          "index": 1.44816,
+          "dopant": "GeO2",
+          "wt_percent": 5.145,
+          "v_longitudinal_m_s": 5810.4
+        },
+        {
+          "material_id": "prof_E003_1_12r_L05",
+          "delta_n": 0.003271,
+          "index": 1.447271,
+          "dopant": "GeO2",
+          "wt_percent": 4.045,
+          "v_longitudinal_m_s": 5841.2
+        },
+        {
+          "material_id": "prof_E003_1_12r_L06",
+          "delta_n": 0.002253,
+          "index": 1.446253,
+          "dopant": "GeO2",
+          "wt_percent": 2.786,
+          "v_longitudinal_m_s": 5876.4
+        },
+        {
+          "material_id": "prof_E003_1_12r_L07",
+          "delta_n": 0.001449,
+          "index": 1.445449,
+          "dopant": "GeO2",
+          "wt_percent": 1.793,
+          "v_longitudinal_m_s": 5904.2
+        },
+        {
+          "material_id": "prof_E003_1_12r_L08",
+          "delta_n": 0.001018,
+          "index": 1.445018,
+          "dopant": "GeO2",
+          "wt_percent": 1.259,
+          "v_longitudinal_m_s": 5919.1
+        },
+        {
+          "material_id": "prof_E003_1_12r_L09",
+          "delta_n": 0.000662,
+          "index": 1.444662,
+          "dopant": "GeO2",
+          "wt_percent": 0.819,
+          "v_longitudinal_m_s": 5931.4
+        },
+        {
+          "material_id": "prof_E003_1_12r_L10",
+          "delta_n": -5.2e-05,
+          "index": 1.443948,
+          "dopant": "F",
+          "wt_percent": 0.012,
+          "v_longitudinal_m_s": 5951.9
+        },
+        {
+          "material_id": "prof_E003_1_12r_L11",
+          "delta_n": 0.0,
+          "index": 1.444,
+          "dopant": "GeO2",
+          "wt_percent": 0.0,
+          "v_longitudinal_m_s": 5954.4
+        }
+      ],
+      "layers": [
+        [
+          "Core",
+          0.3652
+        ],
+        [
+          "Ring 1",
+          0.6782
+        ],
+        [
+          "Ring 2",
+          1.3043
+        ],
+        [
+          "Ring 3",
+          2.2433
+        ],
+        [
+          "Ring 4",
+          2.452
+        ],
+        [
+          "Ring 5",
+          2.6607
+        ],
+        [
+          "Ring 6",
+          2.9737
+        ],
+        [
+          "Ring 7",
+          3.8084
+        ],
+        [
+          "Ring 8",
+          7.669
+        ],
+        [
+          "Ring 9",
+          8.5038
+        ],
+        [
+          "Ring 10",
+          9.3907
+        ],
+        [
+          "Cladding",
+          62.5
+        ]
+      ]
+    },
+    "15": {
+      "diagnostics": {
+        "source_units": "mm",
+        "values_are_absolute_index": false,
+        "cladding_reference_raw": 0.0005612932178631052,
+        "detected_center": 0.004999999999999893,
+        "detected_edge_radius": 7.901295,
+        "scale_um_per_source_unit": 7.910095750127036,
+        "side_asymmetry_max_dn": 0.0004581850350584282,
+        "peak_delta_n": 0.006348706782136891,
+        "core_half_max_radius_um": 2.609,
+        "numerical_aperture": 0.1356,
+        "v_number_1550": 1.433,
+        "rings_used": 15,
+        "feature_radius_um": 9.479,
+        "staircase_rms_delta_n": 0.00013498709938769682,
+        "assumptions": [
+          "Delta-n is taken relative to the median of the outer cladding (55-95 % of the edge radius); that cladding is modelled as the base silica index.",
+          "Rings are fitted only inside the feature radius; beyond it the fibre is uniform cladding.",
+          "Profile measured on the preform is scaled linearly to the fibre diameter (ideal draw, no diffusion).",
+          "Delta-n is assumed wavelength-independent (measurement wavelength vs 1550 nm not corrected).",
+          "Rings with dn>0 are modelled as GeO2-doped, dn<0 as F-doped silica (Jen et al. 1986); co-doping cannot be distinguished from the index alone.",
+          "Shear velocity scales with longitudinal velocity; density equals silica."
+        ]
+      },
+      "materials": [
+        {
+          "material_id": "prof_E003_1_15r_L00",
+          "delta_n": 0.005952,
+          "index": 1.449952,
+          "dopant": "GeO2",
+          "wt_percent": 7.36,
+          "v_longitudinal_m_s": 5748.4
+        },
+        {
+          "material_id": "prof_E003_1_15r_L01",
+          "delta_n": 0.005044,
+          "index": 1.449044,
+          "dopant": "GeO2",
+          "wt_percent": 6.237,
+          "v_longitudinal_m_s": 5779.8
+        },
+        {
+          "material_id": "prof_E003_1_15r_L02",
+          "delta_n": 0.004009,
+          "index": 1.448009,
+          "dopant": "GeO2",
+          "wt_percent": 4.958,
+          "v_longitudinal_m_s": 5815.6
+        },
+        {
+          "material_id": "prof_E003_1_15r_L03",
+          "delta_n": 0.00472,
+          "index": 1.44872,
+          "dopant": "GeO2",
+          "wt_percent": 5.837,
+          "v_longitudinal_m_s": 5791.0
+        },
+        {
+          "material_id": "prof_E003_1_15r_L04",
+          "delta_n": 0.005173,
+          "index": 1.449173,
+          "dopant": "GeO2",
+          "wt_percent": 6.397,
+          "v_longitudinal_m_s": 5775.4
+        },
+        {
+          "material_id": "prof_E003_1_15r_L05",
+          "delta_n": 0.004545,
+          "index": 1.448545,
+          "dopant": "GeO2",
+          "wt_percent": 5.62,
+          "v_longitudinal_m_s": 5797.1
+        },
+        {
+          "material_id": "prof_E003_1_15r_L06",
+          "delta_n": 0.003727,
+          "index": 1.447727,
+          "dopant": "GeO2",
+          "wt_percent": 4.61,
+          "v_longitudinal_m_s": 5825.4
+        },
+        {
+          "material_id": "prof_E003_1_15r_L07",
+          "delta_n": 0.002822,
+          "index": 1.446822,
+          "dopant": "GeO2",
+          "wt_percent": 3.49,
+          "v_longitudinal_m_s": 5856.7
+        },
+        {
+          "material_id": "prof_E003_1_15r_L08",
+          "delta_n": 0.001958,
+          "index": 1.445958,
+          "dopant": "GeO2",
+          "wt_percent": 2.421,
+          "v_longitudinal_m_s": 5886.6
+        },
+        {
+          "material_id": "prof_E003_1_15r_L09",
+          "delta_n": 0.001388,
+          "index": 1.445388,
+          "dopant": "GeO2",
+          "wt_percent": 1.717,
+          "v_longitudinal_m_s": 5906.3
+        },
+        {
+          "material_id": "prof_E003_1_15r_L10",
+          "delta_n": 0.001014,
+          "index": 1.445014,
+          "dopant": "GeO2",
+          "wt_percent": 1.254,
+          "v_longitudinal_m_s": 5919.3
+        },
+        {
+          "material_id": "prof_E003_1_15r_L11",
+          "delta_n": 0.000707,
+          "index": 1.444707,
+          "dopant": "GeO2",
+          "wt_percent": 0.875,
+          "v_longitudinal_m_s": 5929.9
+        },
+        {
+          "material_id": "prof_E003_1_15r_L12",
+          "delta_n": 0.000235,
+          "index": 1.444235,
+          "dopant": "GeO2",
+          "wt_percent": 0.29,
+          "v_longitudinal_m_s": 5946.2
+        },
+        {
+          "material_id": "prof_E003_1_15r_L13",
+          "delta_n": -0.000114,
+          "index": 1.443886,
+          "dopant": "F",
+          "wt_percent": 0.025,
+          "v_longitudinal_m_s": 5948.9
+        },
+        {
+          "material_id": "prof_E003_1_15r_L14",
+          "delta_n": 0.0,
+          "index": 1.444,
+          "dopant": "GeO2",
+          "wt_percent": 0.0,
+          "v_longitudinal_m_s": 5954.4
+        }
+      ],
+      "layers": [
+        [
+          "Core",
+          0.3652
+        ],
+        [
+          "Ring 1",
+          0.6782
+        ],
+        [
+          "Ring 2",
+          1.3043
+        ],
+        [
+          "Ring 3",
+          1.5129
+        ],
+        [
+          "Ring 4",
+          2.139
+        ],
+        [
+          "Ring 5",
+          2.3477
+        ],
+        [
+          "Ring 6",
+          2.5563
+        ],
+        [
+          "Ring 7",
+          2.765
+        ],
+        [
+          "Ring 8",
+          3.078
+        ],
+        [
+          "Ring 9",
+          3.9128
+        ],
+        [
+          "Ring 10",
+          7.669
+        ],
+        [
+          "Ring 11",
+          8.3994
+        ],
+        [
+          "Ring 12",
+          8.7124
+        ],
+        [
+          "Ring 13",
+          9.3907
+        ],
+        [
+          "Cladding",
+          62.5
+        ]
+      ]
+    }
+  },
+  "experiments": {
+    "rings_12": {
+      "run_id": "run_73e4873a46",
+      "status": "done",
+      "error": null,
+      "summary": {
+        "geometry_name": "E003_1 measured (12 rings)",
+        "outer_radius_um": 62.5,
+        "domain_radius_um": 33.0,
+        "wavelength_nm": 1550.0,
+        "em_mode_count": 20,
+        "acoustic_mode_count": 60,
+        "peak_gain_total": 0.217177962,
+        "peak_gain_pe": 0.217288524,
+        "peak_gain_mb": 1.4e-08,
+        "dominant_acoustic_frequency_ghz": 10.825812,
+        "q_ac_per_m": 11716947.845840516,
+        "mesh_radial_resolution": 120,
+        "mesh_interface_element_um": 0.3125,
+        "pump_n_eff": 1.4452279,
+        "solve_outer_radius_um": 25.0
+      },
+      "warnings": [
+        "The requested mesh exceeded NumBAT's node limit and was coarsened 1x (interface element now ~0.3125 um). Treat mesh-convergence results accordingly.",
+        "Solved with the stack truncated at r = 25 um (geometry outer radius 62.5 um). Check sensitivity by sweeping solve_cladding_radius_um."
+      ],
+      "em_neff": [
+        1.44522788,
+        1.44522788,
+        1.44370225,
+        1.44370097,
+        1.44370079,
+        1.44370079
+      ],
+      "acoustic_scan": {
+        "mode": "centred",
+        "band_ghz": [
+          10.719673,
+          11.103773
+        ],
+        "windows": [
+          {
+            "shift_ghz": 10.826402,
+            "min_ghz": 10.824328,
+            "max_ghz": 10.828569,
+            "peak_gain": 0.2171779622068566,
+            "peak_frequency_ghz": 10.825812
+          },
+          {
+            "shift_ghz": 10.830218,
+            "min_ghz": 10.828045,
+            "max_ghz": 10.832338,
+            "peak_gain": 3.2409308211960966e-05,
+            "peak_frequency_ghz": 10.82974
+          },
+          {
+            "shift_ghz": 10.822586,
+            "min_ghz": 10.820317,
+            "max_ghz": 10.824825,
+            "peak_gain": 0.0003252937062148334,
+            "peak_frequency_ghz": 10.8244
+          },
+          {
+            "shift_ghz": 10.834034,
+            "min_ghz": 10.831834,
+            "max_ghz": 10.836277,
+            "peak_gain": 1.8233517638163727e-05,
+            "peak_frequency_ghz": 10.832214
+          },
+          {
+            "shift_ghz": 10.818769,
+            "min_ghz": 10.816543,
+            "max_ghz": 10.820946,
+            "peak_gain": 1.4054577415267626e-05,
+            "peak_frequency_ghz": 10.820302
+          },
+          {
+            "shift_ghz": 10.83785,
+            "min_ghz": 10.835803,
+            "max_ghz": 10.839947,
+            "peak_gain": 2.8452534427567684e-06,
+            "peak_frequency_ghz": 10.838054
+          },
+          {
+            "shift_ghz": 10.814953,
+            "min_ghz": 10.812866,
+            "max_ghz": 10.81714,
+            "peak_gain": 1.0665738939700424e-05,
+            "peak_frequency_ghz": 10.81536
+          }
+        ],
+        "band_covered": true,
+        "prescan": {
+          "resolution": 35,
+          "peak_frequency_hz": 10826353273.236717,
+          "peak_frequency_ghz": 10.826353,
+          "peak_gain": 0.1914496299996661,
+          "band_covered": false,
+          "windows": 24,
+          "fine_center_ghz": 10.826402
+        }
+      },
+      "top_acoustic": [
+        {
+          "frequency_ghz": 10.825812,
+          "gain_total": 0.217177962,
+          "gain_pe": 0.217288524,
+          "gain_mb": 1.4e-08
+        },
+        {
+          "frequency_ghz": 10.825747,
+          "gain_total": 0.120241024,
+          "gain_pe": 0.120171609,
+          "gain_mb": 1e-08
+        },
+        {
+          "frequency_ghz": 10.825778,
+          "gain_total": 0.009813736,
+          "gain_pe": 0.009819583,
+          "gain_mb": 1e-09
+        },
+        {
+          "frequency_ghz": 10.825845,
+          "gain_total": 0.007126048,
+          "gain_pe": 0.007136251,
+          "gain_mb": 4e-09
+        },
+        {
+          "frequency_ghz": 10.825712,
+          "gain_total": 0.005374165,
+          "gain_pe": 0.005368162,
+          "gain_mb": 2e-09
+        }
+      ]
+    },
+    "rings_8": {
+      "run_id": "run_7adaa25a47",
+      "status": "done",
+      "error": null,
+      "summary": {
+        "geometry_name": "E003_1 measured (8 rings)",
+        "outer_radius_um": 62.5,
+        "domain_radius_um": 33.0,
+        "wavelength_nm": 1550.0,
+        "em_mode_count": 20,
+        "acoustic_mode_count": 60,
+        "peak_gain_total": 0.188913864,
+        "peak_gain_pe": 0.188918144,
+        "peak_gain_mb": 0.0,
+        "dominant_acoustic_frequency_ghz": 10.826044,
+        "q_ac_per_m": 11716835.239293093,
+        "mesh_radial_resolution": 120,
+        "mesh_interface_element_um": 0.3125,
+        "pump_n_eff": 1.445214,
+        "solve_outer_radius_um": 25.0
+      },
+      "warnings": [
+        "The requested mesh exceeded NumBAT's node limit and was coarsened 1x (interface element now ~0.3125 um). Treat mesh-convergence results accordingly.",
+        "Solved with the stack truncated at r = 25 um (geometry outer radius 62.5 um). Check sensitivity by sweeping solve_cladding_radius_um."
+      ],
+      "em_neff": [
+        1.44521399,
+        1.44521399,
+        1.44370549,
+        1.44370419,
+        1.44370404,
+        1.44370404
+      ],
+      "acoustic_scan": {
+        "mode": "centred",
+        "band_ghz": [
+          10.736219,
+          11.103667
+        ],
+        "windows": [
+          {
+            "shift_ghz": 10.826573,
+            "min_ghz": 10.824321,
+            "max_ghz": 10.82881,
+            "peak_gain": 0.1889138643787969,
+            "peak_frequency_ghz": 10.826044
+          },
+          {
+            "shift_ghz": 10.830614,
+            "min_ghz": 10.828426,
+            "max_ghz": 10.832883,
+            "peak_gain": 0.0007563134468507719,
+            "peak_frequency_ghz": 10.82864
+          },
+          {
+            "shift_ghz": 10.822533,
+            "min_ghz": 10.820449,
+            "max_ghz": 10.824767,
+            "peak_gain": 0.0004560752896562257,
+            "peak_frequency_ghz": 10.824221
+          },
+          {
+            "shift_ghz": 10.834654,
+            "min_ghz": 10.832528,
+            "max_ghz": 10.83691,
+            "peak_gain": 5.7560211608625985e-05,
+            "peak_frequency_ghz": 10.833016
+          },
+          {
+            "shift_ghz": 10.818493,
+            "min_ghz": 10.816377,
+            "max_ghz": 10.820557,
+            "peak_gain": 3.6609771808434696e-05,
+            "peak_frequency_ghz": 10.817672
+          },
+          {
+            "shift_ghz": 10.838694,
+            "min_ghz": 10.836623,
+            "max_ghz": 10.840774,
+            "peak_gain": 1.4181083450939049e-05,
+            "peak_frequency_ghz": 10.837327
+          },
+          {
+            "shift_ghz": 10.814453,
+            "min_ghz": 10.812277,
+            "max_ghz": 10.816546,
+            "peak_gain": 1.81449404834187e-05,
+            "peak_frequency_ghz": 10.812949
+          }
+        ],
+        "band_covered": true,
+        "prescan": {
+          "resolution": 35,
+          "peak_frequency_hz": 10826520616.594042,
+          "peak_frequency_ghz": 10.826521,
+          "peak_gain": 0.25798537618373923,
+          "band_covered": false,
+          "windows": 24,
+          "fine_center_ghz": 10.826573
+        }
+      },
+      "top_acoustic": [
+        {
+          "frequency_ghz": 10.826044,
+          "gain_total": 0.188913864,
+          "gain_pe": 0.188918144,
+          "gain_mb": 0.0
+        },
+        {
+          "frequency_ghz": 10.826037,
+          "gain_total": 0.062988104,
+          "gain_pe": 0.062980655,
+          "gain_mb": 0.0
+        },
+        {
+          "frequency_ghz": 10.826013,
+          "gain_total": 0.027937857,
+          "gain_pe": 0.027929654,
+          "gain_mb": 1e-09
+        },
+        {
+          "frequency_ghz": 10.825714,
+          "gain_total": 0.020640539,
+          "gain_pe": 0.020614612,
+          "gain_mb": 8e-09
+        },
+        {
+          "frequency_ghz": 10.825611,
+          "gain_total": 0.013358335,
+          "gain_pe": 0.01333481,
+          "gain_mb": 1e-08
+        }
+      ]
+    },
+    "rings_15": {
+      "run_id": "run_61d859a7d7",
+      "status": "done",
+      "error": null,
+      "summary": {
+        "geometry_name": "E003_1 measured (15 rings)",
+        "outer_radius_um": 62.5,
+        "domain_radius_um": 33.0,
+        "wavelength_nm": 1550.0,
+        "em_mode_count": 20,
+        "acoustic_mode_count": 60,
+        "peak_gain_total": 0.36818385,
+        "peak_gain_pe": 0.368875254,
+        "peak_gain_mb": 3.24e-07,
+        "dominant_acoustic_frequency_ghz": 10.825849,
+        "q_ac_per_m": 11716973.484467609,
+        "mesh_radial_resolution": 120,
+        "mesh_interface_element_um": 0.3125,
+        "pump_n_eff": 1.445231,
+        "solve_outer_radius_um": 25.0
+      },
+      "warnings": [
+        "The requested mesh exceeded NumBAT's node limit and was coarsened 1x (interface element now ~0.3125 um). Treat mesh-convergence results accordingly.",
+        "Solved with the stack truncated at r = 25 um (geometry outer radius 62.5 um). Check sensitivity by sweeping solve_cladding_radius_um."
+      ],
+      "em_neff": [
+        1.44523104,
+        1.44523104,
+        1.44370248,
+        1.4437012,
+        1.44370102,
+        1.44370101
+      ],
+      "acoustic_scan": {
+        "mode": "centred",
+        "band_ghz": [
+          10.719696,
+          11.103798
+        ],
+        "windows": [
+          {
+            "shift_ghz": 10.826364,
+            "min_ghz": 10.824205,
+            "max_ghz": 10.82849,
+            "peak_gain": 0.3681838497272084,
+            "peak_frequency_ghz": 10.825849
+          },
+          {
+            "shift_ghz": 10.83022,
+            "min_ghz": 10.828005,
+            "max_ghz": 10.832235,
+            "peak_gain": 3.548496426030599e-05,
+            "peak_frequency_ghz": 10.828387
+          },
+          {
+            "shift_ghz": 10.822508,
+            "min_ghz": 10.820402,
+            "max_ghz": 10.824621,
+            "peak_gain": 5.533806773305189e-06,
+            "peak_frequency_ghz": 10.823764
+          },
+          {
+            "shift_ghz": 10.834077,
+            "min_ghz": 10.831978,
+            "max_ghz": 10.836158,
+            "peak_gain": 6.693479634704047e-06,
+            "peak_frequency_ghz": 10.831978
+          },
+          {
+            "shift_ghz": 10.818651,
+            "min_ghz": 10.816414,
+            "max_ghz": 10.82086,
+            "peak_gain": 5.019963248204844e-06,
+            "peak_frequency_ghz": 10.82066
+          },
+          {
+            "shift_ghz": 10.837933,
+            "min_ghz": 10.835745,
+            "max_ghz": 10.840001,
+            "peak_gain": 1.9806393333547908e-06,
+            "peak_frequency_ghz": 10.837557
+          },
+          {
+            "shift_ghz": 10.814795,
+            "min_ghz": 10.812555,
+            "max_ghz": 10.81698,
+            "peak_gain": 1.8865905688022556e-07,
+            "peak_frequency_ghz": 10.81698
+          }
+        ],
+        "band_covered": true,
+        "prescan": {
+          "resolution": 35,
+          "peak_frequency_hz": 10826315514.493362,
+          "peak_frequency_ghz": 10.826316,
+          "peak_gain": 0.3467544711430343,
+          "band_covered": false,
+          "windows": 24,
+          "fine_center_ghz": 10.826364
+        }
+      },
+      "top_acoustic": [
+        {
+          "frequency_ghz": 10.825849,
+          "gain_total": 0.36818385,
+          "gain_pe": 0.368875254,
+          "gain_mb": 3.24e-07
+        },
+        {
+          "frequency_ghz": 10.825991,
+          "gain_total": 0.004334054,
+          "gain_pe": 0.004291481,
+          "gain_mb": 1.05e-07
+        },
+        {
+          "frequency_ghz": 10.825905,
+          "gain_total": 0.00031314,
+          "gain_pe": 0.000312521,
+          "gain_mb": 0.0
+        },
+        {
+          "frequency_ghz": 10.826047,
+          "gain_total": 0.00027438,
+          "gain_pe": 0.000270614,
+          "gain_mb": 1.3e-08
+        },
+        {
+          "frequency_ghz": 10.827126,
+          "gain_total": 5.2896e-05,
+          "gain_pe": 4.7561e-05,
+          "gain_mb": 1.42e-07
+        }
+      ]
+    },
+    "G_I_seconds": 16694.8,
+    "H_truncation": {
+      "status": "done",
+      "seconds": 4146.2,
+      "rows": [
+        {
+          "run_id": "run_ea46b7b09c",
+          "solve_cladding_radius": 20,
+          "geometry_name": "E003_1 measured (12 rings)",
+          "outer_radius_um": 62.5,
+          "domain_radius_um": 28.0,
+          "wavelength_nm": 1550.0,
+          "em_mode_count": 20,
+          "acoustic_mode_count": 60,
+          "peak_gain_total": 0.302769352,
+          "peak_gain_pe": 0.302796062,
+          "peak_gain_mb": 1e-09,
+          "dominant_acoustic_frequency_ghz": 10.825506,
+          "q_ac_per_m": 11716952.242482943,
+          "mesh_radial_resolution": 120,
+          "mesh_interface_element_um": 0.2083,
+          "pump_n_eff": 1.4452284,
+          "solve_outer_radius_um": 20.0
+        },
+        {
+          "run_id": "run_037a49bf03",
+          "solve_cladding_radius": 25,
+          "geometry_name": "E003_1 measured (12 rings)",
+          "outer_radius_um": 62.5,
+          "domain_radius_um": 33.0,
+          "wavelength_nm": 1550.0,
+          "em_mode_count": 20,
+          "acoustic_mode_count": 60,
+          "peak_gain_total": 0.217177962,
+          "peak_gain_pe": 0.217288524,
+          "peak_gain_mb": 1.4e-08,
+          "dominant_acoustic_frequency_ghz": 10.825812,
+          "q_ac_per_m": 11716947.845840516,
+          "mesh_radial_resolution": 120,
+          "mesh_interface_element_um": 0.3125,
+          "pump_n_eff": 1.4452279,
+          "solve_outer_radius_um": 25.0
+        },
+        {
+          "run_id": "run_89202868a7",
+          "solve_cladding_radius": 35,
+          "geometry_name": "E003_1 measured (12 rings)",
+          "outer_radius_um": 62.5,
+          "domain_radius_um": 43.0,
+          "wavelength_nm": 1550.0,
+          "em_mode_count": 20,
+          "acoustic_mode_count": 60,
+          "peak_gain_total": 0.232025649,
+          "peak_gain_pe": 0.232085918,
+          "peak_gain_mb": 4e-09,
+          "dominant_acoustic_frequency_ghz": 10.825901,
+          "q_ac_per_m": 11716928.491644945,
+          "mesh_radial_resolution": 120,
+          "mesh_interface_element_um": 0.4688,
+          "pump_n_eff": 1.4452255,
+          "solve_outer_radius_um": 35.0
+        }
+      ],
+      "convergence": null,
+      "errors": {}
+    },
+    "J_convergence": {
+      "status": "done",
+      "seconds": 3688.2,
+      "rows": [
+        {
+          "run_id": "run_b345e70385",
+          "radial_resolution": 120,
+          "geometry_name": "E003_1 measured (12 rings)",
+          "outer_radius_um": 62.5,
+          "domain_radius_um": 33.0,
+          "wavelength_nm": 1550.0,
+          "em_mode_count": 20,
+          "acoustic_mode_count": 60,
+          "peak_gain_total": 0.217177962,
+          "peak_gain_pe": 0.217288524,
+          "peak_gain_mb": 1.4e-08,
+          "dominant_acoustic_frequency_ghz": 10.825812,
+          "q_ac_per_m": 11716947.845840516,
+          "mesh_radial_resolution": 120,
+          "mesh_interface_element_um": 0.3125,
+          "pump_n_eff": 1.4452279,
+          "solve_outer_radius_um": 25.0
+        },
+        {
+          "run_id": "run_ffd9670557",
+          "radial_resolution": 180,
+          "geometry_name": "E003_1 measured (12 rings)",
+          "outer_radius_um": 62.5,
+          "domain_radius_um": 33.0,
+          "wavelength_nm": 1550.0,
+          "em_mode_count": 20,
+          "acoustic_mode_count": 60,
+          "peak_gain_total": 0.255433735,
+          "peak_gain_pe": 0.255523819,
+          "peak_gain_mb": 8e-09,
+          "dominant_acoustic_frequency_ghz": 10.8258,
+          "q_ac_per_m": 11716947.84586012,
+          "mesh_radial_resolution": 180,
+          "mesh_interface_element_um": 0.3125,
+          "pump_n_eff": 1.4452279,
+          "solve_outer_radius_um": 25.0
+        },
+        {
+          "run_id": "run_6f64e303bf",
+          "radial_resolution": 240,
+          "geometry_name": "E003_1 measured (12 rings)",
+          "outer_radius_um": 62.5,
+          "domain_radius_um": 33.0,
+          "wavelength_nm": 1550.0,
+          "em_mode_count": 20,
+          "acoustic_mode_count": 60,
+          "peak_gain_total": 0.333496928,
+          "peak_gain_pe": 0.333531,
+          "peak_gain_mb": 1e-09,
+          "dominant_acoustic_frequency_ghz": 10.825734,
+          "q_ac_per_m": 11716945.450545823,
+          "mesh_radial_resolution": 240,
+          "mesh_interface_element_um": 0.3516,
+          "pump_n_eff": 1.4452276,
+          "solve_outer_radius_um": 25.0
+        }
+      ],
+      "convergence": {
+        "status": "not_converged",
+        "recommended_resolution": null,
+        "steps": [
+          {
+            "from_resolution": 120,
+            "to_resolution": 180,
+            "frequency_change": 1.1084618873556399e-06,
+            "gain_change": 0.17614942440614667
+          },
+          {
+            "from_resolution": 180,
+            "to_resolution": 240,
+            "frequency_change": 6.096547137261654e-06,
+            "gain_change": 0.30561034939257353
+          }
+        ],
+        "message": "Not converged: the finest step still changes frequency by 0.00% and gain by 30.56%. Increase radial resolution (or check mode selection) before trusting results.",
+        "tolerances": {
+          "frequency": 0.005,
+          "gain": 0.05
+        }
+      },
+      "errors": {}
+    }
+  },
+  "finished": "2026-11-29 19:52:59"
+}

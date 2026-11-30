@@ -5,6 +5,7 @@ import { EmptyState } from "../components/common/EmptyState";
 import { Panel } from "../components/common/Panel";
 import { AppShell, type SectionId } from "../components/layout/AppShell";
 import { CircularFiberStudio } from "../features/geometry/CircularFiberStudio";
+import { ProfileImport } from "../features/geometry/ProfileImport";
 import { MaterialLibrary } from "../features/materials/MaterialLibrary";
 import { ProjectManager } from "../features/projects/ProjectManager";
 import { ResultsViewer } from "../features/results/ResultsViewer";
@@ -350,14 +351,22 @@ export default function App() {
         );
       case "geometry":
         return (
-          <CircularFiberStudio
-            geometry={geometry}
-            materials={materials}
-            presets={presets}
-            validation={validation}
-            onSelectPreset={applyPreset}
-            onUpdateGeometry={setGeometry}
-          />
+          <div className="space-y-5">
+            <CircularFiberStudio
+              geometry={geometry}
+              materials={materials}
+              presets={presets}
+              validation={validation}
+              onSelectPreset={applyPreset}
+              onUpdateGeometry={setGeometry}
+            />
+            <ProfileImport
+              onUseGeometry={(imported) => {
+                setGeometry(imported);
+                refreshWorkspace().catch((error: Error) => console.error(error));
+              }}
+            />
+          </div>
         );
       case "simulation":
         return <SimulationSetup simulation={simulation} onChange={setSimulation} onSmartDefaults={applySmartDefaults} />;

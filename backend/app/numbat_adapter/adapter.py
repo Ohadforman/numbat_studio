@@ -22,7 +22,7 @@ def install_studio_materials(target_dir: Path | None = None) -> list[str]:
     if not target.is_dir():
         return []
     installed = []
-    for source in sorted(STUDIO_MATERIALS_DIR.glob("*.json")):
+    for source in sorted(STUDIO_MATERIALS_DIR.rglob("*.json")):
         destination = target / source.name
         if not destination.exists() or destination.read_bytes() != source.read_bytes():
             shutil.copyfile(source, destination)

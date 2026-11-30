@@ -5,6 +5,8 @@ import ast
 import json
 import re
 
+import numpy as np
+
 import pytest
 
 from app.numbat_adapter.adapter import STUDIO_MATERIALS_DIR, install_studio_materials
@@ -64,7 +66,7 @@ def test_fluorine_silica_has_lower_index_and_velocity_than_silica():
 
 def test_install_studio_materials_copies_and_is_idempotent(tmp_path):
     first = install_studio_materials(tmp_path)
-    assert sorted(first) == sorted(p.name for p in STUDIO_MATERIALS_DIR.glob("*.json"))
+    assert sorted(first) == sorted(p.name for p in STUDIO_MATERIALS_DIR.rglob("*.json"))
     assert install_studio_materials(tmp_path) == []
 
 
@@ -171,6 +173,40 @@ def test_acoustic_scan_finds_mode_outside_first_window(simulation):
     assert len(scan["windows"]) >= 2
     assert scan["windows"][0]["peak_gain"] < 0.8
 
+    # centred refinement: start 3 MHz below the mode, alternate +/- windows
+    boxc, scanc = _scan_acoustic_band(Wguide(), Integration, Materials(), plan, None, None, q, simulation, center_hz=f_guided - 12e6, max_windows=5)
+    assert scanc["mode"] == "centred" and scanc["band_covered"]
+    assert np.max(np.abs(boxc.gain_total_all())) == 0.8
+    shifts = [w["shift_ghz"] for w in scanc["windows"]]
+    assert shifts[1] > shifts[0] > shifts[2]  # +step then -step
+
     single = simulation.model_copy(update={"advanced": {"ac_scan_max_windows": 1}})
     box1, scan1 = _scan_acoustic_band(Wguide(), Integration, Materials(), plan, None, None, q, single)
     assert len(scan1["windows"]) == 1 and not scan1["band_covered"]
+
+
+def test_onion_template_radii_match_geometry(simulation):
+    """NumBAT's general onion template uses rad_k = (a1+..+a_k)/2; the plan must
+    reproduce the requested radii under that convention and fill all 15 slots."""
+    from app.schemas.geometry import FiberGeometry
+
+    radii = [2.0, 3.0, 5.0, 9.0, 62.5]
+    geometry = FiberGeometry(
+        name="five",
+        layers=[{"id": f"l{i}", "name": f"L{i}", "material_id": "silica_fused" if i else "germania_doped_silica", "radius_um": r} for i, r in enumerate(radii)],
+    )
+    plan = plan_structure(geometry, simulation)
+    assert plan["shape"] == "onion"
+    keys = ["inc_a_x"] + [f"inc_{c}_x" for c in "bcdefghijklmno"]
+    assert all(k in plan["dims"] for k in keys)  # no 100 nm default shells
+    cumulative = np.cumsum([plan["dims"][k] for k in keys]) / 2 / 1000  # template convention, um
+    for r in radii:
+        assert np.min(np.abs(cumulative - r)) < 1e-9
+    assert cumulative[-1] == pytest.approx(62.5)
+    # spare slots are sub-rings of the core material
+    assert plan["materials"]["material_a"] == plan["materials"]["material_k"] == "SiO2GeO2_smf28"
+
+
+def test_onion2_keeps_thickness_convention(geometry, simulation):
+    plan = plan_structure(geometry, simulation)
+    assert plan["dims"]["inc_a_x"] / 2 + plan["dims"]["inc_b_x"] == pytest.approx(62500)

@@ -103,7 +103,10 @@ def mesh_parameters(geometry: FiberGeometry, simulation: SimulationConfig, domai
     lc_bkg = min(max(12.0 / resolution, 0.01), 0.2)
     radii = [layer.radius_um for layer in geometry.layers]
     features = [2 * radii[0]] + [outer - inner for inner, outer in zip(radii, radii[1:])]
-    smallest_feature_um = max(min(features), 1e-3)
+    # Floor at 2.5 um: a staircased measured profile has rings ~0.2 um thick,
+    # and sizing elements from those would explode the mesh without
+    # improving the (much smoother) fields.
+    smallest_feature_um = max(min(features), 2.5)
     elements_across_feature = max(resolution / 10.0, 4.0)
     interface_size_um = smallest_feature_um / elements_across_feature
     background_size_um = lc_bkg * domain_width_um
@@ -158,7 +161,12 @@ def n_eff_guess(layer_indices: list[float], simulation: SimulationConfig) -> flo
         return float(override)
     distinct = sorted({round(n, 6) for n in layer_indices}, reverse=True)
     if len(distinct) >= 2:
-        return 0.5 * (distinct[0] + distinct[1])
+        # Between the peak index and the outermost (cladding) layer: for a
+        # step fibre this is the core/cladding midpoint; for a multi-ring
+        # measured profile it stays below the fundamental, not between two rings.
+        outer = layer_indices[-1]
+        lower = outer if outer < distinct[0] else distinct[1]
+        return 0.5 * (distinct[0] + lower)
     return distinct[0] - 0.01  # single rod in air: strongly guiding
 
 
@@ -174,15 +182,32 @@ def plan_structure(geometry: FiberGeometry, simulation: SimulationConfig) -> dic
     domain_radius_um = _effective_domain_radius_um(geometry, simulation, truncated=geometry.layers[-1].radius_um < requested_outer_um)
     domain_nm = domain_radius_um * 2000
     mesh = mesh_parameters(geometry, simulation, domain_radius_um * 2)
-    dims: dict[str, float] = {"inc_a_x": layers[0].radius_um * 2000}  # diameter of the core [nm]
-    materials = {"material_bkg": MATERIAL_ID_MAP["air"], "material_a": MATERIAL_ID_MAP.get(layers[0].material_id, layers[0].material_id)}
     suffixes = "bcdefghijklmno"
-    previous_radius = layers[0].radius_um
-    for index, layer in enumerate(layers[1:]):
-        suffix = suffixes[index]
-        materials[f"material_{suffix}"] = MATERIAL_ID_MAP.get(layer.material_id, layer.material_id)
-        dims[f"inc_{suffix}_x"] = (layer.radius_um - previous_radius) * 1000  # annular thickness [nm]
-        previous_radius = layer.radius_um
+    names = [MATERIAL_ID_MAP.get(layer.material_id, layer.material_id) for layer in layers]
+    radii = [layer.radius_um for layer in layers]
+    if shape == "onion":
+        # NumBAT's general 'onion' template (4-15 rings) computes
+        #   rad_k = (a1 + ... + a_k) / 2
+        # so every ring parameter after the first acts as a DIAMETER increment,
+        # unlike onion2/onion3 where it is the ring thickness. Passing the
+        # thickness here (as before) made every ring half as thick as intended.
+        # Unused slots default to 100 nm vacuum shells, which also bloat the
+        # mesh, so we always fill all 15 slots by splitting the innermost layer
+        # into identical sub-rings (tiny circles: negligible mesh cost).
+        spare = 15 - len(radii)
+        core_radius = radii[0]
+        sub = [core_radius * (k + 1) / (spare + 1) for k in range(spare + 1)]
+        radii = sub + radii[1:]
+        names = [names[0]] * (spare + 1) + names[1:]
+        ring_factor = 2.0
+    else:
+        ring_factor = 1.0
+    dims: dict[str, float] = {"inc_a_x": radii[0] * 2000}  # diameter of the innermost circle [nm]
+    materials = {"material_bkg": MATERIAL_ID_MAP["air"], "material_a": names[0]}
+    for index in range(1, len(radii)):
+        suffix = suffixes[index - 1]
+        materials[f"material_{suffix}"] = names[index]
+        dims[f"inc_{suffix}_x"] = (radii[index] - radii[index - 1]) * 1000 * ring_factor  # thickness (x2 for 'onion') [nm]
     mesh_kwargs = {"lc_bkg": mesh["lc_bkg"], "lc_refine_2": mesh["lc_refine"]}
     if shape == "circular":
         mesh_kwargs["lc_refine_1"] = mesh["lc_refine"]
@@ -414,7 +439,19 @@ def _peak_gain(gain_box: Any) -> tuple[float, float]:
     return float(gains[index]), float(freqs[index])
 
 
-def _scan_acoustic_band(wguide: Any, integration: Any, materials_module: Any, plan: dict[str, Any], sim_em: Any, sim_stokes: Any, q_ac: float, simulation: SimulationConfig) -> tuple[Any, dict[str, Any]]:
+def _scan_acoustic_band(
+    wguide: Any,
+    integration: Any,
+    materials_module: Any,
+    plan: dict[str, Any],
+    sim_em: Any,
+    sim_stokes: Any,
+    q_ac: float,
+    simulation: SimulationConfig,
+    *,
+    center_hz: float | None = None,
+    max_windows: int | None = None,
+) -> tuple[Any, dict[str, Any]]:
     """Find the strongest SBS acoustic mode by tiling the guided-acoustic band.
 
     A core-guided acoustic mode has a phase velocity between the slowest layer
@@ -430,13 +467,16 @@ def _scan_acoustic_band(wguide: Any, integration: Any, materials_module: Any, pl
     velocities = [float(materials_module.make_material(name).Vac_longitudinal()) for key, name in plan["materials"].items() if key != "material_bkg"]
     f_lo = abs(q_ac) * min(velocities) / (2 * math.pi)
     f_hi = abs(q_ac) * velocities[-1] / (2 * math.pi)
-    max_windows = max(1, int(simulation.advanced.get("ac_scan_max_windows", 8)))
+    if max_windows is None:
+        max_windows = int(simulation.advanced.get("ac_scan_max_windows", 8))
+    max_windows = max(1, max_windows)
     fixed_q = simulation.advanced.get("fixed_q", 1000)
     windows: list[dict[str, Any]] = []
     best_box = None
     best_gain = -1.0
-    shift = f_lo
-    for _ in range(max_windows):
+    shift = center_hz if center_hz is not None else f_lo
+    offsets: list[float] = []
+    for window_index in range(max_windows):
         sim_ac = wguide.calc_AC_modes(simulation.acoustic_modes, q_ac, EM_sim=sim_em, shift_Hz=shift)
         box = integration.get_gains_and_qs(
             sim_em,
@@ -462,20 +502,101 @@ def _scan_acoustic_band(wguide: Any, integration: Any, materials_module: Any, pl
         print(f"Acoustic window {len(windows)}: shift {shift*1e-9:.4f} GHz, modes {windows[-1]['min_ghz']}-{windows[-1]['max_ghz']} GHz, peak gain {peak_gain:.4g} at {peak_freq*1e-9:.4f} GHz")
         if peak_gain > best_gain:
             best_gain, best_box = peak_gain, box
-        if not len(freqs) or f_hi <= f_lo:
+        if not len(freqs):
+            break
+        span = float(freqs.max()) - float(freqs.min())
+        if span <= 0:
+            break
+        if center_hz is not None:
+            # Centred refinement: alternate above/below the predicted frequency.
+            if window_index == 0:
+                step = 0.9 * span
+                offsets = [sign * k * step for k in range(1, max_windows) for sign in (+1, -1)]
+            if window_index >= len(offsets):
+                break
+            shift = center_hz + offsets[window_index]
+            continue
+        if f_hi <= f_lo:
             break
         top = float(freqs.max())
-        span = top - float(freqs.min())
-        if top >= f_hi or span <= 0:
+        if top >= f_hi:
             break
         shift = top + 0.45 * span  # next window starts roughly where this one ended
     covered_to = max((w["max_ghz"] or 0) for w in windows)
     scan = {
+        "mode": "centred" if center_hz is not None else "band",
         "band_ghz": [round(f_lo * 1e-9, 6), round(f_hi * 1e-9, 6)],
         "windows": windows,
-        "band_covered": covered_to * 1e9 >= f_hi or f_hi <= f_lo,
+        # A centred refinement only needs to bracket the predicted mode.
+        "band_covered": True if center_hz is not None else (covered_to * 1e9 >= f_hi or f_hi <= f_lo),
     }
     return best_box, scan
+
+
+def _build_waveguide(nbapp: Any, shape: str, domain_nm: float, kwargs: dict[str, Any], plan: dict[str, Any]) -> Any:
+    for attempt in range(4):
+        try:
+            return nbapp.make_structure(shape, domain_nm, domain_nm, **kwargs)
+        except SystemExit:
+            # NumBAT exits when Gmsh produces more nodes than its Fortran limit
+            # (150k). Coarsen the interface refinement and retry.
+            if attempt == 3:
+                raise
+            for key in ("lc_refine_1", "lc_refine_2"):
+                if key in kwargs:
+                    kwargs[key] = max(1.0, kwargs[key] / 1.5)
+            plan["mesh"]["coarsened_retries"] = attempt + 1
+            plan["mesh"]["interface_element_um"] = round(plan["mesh"]["interface_element_um"] * 1.5, 4)
+            print(f"Mesh build failed (likely node limit); retrying with lc_refine = {kwargs.get('lc_refine_2'):.3f}")
+    raise RuntimeError("unreachable")
+
+
+def _coarse_prescan(nbapp: Any, materials_module: Any, integration: Any, geometry: FiberGeometry, simulation: SimulationConfig, neff_seed: float) -> dict[str, Any] | None:
+    """Locate the strongest acoustic mode on a coarse mesh.
+
+    On a fine mesh the cladding's acoustic spectrum is resolved so densely
+    that one shift-invert window spans only a few MHz, and scanning the whole
+    guided band (hundreds of MHz) would take hours. A coarse mesh has a much
+    sparser spectrum, so it can scan the whole band cheaply; validation on
+    SMF-28 showed the strong mode's frequency agrees between meshes to ~5
+    digits. The fine solve is then centred on that frequency.
+    Disable with advanced.ac_prescan = false.
+    """
+    # Aim for ~0.7 um interface elements: the density at which one 60-mode
+    # window spans tens of MHz (validated on SMF-28: R=120, 8.2 um core).
+    radii = [layer.radius_um for layer in solve_geometry(geometry, simulation).layers]
+    features = [2 * radii[0]] + [outer - inner for inner, outer in zip(radii, radii[1:])]
+    feature_um = max(min(features), 2.5)
+    adaptive = int(max(12, min(simulation.mesh.radial_resolution / 2, 10 * feature_um / 0.7)))
+    coarse_r = int(simulation.advanced.get("ac_prescan_resolution", adaptive))
+    if not simulation.advanced.get("ac_prescan", True) or simulation.mesh.radial_resolution <= coarse_r:
+        return None
+    try:
+        coarse = simulation.model_copy(update={"mesh": simulation.mesh.model_copy(update={"radial_resolution": coarse_r})})
+        shape, kwargs, plan = _build_structure_kwargs(materials_module, geometry, coarse)
+        wguide = _build_waveguide(nbapp, shape, plan["domain_nm"], kwargs, plan)
+        print(f"Coarse prescan (radial_resolution {coarse_r}) to locate the strongest acoustic mode")
+        sim_em = wguide.calc_EM_modes(simulation.em_modes, simulation.wavelength_nm, n_eff=neff_seed)
+        sim_stokes = sim_em.clone_as_backward_modes()
+        q_ac = float((sim_em.kz_EM(simulation.pump_mode) - sim_stokes.kz_EM(simulation.stokes_mode)).real)
+        box, scan = _scan_acoustic_band(
+            wguide, integration, materials_module, plan, sim_em, sim_stokes, q_ac, coarse,
+            max_windows=int(simulation.advanced.get("ac_prescan_windows", 24)),
+        )
+        peak_gain, peak_freq = _peak_gain(box)
+        print(f"Coarse prescan: strongest mode {peak_gain:.4g} at {peak_freq*1e-9:.5f} GHz (band covered: {scan['band_covered']})")
+        return {
+            "resolution": coarse_r,
+            "q_ac": abs(q_ac),
+            "peak_frequency_hz": peak_freq,
+            "peak_frequency_ghz": round(peak_freq * 1e-9, 6),
+            "peak_gain": peak_gain,
+            "band_covered": scan["band_covered"],
+            "windows": len(scan["windows"]),
+        }
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 - fall back to the plain band scan
+        print(f"Coarse prescan failed ({exc}); falling back to a band scan on the fine mesh")
+        return None
 
 
 def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: SimulationConfig, output_dir: Path) -> dict[str, Any]:
@@ -492,15 +613,26 @@ def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: Simulati
     nbapp = numbat.NumBATApp()
     nbapp.set_outprefix(simulation.project_name.replace(" ", "_"))
     nbapp.set_outdir(str(output_dir))
-    wguide = nbapp.make_structure(shape, domain_nm, domain_nm, **kwargs)
-
     material_indices = [float(_resolve_material(materials_module, material_id).refindex_n.real) for material_id in plan["layer_material_ids"]]
     neff_seed = n_eff_guess(material_indices, simulation)
+
+    prescan = _coarse_prescan(nbapp, materials_module, integration, geometry, simulation, neff_seed)
+    wguide = _build_waveguide(nbapp, shape, domain_nm, kwargs, plan)
     print(f"EM solver seeded at n_eff = {neff_seed:.6f} (layer indices {material_indices})")
     sim_em = wguide.calc_EM_modes(simulation.em_modes, simulation.wavelength_nm, n_eff=neff_seed)
     sim_stokes = sim_em.clone_as_backward_modes()
     q_ac = float((sim_em.kz_EM(simulation.pump_mode) - sim_stokes.kz_EM(simulation.stokes_mode)).real)
-    gain_box, acoustic_scan = _scan_acoustic_band(wguide, integration, materials_module, plan, sim_em, sim_stokes, q_ac, simulation)
+    if prescan and prescan.get("peak_frequency_hz"):
+        center = prescan["peak_frequency_hz"] * abs(q_ac) / prescan["q_ac"]
+        prescan["fine_center_ghz"] = round(center * 1e-9, 6)
+        print(f"Fine acoustic solve centred at {center*1e-9:.5f} GHz from the coarse prescan")
+        gain_box, acoustic_scan = _scan_acoustic_band(
+            wguide, integration, materials_module, plan, sim_em, sim_stokes, q_ac, simulation,
+            center_hz=center, max_windows=int(simulation.advanced.get("ac_refine_windows", 7)),
+        )
+    else:
+        gain_box, acoustic_scan = _scan_acoustic_band(wguide, integration, materials_module, plan, sim_em, sim_stokes, q_ac, simulation)
+    acoustic_scan["prescan"] = {k: v for k, v in (prescan or {}).items() if k != "q_ac"} or None
     sim_ac = gain_box.sim_AC
     output_options = _output_options(simulation)
     total_gains = np.abs(np.real(np.asarray(gain_box.gain_total_all(), dtype=complex)))
@@ -537,6 +669,11 @@ def _run_true_numbat(adapter: Any, geometry: FiberGeometry, simulation: Simulati
         )
 
     guidance_warnings: list[str] = []
+    if plan["mesh"].get("coarsened_retries"):
+        guidance_warnings.append(
+            f"The requested mesh exceeded NumBAT's node limit and was coarsened {plan['mesh']['coarsened_retries']}x "
+            f"(interface element now ~{plan['mesh']['interface_element_um']} um). Treat mesh-convergence results accordingly."
+        )
     if not acoustic_scan["band_covered"]:
         guidance_warnings.append(
             f"The acoustic scan covered up to {max((w['max_ghz'] or 0) for w in acoustic_scan['windows']):.4f} GHz of the guided band "

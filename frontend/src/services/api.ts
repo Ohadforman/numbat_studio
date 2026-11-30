@@ -9,6 +9,7 @@ import type {
   ResultPayload,
   RunRecord,
   LabRecord,
+  ProfileImportResponse,
   SimulationConfig,
   SweepDefinition,
 } from "../types/api";
@@ -38,6 +39,8 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  importProfile: (payload: { text: string; name: string; fiber_diameter_um: number; rings: number; cladding_index: number; velocity_scale: number; preform_radius?: number | null; write_materials?: boolean }) =>
+    request<ProfileImportResponse>("/api/geometry/import-profile", { method: "POST", body: JSON.stringify(payload) }),
   smartDefaults: (studyType: string, emphasis: string) =>
     request<SimulationConfig>("/api/simulation/smart-defaults", {
       method: "POST",
