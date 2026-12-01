@@ -1,6 +1,7 @@
 #!/bin/bash
 # Mac: create the reference results the station compares against, then run the self-test here.
 cd "$(dirname "$0")/.." || exit 1
+caffeinate -dimsu -w $$ &  # keep the Mac and its display awake until this script ends
 PY=".venv311/bin/python"
 export MPLBACKEND=Agg PYTHONUNBUFFERED=1
 {

@@ -2,6 +2,7 @@
 # Double-click in Finder: recalibrate the glass model (Nikles 1997, GeO2 in mol%) and then
 # run the full simulation-vs-papers validation. ~60-80 min on the MacBook.
 cd "$(dirname "$0")/.." || exit 1
+caffeinate -dimsu -w $$ &  # keep the Mac and its display awake until this script ends
 export MPLBACKEND=Agg PYTHONUNBUFFERED=1
 LOG=validation/calibration_validation_console.log
 {

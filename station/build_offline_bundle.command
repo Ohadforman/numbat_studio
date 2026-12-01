@@ -4,6 +4,7 @@
 # Copy the whole _station_disc folder to the disc / USB drive.
 set -u
 cd "$(dirname "$0")/.." || exit 1
+caffeinate -dimsu -w $$ &  # keep the Mac and its display awake until this script ends
 REPO="$(pwd)"
 PY="$REPO/.venv311/bin/python"
 DISC="$REPO/_station_disc"

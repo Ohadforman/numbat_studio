@@ -2,6 +2,7 @@
 # Double-click in Finder: unit tests, full validation vs papers, new station reference
 # values, and a 12-design dataset smoke run with the validated dopant set. ~45 min.
 cd "$(dirname "$0")/.." || exit 1
+caffeinate -dimsu -w $$ &  # keep the Mac and its display awake until this script ends
 export MPLBACKEND=Agg PYTHONUNBUFFERED=1
 PY=.venv311/bin/python
 {

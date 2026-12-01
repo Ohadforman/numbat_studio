@@ -1,6 +1,7 @@
 #!/bin/bash
 # Creates a PRIVATE GitHub repo "numbat_studio" under your account and pushes the code.
 cd "$(dirname "$0")"
+caffeinate -dimsu -w $$ &  # keep the Mac and its display awake until this script ends
 LOG="$(pwd)/github_upload.log"
 exec > >(tee "$LOG") 2>&1
 export GH_CONFIG_DIR="$HOME/Library/Application Support/gh-cli"; mkdir -p "$GH_CONFIG_DIR"

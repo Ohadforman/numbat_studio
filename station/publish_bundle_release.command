@@ -2,6 +2,7 @@
 # Makes the GitHub repo public and uploads _station_disc/offline_bundle as release assets,
 # so any internet computer can get everything with: git clone + station\fetch_offline_bundle.bat
 cd "$(dirname "$0")/.."
+caffeinate -dimsu -w $$ &  # keep the Mac and its display awake until this script ends
 REPO_DIR="$(pwd)"; LOG="$REPO_DIR/station/publish_release.log"
 exec > >(tee "$LOG") 2>&1
 export GH_CONFIG_DIR="$HOME/Library/Application Support/gh-cli"

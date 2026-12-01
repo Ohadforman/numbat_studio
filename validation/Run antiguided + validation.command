@@ -2,6 +2,7 @@
 # Double-click in Finder: radius-ensemble on acoustically anti-guided designs (Al2O3 core,
 # pure-silica core with F cladding), then the full validation (papers + theory). ~1.5 h.
 cd "$(dirname "$0")/.." || exit 1
+caffeinate -dimsu -w $$ &  # keep the Mac and its display awake until this script ends
 export MPLBACKEND=Agg PYTHONUNBUFFERED=1
 PY=.venv311/bin/python
 {
