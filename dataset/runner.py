@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
 from app.physics.glass import Glass, load_params, silica_index  # noqa: E402
+from app.physics.leaky_acoustic import leaky_mode  # noqa: E402
 from app.services import solver_process  # noqa: E402
 
 SPECTRUM_POINTS = 256
@@ -246,6 +247,38 @@ def combine_spectra(spectra: list[dict]) -> dict[str, Any] | None:
             "_stack": stack, "_grid": grid}
 
 
+def leaky_line(record: dict, spec: dict, o: dict, members: list[dict]) -> dict | None:
+    """Anti-guided core: line = material (closed-form viscous linewidth of the core glass, checked
+    against NumBAT within ~1 % in validation) + radiation leakage (outgoing-wave 1-D leaky mode).
+    Peak gain = ensemble-mean integrated coupling (peak x FWHM, stable to ~1-11 % across radii)
+    divided by that linewidth."""
+    props = record["layer_props"]
+    n_eff = o.get("n_eff")
+    q = o.get("q_ac_per_m")
+    if n_eff is None or q is None or not o.get("bfs_ghz"):
+        return None
+    radii = [r["outer_radius_um"] for r in spec["rings"]]
+    lm = leaky_mode(radii, [p["v_l"] for p in props], spec["wavelength_nm"], n_eff, guess_hz=o["bfs_ghz"] * 1e9)
+    if not lm.get("converged"):
+        return None
+    core = max(props[:-1], key=lambda x: x["n"]) if len(props) > 1 else props[0]
+    mat_mhz = core["eta11"] * q * q / core["rho"] / (2 * math.pi) / 1e6
+    leak_mhz = lm["leak_fwhm_hz"] / 1e6
+    fwhm = mat_mhz + leak_mhz
+    areas = [m["peak_gain_per_w_m"] * m["fwhm_mhz"] for m in members if m.get("peak_gain_per_w_m") and m.get("fwhm_mhz")]
+    if not areas:
+        return None
+    area = float(np.mean(areas))
+    return {"fwhm_mhz": round(fwhm, 3), "peak_gain_per_w_m": area / fwhm, "material_fwhm_mhz": round(mat_mhz, 3), "leak_fwhm_mhz": round(leak_mhz, 3),
+            "leaky_bfs_ghz": round(lm["f_hz"] * 1e-9, 6), "area_spread_pct": round(float(np.std(areas) / area * 100), 2), "members": len(areas)}
+
+
+def lorentz_spectrum(bfs_ghz: float, fwhm_mhz: float, peak: float) -> dict:
+    grid = np.linspace(-SPECTRUM_HALF_SPAN_GHZ, SPECTRUM_HALF_SPAN_GHZ, SPECTRUM_POINTS)
+    h = fwhm_mhz * 1e-3 / 2
+    return {"centre_ghz": bfs_ghz, "half_span_ghz": SPECTRUM_HALF_SPAN_GHZ, "gain": [round(float(peak * h * h / (h * h + x * x)), 7) for x in grid]}
+
+
 def run_one(spec: dict, params: dict, work: Path, timeout_s: float, override: dict[str, Any] | None = None, ensemble: bool = True) -> dict[str, Any]:
     """override: solver settings to replace (convergence studies); None = dataset policy.
     ensemble: low-confidence guided designs are re-solved at ENSEMBLE_FACTORS x the solve
@@ -281,6 +314,17 @@ def run_one(spec: dict, params: dict, work: Path, timeout_s: float, override: di
                  "bfs_mhz": round(abs(halves[0]["peak_frequency_ghz"] - halves[1]["peak_frequency_ghz"]) * 1e3, 3)}
     for k in ("_stack", "_grid"):
         comb.pop(k, None)
+    if o.get("acoustic_anti_guided"):
+        lm = leaky_line(record, spec, o, members)
+        if lm:
+            o["leaky_model"] = lm
+            o["single_solve"] = members[0]
+            o["numbat_ensemble"] = {"bfs_ghz": comb["peak_frequency_ghz"], "fwhm_mhz": comb["fwhm_mhz"], "peak_gain_per_w_m": comb["peak_gain"]}
+            o["fwhm_mhz"], o["peak_gain_per_w_m"] = lm["fwhm_mhz"], lm["peak_gain_per_w_m"]
+            o["spectrum"] = lorentz_spectrum(o["bfs_ghz"], lm["fwhm_mhz"], lm["peak_gain_per_w_m"])
+            o["ensemble"] = {"radii_um": radii, "members": members, "split_half": split}
+            o["spectral_confidence"] = "leaky_model"
+            return record
     o["single_solve"] = members[0]
     o["bfs_ghz"], o["peak_gain_per_w_m"], o["fwhm_mhz"] = comb["peak_frequency_ghz"], comb["peak_gain"], comb["fwhm_mhz"]
     o["spectrum"] = resample_spectrum(comb)

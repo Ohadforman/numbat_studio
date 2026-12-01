@@ -43,7 +43,8 @@ def main() -> None:
         o = rec.get("outputs") or {}
         rows[spec["id"]] = {"family": spec.get("family"), "anti_guided": o.get("acoustic_anti_guided"), "status": rec["status"], "seconds": rec["seconds"], "confidence": o.get("spectral_confidence"),
                             "bfs_ghz": o.get("bfs_ghz"), "fwhm_mhz": o.get("fwhm_mhz"), "gain": o.get("peak_gain_per_w_m"),
-                            "offset_mhz": o.get("scalar_bfs_offset_mhz"), "ensemble": o.get("ensemble"), "single": o.get("single_solve")}
+                            "offset_mhz": o.get("scalar_bfs_offset_mhz"), "ensemble": o.get("ensemble"), "single": o.get("single_solve"),
+                            "leaky_model": o.get("leaky_model"), "numbat_ensemble": o.get("numbat_ensemble")}
         print(time.strftime("%H:%M:%S"), spec["id"], json.dumps(rows[spec["id"]], default=str)[:400], flush=True)
 
     with ThreadPoolExecutor(WORKERS) as ex:
@@ -58,6 +59,12 @@ def main() -> None:
         sg = r.get("single") or {}
         lines.append(f"| {k} | {r['confidence']} | {sg.get('fwhm_mhz')} -> {r['fwhm_mhz']} | {sg.get('peak_gain_per_w_m') and round(sg['peak_gain_per_w_m'], 4)} -> {r['gain'] and round(r['gain'], 4)} | "
                      f"{sp.get('fwhm_pct')} % / {sp.get('gain_pct')} % / {sp.get('bfs_mhz')} MHz | {r['seconds']} |")
+    lines += ["", "Leaky-mode line model (anti-guided cores):", "",
+              "| design | material (MHz) | leakage (MHz) | FWHM (MHz) | gain | area spread | FEM ensemble FWHM |", "|---|---|---|---|---|---|---|"]
+    for k, r in rows.items():
+        lm = r.get("leaky_model")
+        if lm:
+            lines.append(f"| {k} | {lm['material_fwhm_mhz']} | {lm['leak_fwhm_mhz']} | {lm['fwhm_mhz']} | {lm['peak_gain_per_w_m']:.4f} | {lm['area_spread_pct']} % | {(r.get('numbat_ensemble') or {}).get('fwhm_mhz')} |")
     (OUT / f"ensemble_report{TAG}.md").write_text("\n".join(lines) + "\n")
     print("ENSEMBLE STUDY DONE")
 

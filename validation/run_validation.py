@@ -25,6 +25,7 @@ from app.numbat_adapter.adapter import install_studio_materials  # noqa: E402
 from app.persistence.file_store import FileStore  # noqa: E402
 from app.physics.glass import Glass, load_params  # noqa: E402
 from app.physics.scalar_modes import estimate  # noqa: E402
+from app.physics.leaky_acoustic import leaky_mode  # noqa: E402
 from app.schemas.lab import LabCreateRequest  # noqa: E402
 from app.services.export_service import ExportService  # noqa: E402
 from app.services.lab_service import LabService  # noqa: E402
@@ -109,6 +110,10 @@ def theory_checks(checks: list, tag: str, core: dict, clad: dict, a: float, wl: 
     check(checks, f"theory_fwhm_{tag}", "theory", THEORY["visc"], f"{tag}: core-mode linewidth (MHz)", round(dnu, 2), res["fwhm_mhz"], 0.15, True,
           "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly")
     sc = scalar(core, clad, a, wl)
+    lm = leaky_mode([a], [gc["v_l"], gl["v_l"]], wl, sc["n_eff"], guess_hz=sc["bfs_hz"])
+    check(checks, f"theory_leaky_vs_fd_{tag}", "theory", "transfer-matrix + outgoing-wave root (leaky_acoustic.py) vs finite-difference eigen (scalar_modes.py)",
+          f"{tag}: guided L01 BFS, two independent 1-D solvers (GHz)", round(sc["bfs_hz"] * 1e-9, 6),
+          round(lm["f_hz"] * 1e-9, 6) if lm.get("converged") else None, 1e-4, False, "guided core: leakage must be 0" if lm.get("leak_fwhm_hz", 1) == 0 else "LEAK > 0 for a guided core")
     gb = 2 * math.pi * gc["n"] ** 7 * gc["p12"] ** 2 / (C0 * (wl * 1e-9) ** 2 * gc["rho"] * gc["v_l"] * res["fwhm_mhz"] * 1e6)
     g_th = gb * sc["ao_overlap"] / (sc["aeff_um2"] * 1e-12)
     check(checks, f"theory_gain_{tag}", "theory", THEORY["gain"], f"{tag}: peak gain (1/(W m))", round(g_th, 4), round(res["peak_gain"], 4), 0.12, True,
@@ -214,9 +219,14 @@ def main() -> None:
     check(checks, "nikles_pscf_bfs", "held-out", SRC["nikles"] + " Sec. V", "BFS pure-silica core / F cladding, 1320 nm (GHz)", round(bulk_bfs, 4),
           res["bfs_ghz"], 0.03, False, "measured value = Ge-series extrapolation to 0 wt% (paper: excellent agreement)")
     trend0 = 35.8 - 3 * 1.4
-    broader = None if res["fwhm_mhz"] is None else (1.0 if res["fwhm_mhz"] > trend0 else 0.0)
-    check(checks, "nikles_pscf_broader", "held-out", SRC["nikles"] + " Sec. V", "PSCF linewidth broader than Ge trend at 0 wt% (1 = yes)", 1.0, broader, 0.0, False,
-          f"simulated FWHM {res['fwhm_mhz']} MHz vs Ge trend {trend0:.1f} MHz (acoustic anti-guiding)")
+    # anti-guided core: material + radiation leakage (outgoing-wave leaky mode), as in dataset/runner.py
+    gsi, gf = Glass({}).properties(1320, P), Glass({"F": 1.0}).properties(1320, P)
+    lm = leaky_mode([4.5], [gsi["v_l"], gf["v_l"]], 1320, res["n_eff"], guess_hz=res["bfs_ghz"] * 1e9) if res.get("n_eff") else {}
+    qn = 4 * math.pi * (res.get("n_eff") or 1.444) / 1320e-9
+    total = gsi["eta11"] * qn * qn / gsi["rho"] / (2 * math.pi) / 1e6 + (lm.get("leak_fwhm_hz", 0) / 1e6 if lm.get("converged") else 0)
+    check(checks, "nikles_pscf_broader", "held-out", SRC["nikles"] + " Sec. V", "PSCF linewidth broader than Ge trend at 0 wt% (1 = yes)", 1.0,
+          1.0 if total > trend0 else 0.0, 0.0, False,
+          f"material + leakage = {total:.1f} MHz (leak {lm.get('leak_fwhm_hz', 0) / 1e6:.2f} MHz) vs Ge trend {trend0:.1f} MHz; raw FEM {res['fwhm_mhz']} MHz")
 
     # ---- Wavelength scaling of the standard fibre (physics consistency) ----------
     std15 = material("val_ge3mol_1550", {"GeO2": mol_to_wt(3.0)}, 1550)
