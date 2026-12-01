@@ -1,8 +1,8 @@
-# Validation vs published measurements (2026-11-30 18:52, params nikles1997-mol-v3+tsvetkov2023-AlP+Peta)
+# Validation vs published measurements (2026-12-01 10:12, params nikles1997-mol-v3+tsvetkov2023-AlP+Peta)
 
-PASS 38  FAIL 10  ERROR 0
+PASS 42  FAIL 14  ERROR 0
 
-By role: cross-check: 2 pass / 0 fail; fit: 3 pass / 0 fail; held-out: 11 pass / 4 fail; held-out*: 0 pass / 2 fail; physics: 2 pass / 0 fail; source: 2 pass / 0 fail; stretch: 0 pass / 4 fail; theory: 18 pass / 0 fail
+By role: cross-check: 2 pass / 0 fail; fit: 3 pass / 0 fail; held-out: 11 pass / 7 fail; held-out*: 1 pass / 3 fail; physics: 2 pass / 0 fail; source: 2 pass / 0 fail; stretch: 0 pass / 4 fail; theory: 21 pass / 0 fail
 
 Roles: fit = used for calibration; held-out = never used for fitting; held-out* = held-out with an assumed composition;
 physics = internal consistency; theory = closed-form textbook result; cross-check = model value from a paper;
@@ -55,6 +55,14 @@ stretch = outside the dataset range.
 | FAIL | HNLF 21 mol% GeO2: linewidth (MHz) | stretch | 55.0 | 39.25 | -28.6% | 25% | Deroh et al., heavily GeO2-doped fibres, 2019 (femto-st author manuscript), Table I |
 | FAIL | hi1060 (delta 0.48%, 5.3 um core) BFS at 1064 nm (GHz) | held-out* | 15.76 | 15.655516 | -0.1045 | 0.08 | Song, Jung, Oh, Sensors 19, 4731 (2019) |
 | FAIL | hi1060flex (delta 1.00%, 3.4 um core) BFS at 1064 nm (GHz) | held-out* | 15.17 | 14.913623 | -0.2564 | 0.08 | Song, Jung, Oh, Sensors 19, 4731 (2019) |
+| FAIL | SMF-28 Ultra L01 BFS at 1064 nm (GHz) | held-out | 15.79 | 15.828451 | +0.03845 | 0.03 | Kikuchi & Yamazaki, SMF-28 Ultra at 1064 nm, arXiv:2601.06569, Tables 3-4 |
+| FAIL | SMF-28 Ultra L01 linewidth at 1064 nm (MHz) | held-out | 30.0 | 57.75 | +92.5% | 15% | Kikuchi & Yamazaki, SMF-28 Ultra at 1064 nm, arXiv:2601.06569, Tables 3-4 |
+| FAIL | SMF-28 Ultra L01 gB/Aeff at 1064 nm (1/(W m)), random pol. | held-out | 0.16 | 0.3103 | +93.9% | 30% | Kikuchi & Yamazaki, SMF-28 Ultra at 1064 nm, arXiv:2601.06569, Tables 3-4 |
+| PASS | smf28u_1064: LP01 n_eff | theory | 1.453092 | 1.4530843 | -7.7e-06 | 0.00015 | Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre |
+| PASS | smf28u_1064: core-mode linewidth (MHz) | theory | 57.66 | 57.75 | +0.2% | 15% | viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010)) |
+| PASS | smf28u_1064: peak gain (1/(W m)) | theory | 0.4632 | 0.4655 | +0.5% | 12% | g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff |
+| PASS | OFS AllWave BFS at 1550 nm (GHz) | held-out* | 10.8413 | 10.838643 | -0.002657 | 0.04 | Alasia et al., SPIE 5855 (2005), Table 3 (OFS AllWave, G.652.D, 295 K) |
+| FAIL | ultra-low-loss pure-silica-core fibre BFS at 1550 nm (GHz) | held-out* | 11.03 | 11.15649 | +0.1265 | 0.06 | Kapa, Schreier, Krebber, Sensors 19, 1527 (2019), Sec. 2 (ultra-low-loss fibre) |
 | PASS | 2.2 mol% P2O5 LMA fibre linewidth (MHz) | fit | 34.0 | 34.0 | +0.0% | 20% | Tsvetkov et al., Photonics 10, 1150 (2023) Table 3 |
 | PASS | 2.2 mol% P2O5 LMA fibre gB (pm/W) = gain x Aeff(325 um2), random pol. | held-out | 13.4 | 13.9 | +3.7% | 30% | Tsvetkov et al., Photonics 10, 1150 (2023) Table 3 |
 | FAIL | acoustic velocity of 26.0 mol% Al2O3 fibre A from BFS and mode index (m/s) | stretch | 6721.7 | 6392.3 | -4.9% | 3% | Dragic/Ballato sapphire-derived fibres, US 9,139,467 B2 Tables 1-2 |
@@ -96,6 +104,13 @@ Notes:
 - deroh_hnlf21_bfs: 21 mol% = 32 wt% is beyond the dataset limit (20 wt%) and the linear dopant model
 - song_hi1060_bfs: * composition proprietary: GeO2-only core inferred from the specified index difference; a co-doped/F-trench design shifts the BFS
 - song_hi1060flex_bfs: * composition proprietary: GeO2-only core inferred from the specified index difference; a co-doped/F-trench design shifts the BFS
+- kikuchi_smf28u_bfs: GeO2 6.45 wt% from the paper's core/cladding index (delta 0.360 %), a = 4.2 um
+- kikuchi_smf28u_gain: measured 160 /(W km); polarisation convention assumed random
+- theory_neff_smf28u_1064: NumBAT is full-vector; the scalar solution differs by O(delta^2)
+- theory_fwhm_smf28u_1064: closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly
+- theory_gain_smf28u_1064: g_B = 2.427e-11 m/W, overlap 0.992, Aeff 52.0 um2 (scalar)
+- alasia_allwave_bfs: * design assumed = SMF-28 class (3.6 mol% GeO2, 8.2 um core)
+- kapa_ull_bfs: * design assumed (G.654: pure silica core, F cladding -0.30 %, a = 5.5 um); temperature and core chlorine unknown
 - tsvetkov_control_fwhm: k_eta(P2O5) is fitted to this fibre (end-member mixing alone gave 26 MHz)
 - tsvetkov_control_gb: simulated co-polarised gain x 2/3
 - clemson_A_velocity: far beyond the dataset limit; tests how far the linear Al2O3 coefficient extrapolates

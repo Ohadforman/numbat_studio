@@ -1,0 +1,104 @@
+{
+  "ref-al-antiguide": {
+    "family": "step",
+    "anti_guided": true,
+    "status": "done",
+    "seconds": 233.60000000000002,
+    "confidence": "low",
+    "bfs_ghz": 11.229911,
+    "fwhm_mhz": 29.5,
+    "gain": 0.1467818030225042,
+    "offset_mhz": -0.248,
+    "ensemble": {
+      "radii_um": [
+        20.0,
+        23.0,
+        26.0,
+        29.0
+      ],
+      "members": [
+        {
+          "bfs_ghz": 11.230068,
+          "fwhm_mhz": 25.25,
+          "peak_gain_per_w_m": 0.18998877659309923
+        },
+        {
+          "bfs_ghz": 11.229584,
+          "fwhm_mhz": 32.75,
+          "peak_gain_per_w_m": 0.13509641405582157
+        },
+        {
+          "bfs_ghz": 11.229771,
+          "fwhm_mhz": 29.0,
+          "peak_gain_per_w_m": 0.14677516192771428
+        },
+        {
+          "bfs_ghz": 11.229661,
+          "fwhm_mhz": 34.25,
+          "peak_gain_per_w_m": 0.11535223996011733
+        }
+      ],
+      "split_half": {
+        "fwhm_pct": 22.03,
+        "gain_pct": 29.4,
+        "bfs_mhz": 0.36
+      }
+    },
+    "single": {
+      "bfs_ghz": 11.230068,
+      "fwhm_mhz": 25.25,
+      "peak_gain_per_w_m": 0.18998877659309923
+    }
+  },
+  "r21-000000001": {
+    "family": "ull_psc",
+    "anti_guided": true,
+    "status": "done",
+    "seconds": 617.6,
+    "confidence": "low",
+    "bfs_ghz": 11.157286,
+    "fwhm_mhz": 20.0,
+    "gain": 0.19348464103173826,
+    "offset_mhz": 0.707,
+    "ensemble": {
+      "radii_um": [
+        20.0,
+        23.0,
+        26.0,
+        29.0
+      ],
+      "members": [
+        {
+          "bfs_ghz": 11.156786,
+          "fwhm_mhz": 29.25,
+          "peak_gain_per_w_m": 0.1436013271712736
+        },
+        {
+          "bfs_ghz": 11.157873,
+          "fwhm_mhz": 22.0,
+          "peak_gain_per_w_m": 0.17856999589635605
+        },
+        {
+          "bfs_ghz": 11.157371,
+          "fwhm_mhz": 15.75,
+          "peak_gain_per_w_m": 0.2693998318233526
+        },
+        {
+          "bfs_ghz": 11.157228,
+          "fwhm_mhz": 20.5,
+          "peak_gain_per_w_m": 0.18314558110249038
+        }
+      ],
+      "split_half": {
+        "fwhm_pct": 11.25,
+        "gain_pct": 13.26,
+        "bfs_mhz": 0.337
+      }
+    },
+    "single": {
+      "bfs_ghz": 11.156786,
+      "fwhm_mhz": 29.25,
+      "peak_gain_per_w_m": 0.1436013271712736
+    }
+  }
+}

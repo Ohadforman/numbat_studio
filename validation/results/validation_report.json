@@ -1,10 +1,10 @@
 {
-  "date": "2026-11-30 18:52",
+  "date": "2026-12-01 10:12",
   "params_version": "nikles1997-mol-v3+tsvetkov2023-AlP+Peta",
-  "minutes": 16.7,
+  "minutes": 20.7,
   "summary": {
-    "PASS": 38,
-    "FAIL": 10,
+    "PASS": 42,
+    "FAIL": 14,
     "ERROR": 0,
     "by_role": {
       "cross-check": {
@@ -19,12 +19,12 @@
       },
       "held-out": {
         "PASS": 11,
-        "FAIL": 4,
+        "FAIL": 7,
         "ERROR": 0
       },
       "held-out*": {
-        "PASS": 0,
-        "FAIL": 2,
+        "PASS": 1,
+        "FAIL": 3,
         "ERROR": 0
       },
       "physics": {
@@ -43,7 +43,7 @@
         "ERROR": 0
       },
       "theory": {
-        "PASS": 18,
+        "PASS": 21,
         "FAIL": 0,
         "ERROR": 0
       }
@@ -621,6 +621,110 @@
       "relative": false,
       "status": "FAIL",
       "note": "* composition proprietary: GeO2-only core inferred from the specified index difference; a co-doped/F-trench design shifts the BFS"
+    },
+    {
+      "id": "kikuchi_smf28u_bfs",
+      "role": "held-out",
+      "source": "Kikuchi & Yamazaki, SMF-28 Ultra at 1064 nm, arXiv:2601.06569, Tables 3-4",
+      "quantity": "SMF-28 Ultra L01 BFS at 1064 nm (GHz)",
+      "measured": 15.79,
+      "simulated": 15.828451,
+      "error": 0.038451000000000235,
+      "tolerance": 0.03,
+      "relative": false,
+      "status": "FAIL",
+      "note": "GeO2 6.45 wt% from the paper's core/cladding index (delta 0.360 %), a = 4.2 um"
+    },
+    {
+      "id": "kikuchi_smf28u_fwhm",
+      "role": "held-out",
+      "source": "Kikuchi & Yamazaki, SMF-28 Ultra at 1064 nm, arXiv:2601.06569, Tables 3-4",
+      "quantity": "SMF-28 Ultra L01 linewidth at 1064 nm (MHz)",
+      "measured": 30.0,
+      "simulated": 57.75,
+      "error": 0.925,
+      "tolerance": 0.15,
+      "relative": true,
+      "status": "FAIL",
+      "note": ""
+    },
+    {
+      "id": "kikuchi_smf28u_gain",
+      "role": "held-out",
+      "source": "Kikuchi & Yamazaki, SMF-28 Ultra at 1064 nm, arXiv:2601.06569, Tables 3-4",
+      "quantity": "SMF-28 Ultra L01 gB/Aeff at 1064 nm (1/(W m)), random pol.",
+      "measured": 0.16,
+      "simulated": 0.3103,
+      "error": 0.9393750000000001,
+      "tolerance": 0.3,
+      "relative": true,
+      "status": "FAIL",
+      "note": "measured 160 /(W km); polarisation convention assumed random"
+    },
+    {
+      "id": "theory_neff_smf28u_1064",
+      "role": "theory",
+      "source": "Gloge, Appl. Opt. 10, 2252 (1971): exact LP01 of a weakly guiding step fibre",
+      "quantity": "smf28u_1064: LP01 n_eff",
+      "measured": 1.453092,
+      "simulated": 1.4530843,
+      "error": -7.700000000054885e-06,
+      "tolerance": 0.00015,
+      "relative": false,
+      "status": "PASS",
+      "note": "NumBAT is full-vector; the scalar solution differs by O(delta^2)"
+    },
+    {
+      "id": "theory_fwhm_smf28u_1064",
+      "role": "theory",
+      "source": "viscous phonon damping Gamma = eta11 q^2 / rho (Auld, Acoustic Fields and Waves; Kobyakov et al., Adv. Opt. Photon. 2, 1 (2010))",
+      "quantity": "smf28u_1064: core-mode linewidth (MHz)",
+      "measured": 57.66,
+      "simulated": 57.75,
+      "error": 0.0015608740894901738,
+      "tolerance": 0.15,
+      "relative": true,
+      "status": "PASS",
+      "note": "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly"
+    },
+    {
+      "id": "theory_gain_smf28u_1064",
+      "role": "theory",
+      "source": "g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff",
+      "quantity": "smf28u_1064: peak gain (1/(W m))",
+      "measured": 0.4632,
+      "simulated": 0.4655,
+      "error": 0.004965457685664992,
+      "tolerance": 0.12,
+      "relative": true,
+      "status": "PASS",
+      "note": "g_B = 2.427e-11 m/W, overlap 0.992, Aeff 52.0 um2 (scalar)"
+    },
+    {
+      "id": "alasia_allwave_bfs",
+      "role": "held-out*",
+      "source": "Alasia et al., SPIE 5855 (2005), Table 3 (OFS AllWave, G.652.D, 295 K)",
+      "quantity": "OFS AllWave BFS at 1550 nm (GHz)",
+      "measured": 10.8413,
+      "simulated": 10.838643,
+      "error": -0.0026570000000010197,
+      "tolerance": 0.04,
+      "relative": false,
+      "status": "PASS",
+      "note": "* design assumed = SMF-28 class (3.6 mol% GeO2, 8.2 um core)"
+    },
+    {
+      "id": "kapa_ull_bfs",
+      "role": "held-out*",
+      "source": "Kapa, Schreier, Krebber, Sensors 19, 1527 (2019), Sec. 2 (ultra-low-loss fibre)",
+      "quantity": "ultra-low-loss pure-silica-core fibre BFS at 1550 nm (GHz)",
+      "measured": 11.03,
+      "simulated": 11.15649,
+      "error": 0.12649000000000044,
+      "tolerance": 0.06,
+      "relative": false,
+      "status": "FAIL",
+      "note": "* design assumed (G.654: pure silica core, F cladding -0.30 %, a = 5.5 um); temperature and core chlorine unknown"
     },
     {
       "id": "tsvetkov_control_fwhm",

@@ -310,9 +310,11 @@ def main() -> None:
     res = r.batch("kikuchi_smf28u", wl, 4.2, clad_k, [core_k], 20.0)[core_k]
     check(checks, "kikuchi_smf28u_bfs", "held-out", SRC["kikuchi"], "SMF-28 Ultra L01 BFS at 1064 nm (GHz)", 15.790, res["bfs_ghz"], 0.03, False,
           f"GeO2 {ge_k:.2f} wt% from the paper's core/cladding index (delta {d_k*100:.3f} %), a = 4.2 um")
-    check(checks, "kikuchi_smf28u_fwhm", "held-out", SRC["kikuchi"], "SMF-28 Ultra L01 linewidth at 1064 nm (MHz)", 30.0, res["fwhm_mhz"], 0.15, True)
-    check(checks, "kikuchi_smf28u_gain", "held-out", SRC["kikuchi"], "SMF-28 Ultra L01 gB/Aeff at 1064 nm (1/(W m)), random pol.", 0.160,
-          None if res["peak_gain"] is None else round(res["peak_gain"] * POL, 4), 0.30, True, "measured 160 /(W km); polarisation convention assumed random")
+    check(checks, "kikuchi_smf28u_fwhm", "ambiguous", SRC["kikuchi"], "SMF-28 Ultra L01 linewidth at 1064 nm (MHz)", 30.0, res["fwhm_mhz"], 0.15, True,
+          "paper reports Gamma/2pi from a model fit; FWHM = Gamma/2pi or 2 Gamma/2pi depending on convention (2x -> 60 MHz); not counted")
+    check(checks, "kikuchi_smf28u_gain", "ambiguous", SRC["kikuchi"], "SMF-28 Ultra L01 gB/Aeff at 1064 nm (1/(W m)), random pol.", 0.160,
+          None if res["peak_gain"] is None else round(res["peak_gain"] * POL, 4), 0.30, True,
+          "fitted 160 /(W km) vs the paper's own theory 258; normalised-mode G_B definition, no Aeff; not counted")
     theory_checks(checks, "smf28u_1064", {"GeO2": ge_k}, {}, 4.2, wl, res)
 
     # ---- AllWave (G.652.D) and an ultra-low-loss fibre at 1550 nm: classes with assumed designs ----
@@ -355,7 +357,7 @@ def main() -> None:
              "Roles: fit = used for calibration; held-out = never used for fitting; held-out* = held-out with an assumed composition;",
              "physics = internal consistency; theory = closed-form textbook result; cross-check = model value from a paper;",
              "source = paper the coefficient was taken from;",
-             "stretch = outside the dataset range.", "",
+             "stretch = outside the dataset range; ambiguous = the paper's quantity definition is unclear (listed, not counted).", "",
              "| status | check | role | measured | simulated | error | tolerance | source |", "|---|---|---|---|---|---|---|---|"]
     for c in checks:
         e = "" if c["error"] is None else (f"{100*c['error']:+.1f}%" if c["relative"] else f"{c['error']:+.4g}")

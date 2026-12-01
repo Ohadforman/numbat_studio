@@ -177,6 +177,9 @@ def extract(spec: dict, meta: dict, result: dict) -> dict[str, Any]:
 
 
 ENSEMBLE_FACTORS = (1.15, 1.30, 1.45)  # extra solve radii (x dataset radius) for low-confidence designs
+# Acoustically anti-guided cores (Al2O3-rich SBS designs, pure-silica core / F cladding):
+# a 4-member ensemble still left 11-29 % split-half spread -> 8 members.
+ENSEMBLE_FACTORS_LEAKY = (1.10, 1.20, 1.30, 1.40, 1.50, 1.60, 1.70)
 
 
 def _solve(spec: dict, params: dict, work: Path, timeout_s: float, override: dict[str, Any] | None, tag: str = "") -> tuple[dict[str, Any], dict | None]:
@@ -252,7 +255,8 @@ def run_one(spec: dict, params: dict, work: Path, timeout_s: float, override: di
     base_r = record["solver"]["solve_cladding_radius_um"]
     clad_r = spec["cladding"]["outer_radius_um"]
     radii, members, spectra = [base_r], [{k: o.get(k) for k in ("bfs_ghz", "fwhm_mhz", "peak_gain_per_w_m")}], [summed]
-    for i, fct in enumerate(ENSEMBLE_FACTORS):
+    factors = ENSEMBLE_FACTORS_LEAKY if o.get("acoustic_anti_guided") else ENSEMBLE_FACTORS
+    for i, fct in enumerate(factors):
         r = round(min(clad_r, base_r * fct), 3)
         if r in radii:
             continue
