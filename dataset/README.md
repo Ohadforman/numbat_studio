@@ -44,6 +44,21 @@ and gain are stable to <= 3 % under finer mesh / bigger domain / more modes, low
 ones move 8-50 %. BFS is reliable for all guided designs. Train BFS on all guided designs and
 FWHM/gain/spectrum on `high` (low weight for `low`).
 
+## Accuracy policy (dataset/runner.py)
+
+* **Refinement**: a design whose mesh NumBAT had to coarsen >= 2x is re-solved with radial
+  resolution 180 and a 120k-node budget before anything else (`outputs.refined` keeps the coarse values).
+* **Ensemble / leaky model**: low-confidence guided designs are re-solved at 4 truncation radii and
+  averaged; acoustically anti-guided cores get the leaky-mode line model (`spectral_confidence`
+  = high / medium / leaky_model / low).
+* **Audit**: 5 % of designs (fixed by id) get one extra strict solve (fine mesh, 1.5x domain, 2x
+  modes); `outputs.audit` holds the difference. `make_feedback.bat` reports it (D216 if the median
+  error on high-confidence designs exceeds 3 % or 1 MHz).
+
+Policy test (validation/policy_smoke_console.log, 12 designs, 50 % audit): high-confidence audit
+BFS 0.09 / 0.17 MHz (median / max), FWHM 1.5 / 2.3 %, gain 1.3 / 2.3 %; refinement changed
+high-confidence designs by <= 1.4 % but corrected a heavily coarsened low-confidence design by 54 %.
+
 ## Running on the Windows PC
 
 1. Install **Docker Desktop** (WSL 2 backend) and the current **NVIDIA driver**. In

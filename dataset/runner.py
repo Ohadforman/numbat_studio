@@ -293,7 +293,8 @@ def _run_core(spec: dict, params: dict, work: Path, timeout_s: float, override: 
             rec_f["seconds"] += record["seconds"]
             rec_f["outputs"]["refined"] = {"reason": f"mesh coarsened {o['qc']['mesh_coarsened']}x",
                                            "coarse": {k: o.get(k) for k in ("bfs_ghz", "fwhm_mhz", "peak_gain_per_w_m")},
-                                           "fine_mesh_coarsened": (rec_f["outputs"].get("qc") or {}).get("mesh_coarsened")}
+                                           "fine_mesh_coarsened": (rec_f["outputs"].get("qc") or {}).get("mesh_coarsened"),
+                                           "coarse_nodes": o.get("mesh_nodes"), "fine_nodes": rec_f["outputs"].get("mesh_nodes")}
             record, summed, override = rec_f, sum_f, fine_ov
             o = record["outputs"]
         else:
