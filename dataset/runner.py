@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import multiprocessing as mp
@@ -177,6 +178,8 @@ def extract(spec: dict, meta: dict, result: dict) -> dict[str, Any]:
     }
 
 
+REFINE_SETTINGS = {"radial_resolution": 180, "mesh_node_budget": 120000}  # NumBAT Fortran limit ~150k nodes
+STRICT_SETTINGS = REFINE_SETTINGS | {"acoustic_modes": 120, "ac_refine_windows": 5}  # audit solves (+1.5x domain)
 ENSEMBLE_FACTORS = (1.15, 1.30, 1.45)  # extra solve radii (x dataset radius) for low-confidence designs
 # Acoustically anti-guided cores (Al2O3-rich SBS designs, pure-silica core / F cladding):
 # 4 members left 11-29 % split-half spread and 8 members still 16-45 % (ensemble_report_antiguided8):
@@ -279,12 +282,22 @@ def lorentz_spectrum(bfs_ghz: float, fwhm_mhz: float, peak: float) -> dict:
     return {"centre_ghz": bfs_ghz, "half_span_ghz": SPECTRUM_HALF_SPAN_GHZ, "gain": [round(float(peak * h * h / (h * h + x * x)), 7) for x in grid]}
 
 
-def run_one(spec: dict, params: dict, work: Path, timeout_s: float, override: dict[str, Any] | None = None, ensemble: bool = True) -> dict[str, Any]:
-    """override: solver settings to replace (convergence studies); None = dataset policy.
-    ensemble: low-confidence guided designs are re-solved at ENSEMBLE_FACTORS x the solve
-    radius and the spectra averaged (accuracy over speed)."""
+def _run_core(spec: dict, params: dict, work: Path, timeout_s: float, override: dict[str, Any] | None, ensemble: bool, refine: bool) -> dict[str, Any]:
     record, summed = _solve(spec, params, work, timeout_s, override)
     o = record.get("outputs") or {}
+    if refine and record["status"] == "done" and ((o.get("qc") or {}).get("mesh_coarsened") or 0) >= 2:
+        # NumBAT's node limit forced a coarser mesh: re-solve with a finer mesh / larger budget
+        fine_ov = (override or {}) | REFINE_SETTINGS
+        rec_f, sum_f = _solve(spec, params, work, timeout_s, fine_ov, tag="_fine")
+        if rec_f["status"] == "done" and sum_f:
+            rec_f["seconds"] += record["seconds"]
+            rec_f["outputs"]["refined"] = {"reason": f"mesh coarsened {o['qc']['mesh_coarsened']}x",
+                                           "coarse": {k: o.get(k) for k in ("bfs_ghz", "fwhm_mhz", "peak_gain_per_w_m")},
+                                           "fine_mesh_coarsened": (rec_f["outputs"].get("qc") or {}).get("mesh_coarsened")}
+            record, summed, override = rec_f, sum_f, fine_ov
+            o = record["outputs"]
+        else:
+            record["seconds"] += rec_f["seconds"]
     if not (ensemble and record["status"] == "done" and o.get("guided") and o.get("spectral_confidence") == "low" and summed):
         return record
     base_r = record["solver"]["solve_cladding_radius_um"]
@@ -334,6 +347,44 @@ def run_one(spec: dict, params: dict, work: Path, timeout_s: float, override: di
     return record
 
 
+def audit_selected(design_id: str, fraction: float) -> bool:
+    """Deterministic ~fraction of designs (same choice on every machine and every resume)."""
+    if fraction <= 0:
+        return False
+    return int(hashlib.sha256(design_id.encode()).hexdigest()[:8], 16) % 10000 < fraction * 10000
+
+
+def run_one(spec: dict, params: dict, work: Path, timeout_s: float, override: dict[str, Any] | None = None, ensemble: bool = True,
+            refine: bool = True, audit_fraction: float = 0.0) -> dict[str, Any]:
+    """Dataset policy (validation/results/convergence_report.md):
+    * refine: designs whose mesh NumBAT forced to coarsen >= 2x are re-solved with REFINE_SETTINGS;
+    * ensemble: low-confidence guided designs are re-solved at several truncation radii and
+      averaged; anti-guided cores get the leaky-mode line model;
+    * audit_fraction: that share of designs is also solved once with STRICT settings (finer mesh,
+      1.5x domain, 2x modes); outputs['audit'] holds the difference = measured numerical error.
+    override: replace solver settings (convergence studies); None = dataset policy."""
+    record = _run_core(spec, params, work, timeout_s, override, ensemble, refine)
+    o = record.get("outputs") or {}
+    if record["status"] == "done" and audit_selected(spec["id"], audit_fraction):
+        base_r = record["solver"]["solve_cladding_radius_um"]
+        strict = (override or {}) | STRICT_SETTINGS | {"solve_cladding_radius_um": round(min(spec["cladding"]["outer_radius_um"], 1.5 * base_r), 3)}
+        rec_a, _ = _solve(spec, params, work, timeout_s, strict, tag="_audit")
+        record["seconds"] += rec_a["seconds"]
+        ref = o.get("single_solve") or {k: o.get(k) for k in ("bfs_ghz", "fwhm_mhz", "peak_gain_per_w_m")}
+        audit: dict[str, Any] = {"status": rec_a["status"], "settings": strict, "seconds": rec_a["seconds"]}
+        if rec_a["status"] == "done":
+            oa = rec_a["outputs"]
+            audit["strict"] = {k: oa.get(k) for k in ("bfs_ghz", "fwhm_mhz", "peak_gain_per_w_m")}
+            if oa.get("bfs_ghz") and ref.get("bfs_ghz"):
+                audit["d_bfs_mhz"] = round((oa["bfs_ghz"] - ref["bfs_ghz"]) * 1e3, 3)
+            if oa.get("fwhm_mhz") and ref.get("fwhm_mhz"):
+                audit["d_fwhm_pct"] = round((oa["fwhm_mhz"] / ref["fwhm_mhz"] - 1) * 100, 2)
+            if oa.get("peak_gain_per_w_m") and ref.get("peak_gain_per_w_m"):
+                audit["d_gain_pct"] = round((oa["peak_gain_per_w_m"] / ref["peak_gain_per_w_m"] - 1) * 100, 2)
+        o["audit"] = audit
+    return record
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--specs", type=Path, required=True)
@@ -341,6 +392,8 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--timeout", type=float, default=1800.0)
     ap.add_argument("--limit", type=int, default=0, help="stop after this many new designs (0 = all)")
+    ap.add_argument("--audit-fraction", type=float, default=0.05, help="share of designs re-solved with strict settings (numerical-error audit)")
+    ap.add_argument("--no-refine", action="store_true", help="do not re-solve designs whose mesh had to be coarsened >= 2x")
     a = ap.parse_args()
     os.environ.setdefault("MPLBACKEND", "Agg")
     a.out.mkdir(parents=True, exist_ok=True)
@@ -359,7 +412,8 @@ def main() -> None:
         todo = todo[: a.limit]
     params = load_params()
     header = {"code_version": code_version(), "glass_params_version": params.get("version"), "started": time.strftime("%Y-%m-%d %H:%M:%S"),
-              "workers": a.workers, "specs": str(a.specs), "todo": len(todo), "already_done": len(done_ids)}
+              "workers": a.workers, "specs": str(a.specs), "todo": len(todo), "already_done": len(done_ids),
+              "refine": not a.no_refine, "audit_fraction": a.audit_fraction}
     (a.out / f"run_{time.strftime('%Y%m%d_%H%M%S')}.json").write_text(json.dumps(header | {"glass_params": params}, indent=2))
     print(json.dumps(header), flush=True)
 
@@ -370,7 +424,7 @@ def main() -> None:
 
     def task(spec: dict) -> None:
         try:
-            rec = run_one(spec, params, work, a.timeout)
+            rec = run_one(spec, params, work, a.timeout, refine=not a.no_refine, audit_fraction=a.audit_fraction)
         except Exception as exc:  # noqa: BLE001
             rec = {"id": spec["id"], "spec": spec, "status": "failed", "error": f"runner: {exc}", "trace": traceback.format_exc(), "error_code": "F190"}
         rec["code_version"] = header["code_version"]

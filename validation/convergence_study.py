@@ -57,7 +57,7 @@ def main() -> None:
 
     def work(job):
         spec, name, ov = job
-        rec = run_one(spec, params, WORK / name, timeout_s=3600, override=ov, ensemble=False)  # single solves on purpose
+        rec = run_one(spec, params, WORK / name, timeout_s=3600, override=ov, ensemble=False, refine=False)  # single solves on purpose
         o = rec.get("outputs") or {}
         row = {"status": rec["status"], "seconds": rec["seconds"], "bfs_ghz": o.get("bfs_ghz"), "fwhm_mhz": o.get("fwhm_mhz"),
                "gain": o.get("peak_gain_per_w_m"), "nodes": o.get("mesh_nodes"), "coarsened": (o.get("qc") or {}).get("mesh_coarsened"),

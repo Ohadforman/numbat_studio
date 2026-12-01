@@ -110,6 +110,8 @@ def dataset_section(data_dir: Path, out_dir: Path) -> list[dict[str, Any]]:
         headers = sorted(run_dir.glob("run_*.json"))
         status, codes, fams, sets, pversions, cversions = (collections.Counter() for _ in range(6))
         coarsened, warn_kinds, wl, conf = collections.Counter(), collections.Counter(), [], collections.Counter()
+        audits: dict[str, list] = {"high": [], "other": []}
+        refined = 0
         secs, bfs, fwhm, gain, guided = [], [], [], [], []
         fails, outliers = [], []
         first_t = last_t = None
@@ -150,6 +152,11 @@ def dataset_section(data_dir: Path, out_dir: Path) -> list[dict[str, Any]]:
                 if c is None and (o.get("scalar_estimate") or {}).get("bfs_ghz") and o.get("bfs_ghz"):
                     c = "high" if o.get("guided") and abs(o["bfs_ghz"] - o["scalar_estimate"]["bfs_ghz"]) * 1e3 <= 1.0 else "low"
                 conf[c or "?"] += 1
+                if o.get("refined"):
+                    refined += 1
+                au = o.get("audit") or {}
+                if au.get("status") == "done":
+                    audits["high" if c == "high" else "other"].append((abs(au.get("d_bfs_mhz") or 0), abs(au.get("d_fwhm_pct") or 0), abs(au.get("d_gain_pct") or 0)))
                 if o.get("guided"):
                     bfs.append(o.get("bfs_ghz") or np.nan)
                     fwhm.append(o.get("fwhm_mhz") or np.nan)
@@ -190,6 +197,16 @@ def dataset_section(data_dir: Path, out_dir: Path) -> list[dict[str, Any]]:
         heavy = sum(v for k, v in coarsened.items() if (k or 0) >= 3)
         if done and heavy / done > 0.3:
             finding("D213", f"{name}: {heavy/done*100:.0f} % of designs needed 3x mesh coarsening (see convergence report)")
+        audit_stats = {}
+        for grp, rows in audits.items():
+            if rows:
+                arr = np.array(rows, dtype=float)
+                audit_stats[grp] = {"n": len(rows), "bfs_mhz_median_max": [round(float(np.median(arr[:, 0])), 3), round(float(arr[:, 0].max()), 3)],
+                                    "fwhm_pct_median_max": [round(float(np.median(arr[:, 1])), 2), round(float(arr[:, 1].max()), 2)],
+                                    "gain_pct_median_max": [round(float(np.median(arr[:, 2])), 2), round(float(arr[:, 2].max()), 2)]}
+        hs = audit_stats.get("high")
+        if hs and (hs["fwhm_pct_median_max"][0] > 3 or hs["gain_pct_median_max"][0] > 3 or hs["bfs_mhz_median_max"][0] > 1):
+            finding("D216", f"{name}: audit shows numerical error above policy on high-confidence designs {hs} -> raise solver settings")
         if done and conf.get("high", 0) / done < 0.4:
             finding("D215", f"{name}: only {conf.get('high', 0)/done*100:.0f} % of designs have high spectral confidence (FWHM/gain trustworthy)")
         if outliers:
@@ -206,7 +223,7 @@ def dataset_section(data_dir: Path, out_dir: Path) -> list[dict[str, Any]]:
             "hours_first_start_to_last_write": round(hours, 2) if hours else None,
             "seconds_p50_p90_max": q(s, (50, 90, 100)), "families": dict(fams), "dopant_sets": dict(sets),
             "glass_params_versions": dict(pversions), "code_versions": dict(cversions),
-            "wavelength_nm_p1_p50_p99": q(np.array(wl, dtype=float)), "guided_fraction": round(g_frac, 4) if g_frac is not None else None, "spectral_confidence": dict(conf),
+            "wavelength_nm_p1_p50_p99": q(np.array(wl, dtype=float)), "guided_fraction": round(g_frac, 4) if g_frac is not None else None, "spectral_confidence": dict(conf), "refined": refined, "audit": audit_stats,
             "mesh_coarsened": {str(k): v for k, v in sorted(coarsened.items(), key=lambda kv: kv[0] or 0)},
             "top_warnings": warn_kinds.most_common(6),
             "bfs_ghz_p1_p50_p99": q(np.array(bfs, dtype=float)), "fwhm_mhz_p1_p50_p99": q(np.array(fwhm, dtype=float)),
@@ -261,6 +278,8 @@ def main() -> None:
     for r in report["dataset"]:
         paste.append(f"dataset {r['run']}: {r['records']} rec {r['status']} codes {r['failure_codes']} | {r['designs_per_hour']}/h with {r['workers']} workers"
                      f" | guided {r['guided_fraction']} | confidence {r['spectral_confidence']} | coarsened {r['mesh_coarsened']}")
+        if r.get("audit"):
+            paste.append(f"   audit (strict vs dataset): {json.dumps(r['audit'])} | refined {r.get('refined')}")
         paste.append(f"   BFS {r['bfs_ghz_p1_p50_p99']} GHz | FWHM {r['fwhm_mhz_p1_p50_p99']} MHz | gain {r['gain_p1_p50_p99']} | s {r['seconds_p50_p90_max']} | params {list(r['glass_params_versions'])}")
     if report["convergence"]:
         paste.append(f"convergence {json.dumps(report['convergence'])[:400]}")
