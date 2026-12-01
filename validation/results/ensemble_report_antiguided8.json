@@ -1,0 +1,227 @@
+{
+  "ref-al-antiguide": {
+    "family": "step",
+    "anti_guided": true,
+    "status": "done",
+    "seconds": 640.6000000000001,
+    "confidence": "low",
+    "bfs_ghz": 11.230019,
+    "fwhm_mhz": 28.75,
+    "gain": 0.13797474919586034,
+    "offset_mhz": -0.248,
+    "ensemble": {
+      "radii_um": [
+        20.0,
+        22.0,
+        24.0,
+        26.0,
+        28.0,
+        30.0,
+        32.0,
+        34.0
+      ],
+      "members": [
+        {
+          "bfs_ghz": 11.230068,
+          "fwhm_mhz": 25.25,
+          "peak_gain_per_w_m": 0.1899887766107095
+        },
+        {
+          "bfs_ghz": 11.229878,
+          "fwhm_mhz": 34.5,
+          "peak_gain_per_w_m": 0.12470121387951213
+        },
+        {
+          "bfs_ghz": 11.230041,
+          "fwhm_mhz": 30.5,
+          "peak_gain_per_w_m": 0.13851480817591352
+        },
+        {
+          "bfs_ghz": 11.229771,
+          "fwhm_mhz": 29.0,
+          "peak_gain_per_w_m": 0.14677516192771428
+        },
+        {
+          "bfs_ghz": 11.230241,
+          "fwhm_mhz": 22.5,
+          "peak_gain_per_w_m": 0.1790079720246908
+        },
+        {
+          "bfs_ghz": 11.230443,
+          "fwhm_mhz": 33.75,
+          "peak_gain_per_w_m": 0.1106600857911994
+        },
+        {
+          "bfs_ghz": 11.230891,
+          "fwhm_mhz": 28.25,
+          "peak_gain_per_w_m": 0.1202566232524282
+        },
+        {
+          "bfs_ghz": 11.229769,
+          "fwhm_mhz": 37.5,
+          "peak_gain_per_w_m": 0.09441267822759118
+        }
+      ],
+      "split_half": {
+        "fwhm_pct": 24.35,
+        "gain_pct": 27.34,
+        "bfs_mhz": 0.272
+      }
+    },
+    "single": {
+      "bfs_ghz": 11.230068,
+      "fwhm_mhz": 25.25,
+      "peak_gain_per_w_m": 0.1899887766107095
+    }
+  },
+  "r21-000000001": {
+    "family": "ull_psc",
+    "anti_guided": true,
+    "status": "done",
+    "seconds": 1466.5,
+    "confidence": "low",
+    "bfs_ghz": 11.157515,
+    "fwhm_mhz": 22.75,
+    "gain": 0.16268247418084375,
+    "offset_mhz": 0.707,
+    "ensemble": {
+      "radii_um": [
+        20.0,
+        22.0,
+        24.0,
+        26.0,
+        28.0,
+        30.0,
+        32.0,
+        34.0
+      ],
+      "members": [
+        {
+          "bfs_ghz": 11.156786,
+          "fwhm_mhz": 29.25,
+          "peak_gain_per_w_m": 0.14360132716973165
+        },
+        {
+          "bfs_ghz": 11.157508,
+          "fwhm_mhz": 19.25,
+          "peak_gain_per_w_m": 0.21200778028079395
+        },
+        {
+          "bfs_ghz": 11.158024,
+          "fwhm_mhz": 23.25,
+          "peak_gain_per_w_m": 0.16490696283872638
+        },
+        {
+          "bfs_ghz": 11.157371,
+          "fwhm_mhz": 15.75,
+          "peak_gain_per_w_m": 0.2693998318233526
+        },
+        {
+          "bfs_ghz": 11.157015,
+          "fwhm_mhz": 35.0,
+          "peak_gain_per_w_m": 0.11148440015232365
+        },
+        {
+          "bfs_ghz": 11.157641,
+          "fwhm_mhz": 21.0,
+          "peak_gain_per_w_m": 0.18736056790034253
+        },
+        {
+          "bfs_ghz": 11.157931,
+          "fwhm_mhz": 35.25,
+          "peak_gain_per_w_m": 0.10875545027525893
+        },
+        {
+          "bfs_ghz": 11.158333,
+          "fwhm_mhz": 32.0,
+          "peak_gain_per_w_m": 0.10530648886957646
+        }
+      ],
+      "split_half": {
+        "fwhm_pct": 45.05,
+        "gain_pct": 37.77,
+        "bfs_mhz": 0.068
+      }
+    },
+    "single": {
+      "bfs_ghz": 11.156786,
+      "fwhm_mhz": 29.25,
+      "peak_gain_per_w_m": 0.14360132716973165
+    }
+  },
+  "r21-000000021": {
+    "family": "ull_psc",
+    "anti_guided": true,
+    "status": "done",
+    "seconds": 929.8000000000001,
+    "confidence": "low",
+    "bfs_ghz": 11.154828,
+    "fwhm_mhz": 35.0,
+    "gain": 0.12937661200418368,
+    "offset_mhz": 1.449,
+    "ensemble": {
+      "radii_um": [
+        20.0,
+        22.0,
+        24.0,
+        26.0,
+        28.0,
+        30.0,
+        32.0,
+        34.0
+      ],
+      "members": [
+        {
+          "bfs_ghz": 11.154973,
+          "fwhm_mhz": 29.25,
+          "peak_gain_per_w_m": 0.16066558217711358
+        },
+        {
+          "bfs_ghz": 11.154622,
+          "fwhm_mhz": 45.0,
+          "peak_gain_per_w_m": 0.10227463666889439
+        },
+        {
+          "bfs_ghz": 11.154907,
+          "fwhm_mhz": 43.75,
+          "peak_gain_per_w_m": 0.10540370740851196
+        },
+        {
+          "bfs_ghz": 11.15487,
+          "fwhm_mhz": 27.0,
+          "peak_gain_per_w_m": 0.17146099577941232
+        },
+        {
+          "bfs_ghz": 11.154799,
+          "fwhm_mhz": 29.5,
+          "peak_gain_per_w_m": 0.15540792334192055
+        },
+        {
+          "bfs_ghz": 11.154828,
+          "fwhm_mhz": 49.25,
+          "peak_gain_per_w_m": 0.0929798495913043
+        },
+        {
+          "bfs_ghz": 11.154866,
+          "fwhm_mhz": 32.0,
+          "peak_gain_per_w_m": 0.14463784029293925
+        },
+        {
+          "bfs_ghz": 11.154464,
+          "fwhm_mhz": 45.0,
+          "peak_gain_per_w_m": 0.10227761714852522
+        }
+      ],
+      "split_half": {
+        "fwhm_pct": 16.43,
+        "gain_pct": 18.77,
+        "bfs_mhz": 0.079
+      }
+    },
+    "single": {
+      "bfs_ghz": 11.154973,
+      "fwhm_mhz": 29.25,
+      "peak_gain_per_w_m": 0.16066558217711358
+    }
+  }
+}
