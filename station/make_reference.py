@@ -29,7 +29,8 @@ def main() -> None:
         if rec["status"] == "done":
             o = rec["outputs"]
             out["designs"][spec["id"]] = {"bfs_ghz": o["bfs_ghz"], "n_eff": o["n_eff"], "peak_gain_per_w_m": o["peak_gain_per_w_m"],
-                                          "fwhm_mhz": o["fwhm_mhz"], "mesh_nodes": o.get("mesh_nodes"), "seconds": rec["seconds"]}
+                                          "fwhm_mhz": o["fwhm_mhz"], "mesh_nodes": o.get("mesh_nodes"), "seconds": rec["seconds"],
+                                          "spectral_confidence": o.get("spectral_confidence")}
     (ROOT / "station" / "reference_expected.json").write_text(json.dumps(out, indent=2, default=str))
     print(json.dumps(out["designs"], indent=1))
 
