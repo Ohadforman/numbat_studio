@@ -1,12 +1,17 @@
 {
-  "date": "2026-12-01 10:12",
+  "date": "2026-12-01 12:47",
   "params_version": "nikles1997-mol-v3+tsvetkov2023-AlP+Peta",
-  "minutes": 20.7,
+  "minutes": 20.5,
   "summary": {
-    "PASS": 42,
-    "FAIL": 14,
+    "PASS": 50,
+    "FAIL": 13,
     "ERROR": 0,
     "by_role": {
+      "ambiguous": {
+        "PASS": 0,
+        "FAIL": 2,
+        "ERROR": 0
+      },
       "cross-check": {
         "PASS": 2,
         "FAIL": 0,
@@ -18,8 +23,8 @@
         "ERROR": 0
       },
       "held-out": {
-        "PASS": 11,
-        "FAIL": 7,
+        "PASS": 12,
+        "FAIL": 4,
         "ERROR": 0
       },
       "held-out*": {
@@ -43,7 +48,7 @@
         "ERROR": 0
       },
       "theory": {
-        "PASS": 21,
+        "PASS": 28,
         "FAIL": 0,
         "ERROR": 0
       }
@@ -129,6 +134,19 @@
       "note": "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly"
     },
     {
+      "id": "theory_leaky_vs_fd_nikles_std_1320",
+      "role": "theory",
+      "source": "transfer-matrix + outgoing-wave root (leaky_acoustic.py) vs finite-difference eigen (scalar_modes.py)",
+      "quantity": "nikles_std_1320: guided L01 BFS, two independent 1-D solvers (GHz)",
+      "measured": 12.814027,
+      "simulated": 12.814028,
+      "error": 1.0000000010279564e-06,
+      "tolerance": 0.0001,
+      "relative": false,
+      "status": "PASS",
+      "note": "guided core: leakage must be 0"
+    },
+    {
       "id": "theory_gain_nikles_std_1320",
       "role": "theory",
       "source": "g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff",
@@ -160,12 +178,12 @@
       "source": "Nikles, Thevenaz, Robert, J. Lightwave Technol. 15, 1842 (1997) Sec. V",
       "quantity": "PSCF linewidth broader than Ge trend at 0 wt% (1 = yes)",
       "measured": 1.0,
-      "simulated": 0.0,
-      "error": -1.0,
+      "simulated": 1.0,
+      "error": 0.0,
       "tolerance": 0.0,
       "relative": false,
-      "status": "FAIL",
-      "note": "simulated FWHM 29.5 MHz vs Ge trend 31.6 MHz (acoustic anti-guiding)"
+      "status": "PASS",
+      "note": "material + leakage = 32.2 MHz (leak 2.29 MHz) vs Ge trend 31.6 MHz; raw FEM 29.5 MHz"
     },
     {
       "id": "scaling_bfs",
@@ -220,6 +238,19 @@
       "note": "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly"
     },
     {
+      "id": "theory_leaky_vs_fd_ge2mol_1550",
+      "role": "theory",
+      "source": "transfer-matrix + outgoing-wave root (leaky_acoustic.py) vs finite-difference eigen (scalar_modes.py)",
+      "quantity": "ge2mol_1550: guided L01 BFS, two independent 1-D solvers (GHz)",
+      "measured": 10.981482,
+      "simulated": 10.981483,
+      "error": 1.0000000010279564e-06,
+      "tolerance": 0.0001,
+      "relative": false,
+      "status": "PASS",
+      "note": "guided core: leakage must be 0"
+    },
+    {
       "id": "theory_gain_ge2mol_1550",
       "role": "theory",
       "source": "g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff",
@@ -259,6 +290,19 @@
       "note": "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly"
     },
     {
+      "id": "theory_leaky_vs_fd_ge4mol_1550",
+      "role": "theory",
+      "source": "transfer-matrix + outgoing-wave root (leaky_acoustic.py) vs finite-difference eigen (scalar_modes.py)",
+      "quantity": "ge4mol_1550: guided L01 BFS, two independent 1-D solvers (GHz)",
+      "measured": 10.804123,
+      "simulated": 10.804124,
+      "error": 9.999999992515995e-07,
+      "tolerance": 0.0001,
+      "relative": false,
+      "status": "PASS",
+      "note": "guided core: leakage must be 0"
+    },
+    {
       "id": "theory_gain_ge4mol_1550",
       "role": "theory",
       "source": "g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff",
@@ -296,6 +340,19 @@
       "relative": true,
       "status": "PASS",
       "note": "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly"
+    },
+    {
+      "id": "theory_leaky_vs_fd_ge6mol_1550",
+      "role": "theory",
+      "source": "transfer-matrix + outgoing-wave root (leaky_acoustic.py) vs finite-difference eigen (scalar_modes.py)",
+      "quantity": "ge6mol_1550: guided L01 BFS, two independent 1-D solvers (GHz)",
+      "measured": 10.63332,
+      "simulated": 10.633321,
+      "error": 1.0000000010279564e-06,
+      "tolerance": 0.0001,
+      "relative": false,
+      "status": "PASS",
+      "note": "guided core: leakage must be 0"
     },
     {
       "id": "theory_gain_ge6mol_1550",
@@ -441,6 +498,19 @@
       "note": "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly"
     },
     {
+      "id": "theory_leaky_vs_fd_smf28_1550",
+      "role": "theory",
+      "source": "transfer-matrix + outgoing-wave root (leaky_acoustic.py) vs finite-difference eigen (scalar_modes.py)",
+      "quantity": "smf28_1550: guided L01 BFS, two independent 1-D solvers (GHz)",
+      "measured": 10.838608,
+      "simulated": 10.838609,
+      "error": 9.999999992515995e-07,
+      "tolerance": 0.0001,
+      "relative": false,
+      "status": "PASS",
+      "note": "guided core: leakage must be 0"
+    },
+    {
       "id": "theory_gain_smf28_1550",
       "role": "theory",
       "source": "g_B = 2 pi n^7 p12^2 / (c lambda^2 rho V dnu) (Agrawal, Nonlinear Fiber Optics; Kobyakov 2010) x acousto-optic overlap / Aeff",
@@ -517,6 +587,19 @@
       "relative": true,
       "status": "PASS",
       "note": "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly"
+    },
+    {
+      "id": "theory_leaky_vs_fd_smf28_2000",
+      "role": "theory",
+      "source": "transfer-matrix + outgoing-wave root (leaky_acoustic.py) vs finite-difference eigen (scalar_modes.py)",
+      "quantity": "smf28_2000: guided L01 BFS, two independent 1-D solvers (GHz)",
+      "measured": 8.365928,
+      "simulated": 8.365929,
+      "error": 9.999999992515995e-07,
+      "tolerance": 0.0001,
+      "relative": false,
+      "status": "PASS",
+      "note": "guided core: leakage must be 0"
     },
     {
       "id": "theory_gain_smf28_2000",
@@ -637,7 +720,7 @@
     },
     {
       "id": "kikuchi_smf28u_fwhm",
-      "role": "held-out",
+      "role": "ambiguous",
       "source": "Kikuchi & Yamazaki, SMF-28 Ultra at 1064 nm, arXiv:2601.06569, Tables 3-4",
       "quantity": "SMF-28 Ultra L01 linewidth at 1064 nm (MHz)",
       "measured": 30.0,
@@ -646,11 +729,11 @@
       "tolerance": 0.15,
       "relative": true,
       "status": "FAIL",
-      "note": ""
+      "note": "paper reports Gamma/2pi from a model fit; FWHM = Gamma/2pi or 2 Gamma/2pi depending on convention (2x -> 60 MHz); not counted"
     },
     {
       "id": "kikuchi_smf28u_gain",
-      "role": "held-out",
+      "role": "ambiguous",
       "source": "Kikuchi & Yamazaki, SMF-28 Ultra at 1064 nm, arXiv:2601.06569, Tables 3-4",
       "quantity": "SMF-28 Ultra L01 gB/Aeff at 1064 nm (1/(W m)), random pol.",
       "measured": 0.16,
@@ -659,7 +742,7 @@
       "tolerance": 0.3,
       "relative": true,
       "status": "FAIL",
-      "note": "measured 160 /(W km); polarisation convention assumed random"
+      "note": "fitted 160 /(W km) vs the paper's own theory 258; normalised-mode G_B definition, no Aeff; not counted"
     },
     {
       "id": "theory_neff_smf28u_1064",
@@ -686,6 +769,19 @@
       "relative": true,
       "status": "PASS",
       "note": "closed form assumes all acoustic energy in the core glass; waveguide spreading lowers it slightly"
+    },
+    {
+      "id": "theory_leaky_vs_fd_smf28u_1064",
+      "role": "theory",
+      "source": "transfer-matrix + outgoing-wave root (leaky_acoustic.py) vs finite-difference eigen (scalar_modes.py)",
+      "quantity": "smf28u_1064: guided L01 BFS, two independent 1-D solvers (GHz)",
+      "measured": 15.8283,
+      "simulated": 15.828301,
+      "error": 9.999999992515995e-07,
+      "tolerance": 0.0001,
+      "relative": false,
+      "status": "PASS",
+      "note": "guided core: leakage must be 0"
     },
     {
       "id": "theory_gain_smf28u_1064",

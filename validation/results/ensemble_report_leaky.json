@@ -1,0 +1,197 @@
+{
+  "ref-al-antiguide": {
+    "family": "step",
+    "anti_guided": true,
+    "status": "done",
+    "seconds": 241.3,
+    "confidence": "leaky_model",
+    "bfs_ghz": 11.230068,
+    "fwhm_mhz": 32.803,
+    "gain": 0.1328293023878284,
+    "offset_mhz": -0.248,
+    "ensemble": {
+      "radii_um": [
+        20.0,
+        23.0,
+        26.0,
+        29.0
+      ],
+      "members": [
+        {
+          "bfs_ghz": 11.230068,
+          "fwhm_mhz": 25.25,
+          "peak_gain_per_w_m": 0.1899887766107095
+        },
+        {
+          "bfs_ghz": 11.229584,
+          "fwhm_mhz": 32.75,
+          "peak_gain_per_w_m": 0.13509641405582157
+        },
+        {
+          "bfs_ghz": 11.229771,
+          "fwhm_mhz": 29.0,
+          "peak_gain_per_w_m": 0.14677516192771428
+        },
+        {
+          "bfs_ghz": 11.229661,
+          "fwhm_mhz": 34.25,
+          "peak_gain_per_w_m": 0.11535223996011733
+        }
+      ],
+      "split_half": {
+        "fwhm_pct": 22.03,
+        "gain_pct": 29.4,
+        "bfs_mhz": 0.36
+      }
+    },
+    "single": {
+      "bfs_ghz": 11.230068,
+      "fwhm_mhz": 25.25,
+      "peak_gain_per_w_m": 0.1899887766107095
+    },
+    "leaky_model": {
+      "fwhm_mhz": 32.803,
+      "peak_gain_per_w_m": 0.1328293023878284,
+      "material_fwhm_mhz": 26.479,
+      "leak_fwhm_mhz": 6.324,
+      "leaky_bfs_ghz": 11.230947,
+      "area_spread_pct": 7.01,
+      "members": 4
+    },
+    "numbat_ensemble": {
+      "bfs_ghz": 11.229911,
+      "fwhm_mhz": 29.5,
+      "peak_gain_per_w_m": 0.1467818030269098
+    }
+  },
+  "r21-000000021": {
+    "family": "ull_psc",
+    "anti_guided": true,
+    "status": "done",
+    "seconds": 440.1,
+    "confidence": "leaky_model",
+    "bfs_ghz": 11.154973,
+    "fwhm_mhz": 23.329,
+    "gain": 0.19923564965555576,
+    "offset_mhz": 1.449,
+    "ensemble": {
+      "radii_um": [
+        20.0,
+        23.0,
+        26.0,
+        29.0
+      ],
+      "members": [
+        {
+          "bfs_ghz": 11.154973,
+          "fwhm_mhz": 29.25,
+          "peak_gain_per_w_m": 0.16066558217711358
+        },
+        {
+          "bfs_ghz": 11.154848,
+          "fwhm_mhz": 39.25,
+          "peak_gain_per_w_m": 0.11843234289282506
+        },
+        {
+          "bfs_ghz": 11.15487,
+          "fwhm_mhz": 27.0,
+          "peak_gain_per_w_m": 0.1714609957756915
+        },
+        {
+          "bfs_ghz": 11.154929,
+          "fwhm_mhz": 35.0,
+          "peak_gain_per_w_m": 0.13185219530541303
+        }
+      ],
+      "split_half": {
+        "fwhm_pct": 27.78,
+        "gain_pct": 28.11,
+        "bfs_mhz": 0.125
+      }
+    },
+    "single": {
+      "bfs_ghz": 11.154973,
+      "fwhm_mhz": 29.25,
+      "peak_gain_per_w_m": 0.16066558217711358
+    },
+    "leaky_model": {
+      "fwhm_mhz": 23.329,
+      "peak_gain_per_w_m": 0.19923564965555576,
+      "material_fwhm_mhz": 21.637,
+      "leak_fwhm_mhz": 1.692,
+      "leaky_bfs_ghz": 11.155103,
+      "area_spread_pct": 0.69,
+      "members": 4
+    },
+    "numbat_ensemble": {
+      "bfs_ghz": 11.155098,
+      "fwhm_mhz": 31.5,
+      "peak_gain_per_w_m": 0.1455892235621341
+    }
+  },
+  "r21-000000001": {
+    "family": "ull_psc",
+    "anti_guided": true,
+    "status": "done",
+    "seconds": 683.6,
+    "confidence": "leaky_model",
+    "bfs_ghz": 11.156786,
+    "fwhm_mhz": 25.051,
+    "gain": 0.1609333249662809,
+    "offset_mhz": 0.707,
+    "ensemble": {
+      "radii_um": [
+        20.0,
+        23.0,
+        26.0,
+        29.0
+      ],
+      "members": [
+        {
+          "bfs_ghz": 11.156786,
+          "fwhm_mhz": 29.25,
+          "peak_gain_per_w_m": 0.14360132716973165
+        },
+        {
+          "bfs_ghz": 11.157873,
+          "fwhm_mhz": 22.0,
+          "peak_gain_per_w_m": 0.17856999589635605
+        },
+        {
+          "bfs_ghz": 11.157371,
+          "fwhm_mhz": 15.75,
+          "peak_gain_per_w_m": 0.2693998318233526
+        },
+        {
+          "bfs_ghz": 11.157228,
+          "fwhm_mhz": 20.5,
+          "peak_gain_per_w_m": 0.18314558110249038
+        }
+      ],
+      "split_half": {
+        "fwhm_pct": 11.25,
+        "gain_pct": 13.26,
+        "bfs_mhz": 0.337
+      }
+    },
+    "single": {
+      "bfs_ghz": 11.156786,
+      "fwhm_mhz": 29.25,
+      "peak_gain_per_w_m": 0.14360132716973165
+    },
+    "leaky_model": {
+      "fwhm_mhz": 25.051,
+      "peak_gain_per_w_m": 0.1609333249662809,
+      "material_fwhm_mhz": 21.635,
+      "leak_fwhm_mhz": 3.417,
+      "leaky_bfs_ghz": 11.157742,
+      "area_spread_pct": 4.97,
+      "members": 4
+    },
+    "numbat_ensemble": {
+      "bfs_ghz": 11.157286,
+      "fwhm_mhz": 20.0,
+      "peak_gain_per_w_m": 0.1934846410309817
+    }
+  }
+}
