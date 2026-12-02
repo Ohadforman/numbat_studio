@@ -1,17 +1,19 @@
 SBS DATASET STATION - OFFLINE INSTALL
 =====================================
 
-This disc folder contains:
-  numbat_studio\      the code (simulation, dataset factory, self-test)
-  offline_bundle\     everything needed offline: Python, Windows packages (incl. PyTorch for the
-                      RTX 5070), Gmsh, NumBAT for Windows, VC++ runtime, MANIFEST.txt (checksums)
+FLOW:  GitHub  ->  disc/USB  ->  station.   Everything is inside the repository - no extra download.
 
-GET IT FROM GITHUB (computer with internet, no password needed):
+1. On a computer with internet:
      git clone https://github.com/Ohadforman/numbat_studio.git
-     double-click  numbat_studio\station\fetch_offline_bundle.bat   (~3.4 GB, prints FETCH OK)
-   then copy the whole numbat_studio folder to the station (USB / disc) and continue at step 2.
-
-1. (disc copy instead) Copy this whole folder to the station, keep the two folders side by side.
+   (about 3.4 GB; "Download ZIP" also works but is slower and less reliable - if you use the ZIP,
+    unzip it before copying.)  The folder contains:
+     numbat_studio\               the code (simulation, dataset factory, self-test)
+     numbat_studio\offline_bundle  Python, Windows packages (incl. PyTorch for the RTX 5070), Gmsh,
+                                   NumBAT for Windows, VC++ runtime, MANIFEST.txt (checksums).
+                                   Files over 100 MB are stored as 90 MB pieces (*.partaaa, ...);
+                                   the installer joins them automatically.
+   Copy the whole numbat_studio folder (the name numbat_studio-main is fine too) to the disc/USB,
+   then to the station.  No fetch step is needed.
 2. Double-click  numbat_studio\station\install_station.bat
    - it checks the copy (checksums), installs everything under C:\SBS
    - when the NumBAT installer opens, install to  C:\SBS\NumBAT
