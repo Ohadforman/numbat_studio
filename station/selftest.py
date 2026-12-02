@@ -173,8 +173,8 @@ def check_physics() -> None:
     ms = (time.time() - t0) * 1e3
     bfs = est["bfs_hz"] * 1e-9
     FACTS["glass_params"] = params.get("version")
-    ok = abs(bfs - 12.8127) < 0.005  # value validated against NumBAT (Nikles 3 % fibre)
-    record("OK" if ok else "FAIL", "E220", "Physics model", f"glass {params.get('version')}, 1-D estimate {bfs:.4f} GHz (expect ~12.8127) in {ms:.0f} ms")
+    ok = abs(bfs - 12.9457) < 0.005  # Mac value with the current glass calibration (v3), 3 wt% GeO2 fibre
+    record("OK" if ok else "FAIL", "E220", "Physics model", f"glass {params.get('version')}, 1-D estimate {bfs:.4f} GHz (expect ~12.9457) in {ms:.0f} ms")
 
 
 def _load_reference() -> tuple[list[dict], dict]:

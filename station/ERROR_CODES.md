@@ -34,7 +34,7 @@ Status words: `OK` passed · `WARN` works but not optimal · `FAIL` must be fixe
 | E201 | Gmsh | gmsh.exe not found | Check `NUMBAT_PATH_GMSH` in `C:\SBS\sbs_env.bat` |
 | E202 | Gmsh | gmsh.exe does not run | Missing VC++ runtime (I110) |
 | E210 | NumBAT | `import numbat` failed | Check `NUMBAT_BACKEND_DIR` |
-| E211 | NumBAT | Compiled core (nb_fortran) did not load | DLL problem: VC++ runtime or NumBAT math libraries; Python version must match the .pyd |
+| E211 | NumBAT | Compiled core (nb_fortran) did not load | Run `station\diagnose_numbat.bat` and paste the NUMBAT DIAGNOSIS block: it lists the DLLs nb_fortran needs and which one is missing, plus the exact Python error |
 | E212 | NumBAT import failed on GitPython (`import git`) | re-run install_station.bat (installs gitpython/gitdb/smmap offline); check sbs_env.bat has GIT_PYTHON_REFRESH=quiet |
 | W212 | NumBAT | Version differs from the one validated on the Mac | Usually fine if E230/E231 pass |
 | E220 | Physics | Glass model or 1-D estimator failed | Send the report |

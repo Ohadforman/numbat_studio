@@ -90,11 +90,18 @@ class NumbatAdapter:
             # Used by the test-suite to keep tests fast and deterministic.
             self._error = "NumBAT disabled by NUMBAT_STUDIO_FORCE_SYNTHETIC=1"
             return None
+        fortran_error = None
+        try:  # NumBAT hides the real reason (missing DLL, numpy ABI, ...) behind a generic message
+            importlib.import_module("fortran.nb_fortran")
+        except BaseException as exc:  # pragma: no cover - platform specific
+            fortran_error = f"nb_fortran: {type(exc).__name__}: {exc}"
         for candidate in ("numbat", "NumBAT", "backend.numbat"):
             try:
                 return importlib.import_module(candidate)
             except BaseException as exc:  # pragma: no cover - defensive integration code
                 self._error = str(exc)
+        if fortran_error:
+            self._error = fortran_error + " (run station\\diagnose_numbat.bat)"
         return None
 
     @property
