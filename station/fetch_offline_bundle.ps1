@@ -9,6 +9,14 @@ $GhRepo = "Ohadforman/numbat_studio"
 $Base = "https://github.com/$GhRepo/releases/download/$Tag"
 $Out = Join-Path $Repo "offline_bundle"; $Parts = Join-Path $Repo "offline_bundle_parts"
 New-Item -ItemType Directory -Force -Path $Out, $Parts | Out-Null
+# company networks: use the proxy Windows itself uses (browser settings), with the logged-in user's credentials
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+[System.Net.WebRequest]::DefaultWebProxy = [System.Net.WebRequest]::GetSystemWebProxy()
+[System.Net.WebRequest]::DefaultWebProxy.Credentials = [System.Net.CredentialCache]::DefaultNetworkCredentials
+$SysProxy = $null
+try { $pu = [System.Net.WebRequest]::GetSystemWebProxy().GetProxy([Uri]"https://github.com"); if ($pu.Host -ne "github.com") { $SysProxy = $pu.AbsoluteUri } } catch {}
+Write-Host ("Proxy: " + ($(if ($SysProxy) { $SysProxy } else { "none (direct)" })))
+$LastErr = ""
 $rows = Import-Csv (Join-Path $Station "bundle_assets.tsv") -Delimiter "`t"
 Write-Host "Bundle $Tag : $($rows.Count) files from $Base"
 $fail = @()
@@ -18,10 +26,30 @@ foreach ($r in $rows) {
     $dst = Join-Path $Parts $r.asset
     if (Test-Path $dst) { continue }
     Write-Host ("[{0}/{1}] {2}" -f $n, $rows.Count, $r.asset)
-    & curl.exe -L --fail --retry 5 --retry-delay 5 -C - -o "$dst.tmp" "$Base/$($r.asset)"
-    if ($LASTEXITCODE -eq 0) { Move-Item -Force "$dst.tmp" $dst } else { $fail += $r.asset; Write-Host "[FAIL] D101 download $($r.asset)" -ForegroundColor Red }
+    $url = "$Base/$($r.asset)"
+    # 1) curl with the Windows system proxy and without the certificate-revocation lookup that
+    #    company proxies with TLS inspection often block (curl error 35 CRYPT_E_NO_REVOCATION_CHECK)
+    $curlArgs = @("-L", "--fail", "--retry", "3", "--retry-delay", "5", "--ssl-no-revoke", "-C", "-", "-o", "$dst.tmp")
+    if ($SysProxy) { $curlArgs += @("--proxy", $SysProxy, "--proxy-ntlm", "--proxy-user", ":") }
+    & curl.exe @curlArgs $url
+    $ok = ($LASTEXITCODE -eq 0)
+    if (-not $ok) {
+        # 2) fallback: the same download stack as the browser (system proxy + Windows certificate store)
+        Write-Host "     curl exit $LASTEXITCODE - retrying with Invoke-WebRequest" -ForegroundColor Yellow
+        try {
+            Invoke-WebRequest -Uri $url -OutFile "$dst.tmp" -UseBasicParsing -UseDefaultCredentials
+            $ok = $true
+        } catch { Write-Host "     $($_.Exception.Message)" -ForegroundColor Red; $LastErr = $_.Exception.Message }
+    }
+    if ($ok) { Move-Item -Force "$dst.tmp" $dst } else { $fail += $r.asset; Write-Host "[FAIL] D101 download $($r.asset)" -ForegroundColor Red }
 }
-if ($fail.Count) { Write-Host "D101: $($fail.Count) downloads failed - run fetch_offline_bundle.bat again (it resumes)" -ForegroundColor Red; exit 1 }
+if ($fail.Count) {
+    Write-Host "D101: $($fail.Count) downloads failed - run fetch_offline_bundle.bat again (it resumes)" -ForegroundColor Red
+    Write-Host "If ALL fail: send the lines above starting with 'curl:' and the last error: $LastErr" -ForegroundColor Yellow
+    Write-Host "Manual fallback: open https://github.com/Ohadforman/numbat_studio/releases/tag/$Tag in the browser," -ForegroundColor Yellow
+    Write-Host "download every file into $Parts and run this script again (it skips what is already there)." -ForegroundColor Yellow
+    exit 1
+}
 # assemble: whole files are moved, split files are concatenated in part order
 foreach ($g in ($rows | Group-Object path)) {
     $target = Join-Path $Repo ($g.Name -replace '/', '\')
