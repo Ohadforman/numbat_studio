@@ -30,6 +30,36 @@ def install_studio_materials(target_dir: Path | None = None) -> list[str]:
     return installed
 
 
+
+def ensure_ipython_display() -> None:
+    """NumBAT >= 2.1.7 imports IPython.display only to show HTML in notebooks.
+
+    The offline station has no IPython; give NumBAT a tiny no-op stand-in so the
+    solver loads (the notebook display functions are never used here).
+    """
+    import importlib.util
+    import types
+
+    if "IPython" in sys.modules or importlib.util.find_spec("IPython") is not None:
+        return
+    ipy = types.ModuleType("IPython")
+    disp = types.ModuleType("IPython.display")
+
+    class _Shown:  # HTML, Markdown, ... just keep their data
+        def __init__(self, data=None, *args, **kwargs):
+            self.data = data
+
+    def display(*objs, **kwargs):  # noqa: ARG001 - notebooks only
+        return None
+
+    for name in ("HTML", "Markdown", "Math", "Latex", "Image", "Video", "SVG", "JSON"):
+        setattr(disp, name, _Shown)
+    disp.display = display
+    ipy.display = disp
+    ipy.__numbat_studio_stub__ = True
+    sys.modules["IPython"] = ipy
+    sys.modules["IPython.display"] = disp
+
 class NumbatAdapter:
     """
     Keeps NumBAT-specific imports behind a single interface.
@@ -90,6 +120,7 @@ class NumbatAdapter:
             # Used by the test-suite to keep tests fast and deterministic.
             self._error = "NumBAT disabled by NUMBAT_STUDIO_FORCE_SYNTHETIC=1"
             return None
+        ensure_ipython_display()
         fortran_error = None
         try:  # NumBAT hides the real reason (missing DLL, numpy ABI, ...) behind a generic message
             importlib.import_module("fortran.nb_fortran")

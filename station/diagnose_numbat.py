@@ -100,6 +100,13 @@ def main() -> None:
             say(f"   {dep}: {status}")
 
     sys.path.insert(0, backend)
+    try:  # same IPython stand-in the studio uses (NumBAT 2.1.7 imports IPython.display)
+        sys.path.insert(0, os.path.join(os.environ.get("SBS_REPO", "."), "backend"))
+        from app.numbat_adapter.adapter import ensure_ipython_display
+        ensure_ipython_display()
+        say(f"IPython: {'stand-in' if getattr(sys.modules.get('IPython'), '__numbat_studio_stub__', False) else 'installed'}")
+    except Exception as exc:  # noqa: BLE001
+        say(f"IPython stand-in not applied: {exc}")
     for label, stmt in (("from fortran import nb_fortran", "from fortran import nb_fortran"),
                         ("import numbat", "import numbat")):
         try:
