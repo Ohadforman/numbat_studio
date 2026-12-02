@@ -1,0 +1,12 @@
+{
+  "tag": "v2.1.7",
+  "name": "NumBAT 2.1.7",
+  "body": "Use numbat_whole_dist_installer_win64.exe to install the full NumBAT distribution.\r\n\r\nUse numbat_mathlibs_installer_win64.exe to install the supporting math libraries only if you plan to build NumBAT yourself.",
+  "assets": [
+    [
+      "numbat_whole_dist_installer_win64.exe",
+      99700057,
+      "https://github.com/michaeljsteel/NumBAT/releases/download/v2.1.7/numbat_whole_dist_installer_win64.exe"
+    ]
+  ]
+}

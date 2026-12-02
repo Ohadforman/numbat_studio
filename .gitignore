@@ -48,3 +48,4 @@ station/make_reference_console.log
 validation/policy_smoke_console.log
 station/put_bundle.log
 offline_bundle/.split_done
+station/put_run*.command

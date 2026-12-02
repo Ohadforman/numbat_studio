@@ -1,0 +1,1 @@
+https://github.com/michaeljsteel/NumBAT/releases/download/v2.1.7/numbat_whole_dist_installer_win64.exe numbat_whole_dist_installer_win64.exe 99700057

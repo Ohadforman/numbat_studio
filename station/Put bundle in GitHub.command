@@ -12,7 +12,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:/opt/local/bin:$PATH"
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 SRC="_station_disc/offline_bundle"; DST="offline_bundle"
 [ -f "$SRC/MANIFEST.txt" ] || { say "PUT_FAIL no bundle on this Mac"; read -p "Enter"; exit 1; }
-git config http.postBuffer 524288000
+git config http.postBuffer 524288000; git config http.version HTTP/1.1; git config http.lowSpeedLimit 1000; git config http.lowSpeedTime 600
 say "== 1. copy bundle into the repo and split big files =="
 if [ ! -f "$DST/.split_done" ]; then
   rm -rf "$DST"; mkdir -p "$DST"
@@ -25,7 +25,7 @@ if [ ! -f "$DST/.split_done" ]; then
 fi
 say "repo bundle: $(du -sh "$DST" | cut -f1), $(find "$DST" -type f | wc -l | tr -d ' ') files, largest $(find "$DST" -type f -exec stat -f %z {} + | sort -n | tail -1 | awk '{printf "%d MB", $1/1048576}')"
 push() { for t in 1 2 3; do git push origin main && return 0; say "push retry $t"; sleep 10; done; return 1; }
-say "== 2. commit + push in batches (< 1.2 GB each) =="
+say "== 2. commit + push in batches (~250 MB each) =="
 batch=(); size=0; n=0
 commit_batch() {
   [ ${#batch[@]} -eq 0 ] && return 0
@@ -43,7 +43,7 @@ Claude-Session: https://claude.ai/code/session_01T31gzfhsvAhhAYbyik47wC" || true
 while IFS= read -r f; do
   if git ls-files --error-unmatch -- "$f" >/dev/null 2>&1 && git diff --quiet -- "$f"; then continue; fi  # already committed
   s=$(stat -f %z "$f"); batch+=("$f"); size=$((size+s))
-  [ $size -gt 1200000000 ] && commit_batch
+  [ $size -gt 250000000 ] && commit_batch
 done < <(find "$DST" -type f ! -name .split_done | sort)
 commit_batch
 git add -A .gitattributes .gitignore station "$DST" 2>/dev/null; git -c user.name="Ohad Forman" commit -q -m "Offline bundle: finishing files
