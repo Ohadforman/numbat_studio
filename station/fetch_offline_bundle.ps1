@@ -17,6 +17,7 @@ $SysProxy = $null
 try { $pu = [System.Net.WebRequest]::GetSystemWebProxy().GetProxy([Uri]"https://github.com"); if ($pu.Host -ne "github.com") { $SysProxy = $pu.AbsoluteUri } } catch {}
 Write-Host ("Proxy: " + ($(if ($SysProxy) { $SysProxy } else { "none (direct)" })))
 $LastErr = ""
+$UseCurl = $true
 $rows = Import-Csv (Join-Path $Station "bundle_assets.tsv") -Delimiter "`t"
 Write-Host "Bundle $Tag : $($rows.Count) files from $Base"
 $fail = @()
@@ -30,12 +31,19 @@ foreach ($r in $rows) {
     # 1) curl with the Windows system proxy and without the certificate-revocation lookup that
     #    company proxies with TLS inspection often block (curl error 35 CRYPT_E_NO_REVOCATION_CHECK)
     $curlArgs = @("-L", "--fail", "--retry", "3", "--retry-delay", "5", "--ssl-no-revoke", "-C", "-", "-o", "$dst.tmp")
-    if ($SysProxy) { $curlArgs += @("--proxy", $SysProxy, "--proxy-ntlm", "--proxy-user", ":") }
-    & curl.exe @curlArgs $url
-    $ok = ($LASTEXITCODE -eq 0)
+    if ($SysProxy) { $curlArgs += @("--proxy", $SysProxy, "--proxy-anyauth", "--proxy-user", ":") }
+    $ok = $false
+    if ($UseCurl) {
+        & curl.exe @curlArgs $url
+        $ok = ($LASTEXITCODE -eq 0)
+        if (-not $ok -and $LASTEXITCODE -in @(5, 7, 35, 56, 60, 94, 407)) {
+            # proxy / TLS refused curl itself: use only the browser download stack from now on
+            $UseCurl = $false
+            Write-Host "     curl cannot pass this network (exit $LASTEXITCODE): using Invoke-WebRequest for all files" -ForegroundColor Yellow
+        }
+    }
     if (-not $ok) {
         # 2) fallback: the same download stack as the browser (system proxy + Windows certificate store)
-        Write-Host "     curl exit $LASTEXITCODE - retrying with Invoke-WebRequest" -ForegroundColor Yellow
         try {
             Invoke-WebRequest -Uri $url -OutFile "$dst.tmp" -UseBasicParsing -UseDefaultCredentials
             $ok = $true
