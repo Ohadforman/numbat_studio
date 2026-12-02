@@ -70,7 +70,17 @@ Step "2. Microsoft VC++ runtime (I110)"
 $vc = Join-Path $Bundle "vc\vc_redist.x64.exe"
 if (Test-Path $vc) {
     $p = Start-Process $vc -ArgumentList "/install /quiet /norestart" -Wait -PassThru
-    if (@(0, 1638, 3010) -contains $p.ExitCode) { Ok "VC++ runtime ready (exit $($p.ExitCode))" } else { Fail "I110" "vc_redist exit code $($p.ExitCode) (try running it by hand as administrator)" }
+    $code = $p.ExitCode
+    if (@(0, 1638, 3010) -notcontains $code) {
+        # 1602 = cancelled / no admin rights, 1618 = another install running: retry with an admin prompt (click Yes)
+        Write-Host "  vc_redist exit $code - retrying with an administrator prompt (click Yes)" -ForegroundColor Yellow
+        try { $p = Start-Process $vc -ArgumentList "/install /passive /norestart" -Verb RunAs -Wait -PassThru; $code = $p.ExitCode } catch { $code = 1602 }
+    }
+    $vcKey = "HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64"
+    $vcInstalled = (Test-Path $vcKey) -and ((Get-ItemProperty $vcKey -ErrorAction SilentlyContinue).Installed -eq 1)
+    if (@(0, 1638, 3010) -contains $code) { Ok "VC++ runtime ready (exit $code)" }
+    elseif ($vcInstalled) { Ok "VC++ runtime already present (installer exit $code ignored)" }
+    else { Fail "I110" "vc_redist exit code $code - double-click offline_bundle\vc\vc_redist.x64.exe, click Install, then run install_station.bat again" }
 } else { Fail "I110" "vc_redist.x64.exe not in bundle" }
 
 # ---------------------------------------------------------------- 3. Python(s)

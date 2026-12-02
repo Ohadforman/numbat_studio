@@ -1,7 +1,7 @@
 2a98173869aa2bab77b19be361cfa371f6e4e826535e6386768c1b34ba30cd2e  offline_bundle/gmsh/gmsh-4.13.1-Windows64.zip
+029451600ec4ed4824cd6e8fc2b28c9dab913db93de43e83c039eec604f92fbc  offline_bundle/numbat/NumBAT-v2.1.7-source.tar.gz
 8982321f94fc648d197657a456e0eac71698fc5fe88bdcabe4deb00fa20648af  offline_bundle/numbat/assets.txt
 f03ff7e4a62c4855938bbee2ceeea2e9a97bfb7f9de1188a31608fe9654d7469  offline_bundle/numbat/numbat_whole_dist_installer_win64.exe
-029451600ec4ed4824cd6e8fc2b28c9dab913db93de43e83c039eec604f92fbc  offline_bundle/numbat/NumBAT-v2.1.7-source.tar.gz
 aece9798342f4bfe48234fafb60849049d41f46054e9e39b941c68604733f5bd  offline_bundle/numbat/release.json
 d9e506f05be2c2f8ab1a3bfa061fcaae04dd98d88bde2286b8ecb57c9df41165  offline_bundle/numbat/releases_all.json
 5ee42c4eee1e6b4464bb23722f90b45303f79442df63083f05322f1785f5fdde  offline_bundle/python/python-3.11.9-amd64.exe
@@ -9,6 +9,7 @@ d9e506f05be2c2f8ab1a3bfa061fcaae04dd98d88bde2286b8ecb57c9df41165  offline_bundle
 c1cb40978b28f696b111c36034a1bdeda17d25e35c74a08ef5e5ff405a63fc20  offline_bundle/python/python-3.13.5-amd64.exe
 cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b  offline_bundle/vc/vc_redist.x64.exe
 f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0  offline_bundle/wheels/sim-cp311/annotated_types-0.8.0-py3-none-any.whl
+27df543ff2d41db7247cdc23d702f71f0bcaa5112246a92f8642026f82c5d5bc  offline_bundle/wheels/sim-cp311/colorama-0.4.6-py2.py3-none-any.whl
 3519428f6be58431c56581f1694ba8e50626f2dd550af225f82fb5f5814d2a42  offline_bundle/wheels/sim-cp311/contourpy-1.3.3-cp311-cp311-win_amd64.whl
 85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30  offline_bundle/wheels/sim-cp311/cycler-0.12.1-py3-none-any.whl
 0bac72578753c83e902f44be7c881b8b415569da7ce815a192603729ef30eba8  offline_bundle/wheels/sim-cp311/fonttools-4.69.1-cp311-cp311-win_amd64.whl
@@ -25,8 +26,8 @@ f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13  offline_bundle
 7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec  offline_bundle/wheels/sim-cp311/pluggy-1.7.0-py3-none-any.whl
 eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988  offline_bundle/wheels/sim-cp311/psutil-7.2.2-cp37-abi3-win_amd64.whl
 5f681458e4fb81aefef50d3a8a432fe92f8480a87693616f9d95e95ceac8844c  offline_bundle/wheels/sim-cp311/pyarrow-26.0.1-cp311-cp311-win_amd64.whl
-d4ebf349b1b60049e80df5d9ea6725b1b7e434a7d006474b0f664fa72a6b3c75  offline_bundle/wheels/sim-cp311/pydantic_core-2.50.5-cp311-cp311-win_amd64.whl
 653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc  offline_bundle/wheels/sim-cp311/pydantic-2.14.4-py3-none-any.whl
+d4ebf349b1b60049e80df5d9ea6725b1b7e434a7d006474b0f664fa72a6b3c75  offline_bundle/wheels/sim-cp311/pydantic_core-2.50.5-cp311-cp311-win_amd64.whl
 2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9  offline_bundle/wheels/sim-cp311/pygments-2.21.0-py3-none-any.whl
 ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4  offline_bundle/wheels/sim-cp311/pyparsing-3.3.3-py3-none-any.whl
 07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588  offline_bundle/wheels/sim-cp311/pytest-9.2.0-py3-none-any.whl
@@ -39,6 +40,7 @@ bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39  offline_bundle
 0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec  offline_bundle/wheels/sim-cp311/tzdata-2026.6-py2.py3-none-any.whl
 3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab  offline_bundle/wheels/sim-cp311/wheel-0.48.0-py3-none-any.whl
 f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0  offline_bundle/wheels/sim-cp312/annotated_types-0.8.0-py3-none-any.whl
+27df543ff2d41db7247cdc23d702f71f0bcaa5112246a92f8642026f82c5d5bc  offline_bundle/wheels/sim-cp312/colorama-0.4.6-py2.py3-none-any.whl
 6e697d94e69f499ff6bebb899cae97a58d5d14f0e1fe9568b43a0248d2f9af8c  offline_bundle/wheels/sim-cp312/contourpy-1.4.0-cp312-cp312-win_amd64.whl
 85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30  offline_bundle/wheels/sim-cp312/cycler-0.12.1-py3-none-any.whl
 fc373eed76df520e33cdc37709f0e86c2b519a54faa0e84e7d9f772ce88d063a  offline_bundle/wheels/sim-cp312/fonttools-4.69.1-cp312-cp312-win_amd64.whl
@@ -55,8 +57,8 @@ f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13  offline_bundle
 7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec  offline_bundle/wheels/sim-cp312/pluggy-1.7.0-py3-none-any.whl
 eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988  offline_bundle/wheels/sim-cp312/psutil-7.2.2-cp37-abi3-win_amd64.whl
 9379f0d1056cad6866c4697aec83a15830202ec7e0bd52f8bd508b316260fa61  offline_bundle/wheels/sim-cp312/pyarrow-26.0.1-cp312-cp312-win_amd64.whl
-baa107902f8e38011a5f79836d905eb6bfaac1d4b0bd09fc86509b711d0b09c8  offline_bundle/wheels/sim-cp312/pydantic_core-2.50.5-cp312-cp312-win_amd64.whl
 653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc  offline_bundle/wheels/sim-cp312/pydantic-2.14.4-py3-none-any.whl
+baa107902f8e38011a5f79836d905eb6bfaac1d4b0bd09fc86509b711d0b09c8  offline_bundle/wheels/sim-cp312/pydantic_core-2.50.5-cp312-cp312-win_amd64.whl
 2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9  offline_bundle/wheels/sim-cp312/pygments-2.21.0-py3-none-any.whl
 ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4  offline_bundle/wheels/sim-cp312/pyparsing-3.3.3-py3-none-any.whl
 07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588  offline_bundle/wheels/sim-cp312/pytest-9.2.0-py3-none-any.whl
@@ -69,6 +71,7 @@ bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39  offline_bundle
 0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec  offline_bundle/wheels/sim-cp312/tzdata-2026.6-py2.py3-none-any.whl
 3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab  offline_bundle/wheels/sim-cp312/wheel-0.48.0-py3-none-any.whl
 f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0  offline_bundle/wheels/sim-cp313/annotated_types-0.8.0-py3-none-any.whl
+27df543ff2d41db7247cdc23d702f71f0bcaa5112246a92f8642026f82c5d5bc  offline_bundle/wheels/sim-cp313/colorama-0.4.6-py2.py3-none-any.whl
 6507a016976a75a15aee47809a34605de6244ccc056e6164bf9fb14b27eecad4  offline_bundle/wheels/sim-cp313/contourpy-1.4.0-cp313-cp313-win_amd64.whl
 85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30  offline_bundle/wheels/sim-cp313/cycler-0.12.1-py3-none-any.whl
 a1dedfe496cf57d0ff5f3874aaa87f618a61062e39d9cb6a8b809b87a8fe2ee9  offline_bundle/wheels/sim-cp313/fonttools-4.69.1-cp313-cp313-win_amd64.whl
@@ -85,8 +88,8 @@ f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13  offline_bundle
 7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec  offline_bundle/wheels/sim-cp313/pluggy-1.7.0-py3-none-any.whl
 eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988  offline_bundle/wheels/sim-cp313/psutil-7.2.2-cp37-abi3-win_amd64.whl
 8196f36a2f4cb8d2d6ef3651941b80e5ccf125d7653657d99af5bb298e7a7026  offline_bundle/wheels/sim-cp313/pyarrow-26.0.1-cp313-cp313-win_amd64.whl
-d34c0d4dd4a318f2be788a60a972c3a1ed5da0155a7c06d6dd810dc5d60ad704  offline_bundle/wheels/sim-cp313/pydantic_core-2.50.5-cp313-cp313-win_amd64.whl
 653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc  offline_bundle/wheels/sim-cp313/pydantic-2.14.4-py3-none-any.whl
+d34c0d4dd4a318f2be788a60a972c3a1ed5da0155a7c06d6dd810dc5d60ad704  offline_bundle/wheels/sim-cp313/pydantic_core-2.50.5-cp313-cp313-win_amd64.whl
 2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9  offline_bundle/wheels/sim-cp313/pygments-2.21.0-py3-none-any.whl
 ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4  offline_bundle/wheels/sim-cp313/pyparsing-3.3.3-py3-none-any.whl
 07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588  offline_bundle/wheels/sim-cp313/pytest-9.2.0-py3-none-any.whl

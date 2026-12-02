@@ -10,3 +10,5 @@ pytest
 gitpython
 gitdb
 smmap
+# Windows-only dependency of pytest (pip on the Mac does not see it when downloading for Windows)
+colorama
