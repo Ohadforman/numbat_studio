@@ -1,0 +1,2 @@
+# the offline bundle is byte-exact (checksummed): never convert line endings or diff it
+offline_bundle/** -text -diff -merge

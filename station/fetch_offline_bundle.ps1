@@ -4,6 +4,11 @@
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 $Station = $PSScriptRoot; $Repo = Split-Path $Station -Parent
+if (Test-Path (Join-Path $Repo "offline_bundle\MANIFEST.txt")) {
+    Write-Host "The offline bundle is already in this folder (it comes with git clone) - nothing to download." -ForegroundColor Green
+    Write-Host "Copy the whole folder to the station and run station\install_station.bat there."
+    exit 0
+}
 $Tag = (Get-Content (Join-Path $Station "bundle_release.txt") -First 1).Trim()
 $GhRepo = "Ohadforman/numbat_studio"
 $Base = "https://github.com/$GhRepo/releases/download/$Tag"

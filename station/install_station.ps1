@@ -26,6 +26,19 @@ Write-Host "SBS station installer   bundle: $Bundle   target: $Prefix"
 
 # ---------------------------------------------------------------- 0. bundle check
 Step "0. Checking the bundle (I100-I102)"
+# Files over 100 MB are stored in git as 90 MB pieces (<name>.partaaa, .partaab, ...): join them once.
+if (Test-Path $Bundle) {
+    Get-ChildItem -Path $Bundle -Recurse -File -Filter "*.partaaa" | ForEach-Object {
+        $whole = $_.FullName.Substring(0, $_.FullName.Length - 8)
+        if (-not (Test-Path -LiteralPath $whole)) {
+            $parts = Get-ChildItem -Path $_.DirectoryName -File | Where-Object { $_.Name -like ((Split-Path $whole -Leaf) + ".part*") } | Sort-Object Name
+            $out = [IO.File]::Create($whole)
+            foreach ($pt in $parts) { $in = [IO.File]::OpenRead($pt.FullName); $in.CopyTo($out); $in.Close() }
+            $out.Close()
+            Ok ("joined " + (Split-Path $whole -Leaf) + " from " + $parts.Count + " pieces")
+        }
+    }
+}
 $Manifest = Join-Path $Bundle "MANIFEST.txt"
 if (-not (Test-Path $Manifest)) {
     Fail "I100" "No $Manifest. Run station\fetch_offline_bundle.bat on a computer with internet first (or copy numbat_studio + offline_bundle side by side)."
